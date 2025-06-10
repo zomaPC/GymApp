@@ -1,0 +1,17 @@
+package com.example.gymprogress.ui.events
+
+import com.example.gymprogress.domain.model.ExerciseSet
+
+// Eventos de la UI
+sealed class NewSessionEvent {
+    data class OnDaySelected(val day: String) : NewSessionEvent()
+    data class OnExerciseNameChanged(val name: String) : NewSessionEvent()
+    object OnAddExercise : NewSessionEvent()
+    data class OnRemoveExercise(val exerciseId: String) : NewSessionEvent()
+
+    data class OnAddSetToExercise(val exercise: String): NewSessionEvent()
+    data class OnUpdateSetInExercise(val exerciseId: String, val setIndex: Int, val updatedSet: ExerciseSet) : NewSessionEvent()
+    data class OnRemoveSetFromExercise(val exerciseId: String, val setIndex: Int) : NewSessionEvent()
+
+    object OnSaveSession : NewSessionEvent()
+}

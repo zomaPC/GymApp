@@ -2,17 +2,19 @@ package com.example.gymprogress.ui.viewModel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.gymprogress.ui.state.DashboardGymSessions
+import com.example.gymprogress.domain.model.Exercise
+import com.example.gymprogress.domain.model.ExerciseSet
+import com.example.gymprogress.domain.model.Session
 import com.example.gymprogress.ui.state.DashboardUiState
-import com.example.gymprogress.ui.state.Exercise
+import com.example.gymprogress.ui.state.SessionViewData
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 class DashboardViewModel : ViewModel() {
-
     private val _uiState = MutableStateFlow(DashboardUiState())
     val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
 
@@ -22,48 +24,79 @@ class DashboardViewModel : ViewModel() {
 
     fun loadDashboardData() {
         viewModelScope.launch {
-            _uiState.update { it.copy(errorMessage = null) }
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             try {
-                //carga de datos fake
+                // Simulación de datos - en una app real esto vendría de un repositorio
+                val simulatedSessions = listOf(
+                    Session(
 
-                val simulatedUserName = "Zoma Cruz"
-                val simulatedCurrentWeekVolume = 3250
-                val simulatedLastWeekVolume = 2900
-                val simulatedDashboardGymSessions = listOf(
-                    DashboardGymSessions(
-                        "1",
-                        "Lunes",
-                        "04 junio 2025",
-                        exercises= listOf(
-                            Exercise("Sentadilla Libre", 800),
-                            Exercise("Extensiones Cuádriceps máquina", 400)
-                        ),
-                        totalVolume = 1200
+                        day = "Lunes",
+                        date = "04 junio 2025",
+                        exercises = listOf(
+                            Exercise(
+                                id = UUID.randomUUID().toString(),
+                                name = "Sentadilla Libre",
+                                sets = listOf(
+                                    ExerciseSet(weight = 100, reps = 5),
+                                    ExerciseSet(weight = 100, reps = 5),
+                                    ExerciseSet(weight = 100, reps = 5)
+                                )
+                            ),
+                            Exercise(
+                                id = UUID.randomUUID().toString(),
+                                name = "Extensiones Cuádriceps máquina",
+                                sets = listOf(
+                                    ExerciseSet(weight = 50, reps = 8),
+                                    ExerciseSet(weight = 50, reps = 8)
+                                )
+                            )
+                        )
                     ),
-                    DashboardGymSessions(
-                        id = "2",
-                        day = "Miercoles",
+                    Session(
+                        day = "Miércoles",
                         date = "06 junio 2025",
-                       exercises = listOf(
-                           Exercise("Press banca" ,60),
-                           Exercise("Prees inclinado", 40)
-                       ),
-                        totalVolume = 100
+                        exercises = listOf(
+                            Exercise(
+                                id = UUID.randomUUID().toString(),
+                                name = "Press banca",
+                                sets = listOf(
+                                    ExerciseSet(weight = 60, reps = 10),
+                                    ExerciseSet(weight = 60, reps = 10)
+                                )
+                            )
+                        )
                     )
-
                 )
-                _uiState.update { currentState ->
-                    currentState.copy(
-                        userName = simulatedUserName,
-                        currentWeekVolume = simulatedCurrentWeekVolume,
-                        lastWeekVolume = simulatedLastWeekVolume,
-                        recentSessions = simulatedDashboardGymSessions
+
+                // Convertir a ViewData
+                val recentSessions = simulatedSessions.map { session ->
+                    SessionViewData(
+                        id = session.id,
+                        day = session.day,
+                        date = session.date,
+                        exerciseNames = session.exercises.map { it.name },
+                        totalVolume = session.totalVolume
                     )
                 }
-            }catch (e: Exception){
+
+                // Calcular volúmenes semanales
+                val currentWeekVolume = simulatedSessions.sumOf { it.totalVolume }
+                val lastWeekVolume = (currentWeekVolume * 0.9).toInt() // Simulación
+
                 _uiState.update {
                     it.copy(
-                        errorMessage = "Error al caragar datos del Dashboard: ${e.message}"
+                        userName = "Zoma Cruz",
+                        currentWeekVolume = currentWeekVolume,
+                        lastWeekVolume = lastWeekVolume,
+                        recentSessions = recentSessions,
+                        isLoading = false
+                    )
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        errorMessage = "Error al cargar datos: ${e.message}",
+                        isLoading = false
                     )
                 }
             }
