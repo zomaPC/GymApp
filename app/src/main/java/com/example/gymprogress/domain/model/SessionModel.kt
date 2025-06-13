@@ -7,7 +7,8 @@ data class Session(
     val id: String = UUID.randomUUID().toString(),
     val day: String,
     val date: String,
-    val exercises: List<Exercise> = emptyList()
+    val exercises: List<Exercise> = emptyList(),
+    val notes: String = ""
 ){
     // Cálculo del volumen total de la sesión
     val totalVolume: Int

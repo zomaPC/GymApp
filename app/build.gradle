@@ -2,6 +2,9 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    id 'com.google.devtools.ksp'
+    id 'dagger.hilt.android.plugin'
+    id 'kotlin-kapt'
 }
 
 android {
@@ -66,17 +69,19 @@ dependencies {
     implementation "androidx.compose.runtime:runtime-livedata:1.4.3"
     // Coil
     implementation "io.coil-kt:coil-compose:2.3.0"
-    // Retrofit
-    implementation "com.squareup.retrofit2:retrofit:2.11.0"
-    implementation "com.squareup.retrofit2:converter-moshi:2.11.0"
+
     // Moshi
     implementation "com.squareup.moshi:moshi:1.15.1"
     implementation "com.squareup.moshi:moshi-kotlin:1.15.1"
-    // Koin
-    implementation "io.insert-koin:koin-core:3.2.2"
-    implementation "io.insert-koin:koin-android:3.3.2"
-    implementation "io.insert-koin:koin-androidx-navigation:3.3.2"
-    implementation "io.insert-koin:koin-androidx-compose:3.4.1"
+
+    //hilt
+    implementation "com.google.dagger:hilt-android:$hilt_version"
+    kapt "com.google.dagger:hilt-compiler:$hilt_version"
+    implementation 'androidx.hilt:hilt-navigation-compose:1.0.0'
+
+    // Si usas ViewModels con Hilt
+    implementation "androidx.hilt:hilt-navigation-compose:1.1.0" // O la última ver
+
     //truth
     implementation "org.jetbrains.kotlin:kotlin-test:2.0.21"
 
@@ -93,6 +98,14 @@ dependencies {
     testImplementation "app.cash.turbine:turbine:1.2.0"
     //truth
     testImplementation "com.google.truth:truth:1.4.4"
+    // Versiones (actualízalas según necesites)
+
+//Room
+    def room_version = "2.6.0"
+    implementation "androidx.room:room-runtime:$room_version"
+    kapt "androidx.room:room-compiler:$room_version"
+    implementation "androidx.room:room-ktx:$room_version"
+
 
     androidTestImplementation libs.androidx.junit
     androidTestImplementation libs.androidx.espresso.core
@@ -101,5 +114,11 @@ dependencies {
     androidTestImplementation "androidx.navigation:navigation-testing:2.5.3"
     androidTestImplementation "io.mockk:mockk-android:1.14.2"
     androidTestImplementation "io.mockk:mockk-agent:1.14.2"
+    androidTestImplementation "com.google.dagger:hilt-android-testing:2.56.2"
+    kspAndroidTest "com.google.dagger:hilt-android-compiler:2.56.2"
 
+}
+
+kapt {
+    correctErrorTypes = true
 }

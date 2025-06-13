@@ -9,6 +9,8 @@ import com.example.gymprogress.domain.model.ExerciseSet
 import com.example.gymprogress.domain.model.Session
 import com.example.gymprogress.ui.events.NewSessionEvent
 import com.example.gymprogress.ui.state.NewSessionUiState
+import javax.inject.Inject
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -17,7 +19,8 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.UUID
 
-class NewSessionViewModel: ViewModel() {
+@HiltViewModel
+class NewSessionViewModel @Inject constructor()  : ViewModel() {
 private val _uiState = MutableStateFlow(NewSessionUiState())
     val uiState: StateFlow<NewSessionUiState> = _uiState
 
@@ -51,6 +54,7 @@ private val _uiState = MutableStateFlow(NewSessionUiState())
                 val newExercise = Exercise(
                     id = UUID.randomUUID().toString(),
                     name = currentName,
+                    sets = emptyList()
 
                 )
                 currentState.copy(
@@ -79,6 +83,8 @@ private val _uiState = MutableStateFlow(NewSessionUiState())
             currentState.copy(exercises = updatedExercises)
         }
     }
+
+
 
     private fun updateSetInExercise(exerciseId: String, setIndex: Int, updatedSet: ExerciseSet) {
         _uiState.update { currentState ->
@@ -115,14 +121,14 @@ private val _uiState = MutableStateFlow(NewSessionUiState())
     @RequiresApi(Build.VERSION_CODES.O)
     private fun saveSession() {
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true /*, errorMessage = null, saveSuccess = false */) }
+            _uiState.update { it.copy(isLoading = true, saveSuccess = false, errorMessage = null) }
             val currentState = _uiState.value
 
             if (currentState.exercises.isEmpty()) {
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-
+                    errorMessage = "Por favor, selecciona un día para la sesión"
                         )
                 }
 
@@ -141,17 +147,18 @@ private val _uiState = MutableStateFlow(NewSessionUiState())
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-
+                        errorMessage = "Asegúrate de que cada ejercicio tenga un nombre y al menos una serie válida (peso y reps > 0)."
                     )
                 }
                 return@launch
             }
 
             val sessionToSave = Session(
-
+                id = UUID.randomUUID().toString(),
                 day = currentState.selectedDay,
                 date = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE), // Formato estándar
-                exercises = validExercises
+                exercises = validExercises,
+                notes = ""
 
             )
 
