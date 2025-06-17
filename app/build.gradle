@@ -99,6 +99,9 @@ dependencies {
     //truth
     testImplementation "com.google.truth:truth:1.4.4"
     // Versiones (actualízalas según necesites)
+    //extencion de Incons
+    implementation("androidx.compose.material:material-icons-core:1.6.0") // O la versión más reciente
+    implementation("androidx.compose.material:material-icons-extended:1.6.0") // O la ve
 
 //Room
     def room_version = "2.6.0"

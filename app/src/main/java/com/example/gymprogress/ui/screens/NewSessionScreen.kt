@@ -72,7 +72,7 @@ fun NewSessionScreen(navController: NavController, viewModel: NewSessionViewMode
         SpacerHorizontal(16.dp)
 
         if (uiState.exercises.isNotEmpty()) {
-            Text("Ejercicios Añadidos:", style = MaterialTheme.typography.h1)
+            Text("Ejercicios Añadidos:", style = MaterialTheme.typography.body1)
             SpacerHorizontal(8.dp)
             LazyColumn(
                 modifier = Modifier.weight(1f),

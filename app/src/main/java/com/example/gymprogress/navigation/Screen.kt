@@ -3,7 +3,11 @@ package com.example.gymprogress.navigation
 sealed class Screen (val route: String){
     object Dashboard : Screen("dashboard_screen")
     object NewSession : Screen("new_session_screen")
-    object ExerciseDetail : Screen("exercise_detail_screen")
+    object ExerciseDetail : Screen("exercise_detail_screen/{exerciseId}"){
+        const val EXERCISE_ID_ARG = "exerciseId"
+        // Función para crear la ruta con el ID específico
+        fun createRoute(exerciseId: String) = "exercise_detail_screen/$exerciseId"
+    }
     object History : Screen("history_screen")
     object Progress : Screen("progress_screen")
     object Export: Screen("export_screen")
