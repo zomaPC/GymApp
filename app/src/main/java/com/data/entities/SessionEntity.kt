@@ -9,7 +9,7 @@ data class SessionEntity (
     @PrimaryKey val id: String,
     val day: String,
     val date: LocalDate,
-    val notes: String = ""
+    val notes: String? = null
 )
 
 

@@ -5,6 +5,9 @@ import androidx.room.Room
 import com.data.AppDatabase
 import com.data.dao.ExerciseDao
 import com.data.dao.SessionDao
+import com.example.gymprogress.domain.repository.SessionRepository
+import com.example.gymprogress.domain.repository.SessionRepositoryImpl
+import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -38,8 +41,21 @@ object DatabaseModule {
     fun provideExerciseDao(appDatabase: AppDatabase): ExerciseDao {
         return appDatabase.exerciseDao()
     }
-
-
-
-
 }
+
+/*    @Module
+    @InstallIn(SingletonComponent::class)
+    abstract class RepositoryModule { // Usa 'abstract class' para métodos @Binds
+
+
+
+        @Binds
+        @Singleton // Opcional aquí si SessionRepositoryImpl ya es Singleton o sus dependencias lo son
+        abstract fun bindSessionRepository(
+            sessionRepositoryImpl: SessionRepositoryImpl
+        ): SessionRepository
+
+*/
+
+
+
