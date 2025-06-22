@@ -22,7 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.example.gymprogress.ui.components.DaySelector
 import com.example.gymprogress.ui.components.ExerciseInputCard
@@ -32,7 +32,7 @@ import com.example.gymprogress.ui.viewModel.NewSessionViewModel
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
-fun NewSessionScreen(navController: NavController, viewModel: NewSessionViewModel = viewModel()) {
+fun NewSessionScreen(navController: NavController, viewModel: NewSessionViewModel = hiltViewModel()) {
     val uiState by viewModel.uiState.collectAsState()
     LaunchedEffect(uiState.saveSuccess) {
         if (uiState.saveSuccess) {
@@ -132,7 +132,8 @@ fun NewSessionScreen(navController: NavController, viewModel: NewSessionViewMode
                 enabled = uiState.exercises.isNotEmpty() && !uiState.isLoading,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                if (uiState.isLoading) {
+
+                if (uiState.isLoading && uiState.saveSuccess == false) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(24.dp),
                         color = MaterialTheme.colors.background

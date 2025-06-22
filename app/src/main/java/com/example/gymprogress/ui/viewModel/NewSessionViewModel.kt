@@ -2,6 +2,7 @@ package com.example.gymprogress.ui.viewModel
 
 import android.os.Build
 import androidx.annotation.RequiresApi
+import androidx.compose.ui.geometry.isEmpty
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.gymprogress.domain.model.Exercise
@@ -18,9 +19,12 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.UUID
+import com.example.gymprogress.domain.repository.SessionRepository
 
 @HiltViewModel
-class NewSessionViewModel @Inject constructor()  : ViewModel() {
+class NewSessionViewModel @Inject constructor(
+    private val sessionRepository: SessionRepository
+)  : ViewModel() {
 private val _uiState = MutableStateFlow(NewSessionUiState())
     val uiState: StateFlow<NewSessionUiState> = _uiState
 
@@ -124,63 +128,48 @@ private val _uiState = MutableStateFlow(NewSessionUiState())
             _uiState.update { it.copy(isLoading = true, saveSuccess = false, errorMessage = null) }
             val currentState = _uiState.value
 
+            // ... tus validaciones (día seleccionado, ejercicios vacíos) ...
+            if (currentState.selectedDay.isBlank()) { // Añade validación para el día
+                _uiState.update {
+                    it.copy(isLoading = false, errorMessage = "Por favor, selecciona un día para la sesión.")
+                }
+                return@launch
+            }
+
             if (currentState.exercises.isEmpty()) {
                 _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                    errorMessage = "Por favor, selecciona un día para la sesión"
-                        )
-                }
-
-                return@launch
-            }
-            // Validar que cada ejercicio tenga al menos un set con peso y reps > 0
-            val validExercises = currentState.exercises.filter { exercise ->
-                exercise.name.isNotBlank() && exercise.sets.any { it.weight > 0 && it.reps > 0 }
-            }.map { exercise ->
-
-                exercise.copy(sets = exercise.sets.filter { it.weight > 0 && it.reps > 0 })
-            }
-
-
-            if (validExercises.isEmpty()) {
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        errorMessage = "Asegúrate de que cada ejercicio tenga un nombre y al menos una serie válida (peso y reps > 0)."
-                    )
+                    it.copy(isLoading = false, errorMessage = "Añade al menos un ejercicio.")
                 }
                 return@launch
             }
+
+
 
             val sessionToSave = Session(
                 id = UUID.randomUUID().toString(),
                 day = currentState.selectedDay,
-                date = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE), // Formato estándar
-                exercises = validExercises,
-                notes = ""
-
+                date = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE),
+                exercises = currentState.exercises,
+                notes = "" // Podrías tener un campo de notas en la UI
             )
 
             try {
-
-                kotlinx.coroutines.delay(1000) // Simular delay
+                sessionRepository.insertSession(sessionToSave) // <-- ¡LLAMA AL REPOSITORIO AQUÍ!
 
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-
-                        newExerciseName = "",
-                        exercises = emptyList()
-
+                        saveSuccess = true, // Esto activará la navegación
+                        newExerciseName = "", // Limpia el estado para una nueva sesión
+                        exercises = emptyList(),
+                        selectedDay = "Lunes" // Resetea al valor por defecto
                     )
                 }
-
             } catch (e: Exception) {
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-
+                        errorMessage = "Error al guardar sesión: ${e.localizedMessage}"
                     )
                 }
             }

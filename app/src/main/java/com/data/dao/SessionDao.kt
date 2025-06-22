@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface SessionDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertSession(session: SessionEntity)
+    suspend fun insertSession(session: SessionEntity): Long
 
     @Transaction // ¡IMPORTANTE!
     @Query("SELECT * FROM sessions ORDER BY date DESC")
@@ -26,6 +26,15 @@ interface SessionDao {
 
     @Query("SELECT * FROM sessions WHERE id = :sessionId")
     suspend fun getSessionEntityById(sessionId: String): SessionEntity?
+
+    /*@Transaction
+    suspend fun insertSessionWithDetails(
+        session: SessionEntity,
+        exercises: List<ExerciseEntity>,
+        sets: List<ExerciseSetEntity>
+    ){
+        insertSessionWithDetails(session = session)
+    }*/
 
 
    /* @Query("SELECT * FROM sessions ORDER BY date DESC")

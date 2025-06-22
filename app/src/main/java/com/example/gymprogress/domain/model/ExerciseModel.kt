@@ -6,7 +6,7 @@ data class Exercise(
     val equipment: String? = null,
     val equipmentPhoto: String? = null,
     val sets: List<ExerciseSet> = emptyList(),
-    val notes: String = ""
+    val notes: String? = null
 ){
     val volume: Int
         get() = sets.sumOf { it.weight * it.reps }

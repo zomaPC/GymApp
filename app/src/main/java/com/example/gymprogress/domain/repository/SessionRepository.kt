@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.Flow
 
 interface SessionRepository {
     fun getAllSessionsStream(): Flow<List<Session>>
+    suspend fun insertSession(session: Session)
     // Opción 2: Devolver una lista directamente (para una carga única)
     // suspend fun getAllSessions(): List<Session>
 

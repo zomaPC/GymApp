@@ -30,7 +30,7 @@ import com.example.gymprogress.ui.state.ExerciseDetailUiState // Importa tu UiSt
 @Composable
 fun ExerciseDetailScreen(
     navController: NavController,
-    // El exerciseId será inyectado por Hilt en el ViewModel a través de SavedStateHandle
+
     viewModel: ExerciseDetailViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
