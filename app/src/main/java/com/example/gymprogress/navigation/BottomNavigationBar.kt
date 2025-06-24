@@ -1,4 +1,4 @@
-package com.example.gymprogress.ui.screens
+package com.example.gymprogress.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.material.icons.Icons
@@ -9,7 +9,6 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavController
-import com.example.gymprogress.navigation.Screen
 
 data class BottomNavItem(
     val label: String,

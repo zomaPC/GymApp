@@ -1,20 +1,147 @@
 package com.example.gymprogress.ui.screens
 
+import android.os.Build
+import android.util.Log
+import androidx.annotation.RequiresApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.example.gymprogress.ui.components.MyWeekItemRow
+import com.example.gymprogress.ui.components.StatCard
+import com.example.gymprogress.ui.viewModel.ProgressViewModel
 
+@RequiresApi(Build.VERSION_CODES.O)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ProgressScreen(navController: NavController){
-    Column(modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
+fun ProgressScreen(
+    navController: NavController,
+    viewModel: ProgressViewModel = hiltViewModel()
+) {
+    val uiState by viewModel.uiState.collectAsState()
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Mi Progreso") },
+                navigationIcon = {
+                    IconButton(onClick = { navController.popBackStack() }) {
+                        Icon(Icons.Default.ArrowBack, "Volver")
+                    }
+                }
+            )
+        }
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .padding(16.dp)
         ) {
-        Text("Progress Screen")
+            if (uiState.isLoading) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+            } else if (uiState.errorMessage != null) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text("Error: ${uiState.errorMessage}", color = MaterialTheme.colorScheme.error)
+                }
+            } else if (uiState.weeklyVolumeData.isEmpty() && !uiState.isLoading) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text("No hay datos de progreso para mostrar todavía.")
+                }
+            } else {
+                // Gráfico de progreso
+                Text("Gráfico de Progreso", style = MaterialTheme.typography.titleMedium)
+                Spacer(modifier = Modifier.height(8.dp))
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(200.dp)
+                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("Gráfico (Volumen Semanal)", style = MaterialTheme.typography.bodyMedium)
+                }
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                // Estadísticas
+                val currentWeekVolume = uiState.weeklyVolumeData.lastOrNull()?.second ?: 0
+                val previousWeekVolume = uiState.weeklyVolumeData.dropLast(1).lastOrNull()?.second ?: 0
+                val volumeChangePercentage = if (previousWeekVolume > 0) {
+                    ((currentWeekVolume.toDouble() - previousWeekVolume) / previousWeekVolume * 100)
+                } else if (currentWeekVolume > 0) {
+                    100.0
+                } else {
+                    0.0
+                }
+
+                Text("Estadísticas Clave", style = MaterialTheme.typography.titleMedium)
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    StatCard(
+                        title = "Volumen Últ. Semana",
+                        value = "$currentWeekVolume kg",
+                        change = String.format("%.1f%%", volumeChangePercentage),
+                        isPositive = volumeChangePercentage >= 0,
+                        modifier = Modifier.weight(1f)
+                    )
+                    StatCard(
+                        title = "Semanas Registradas",
+                        value = "${uiState.weeklyVolumeData.size}",
+                        change = "",
+                        isPositive = true,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                // Detalle por semana
+                Text("Historial Semanal (Volumen)", style = MaterialTheme.typography.titleMedium)
+                Spacer(modifier = Modifier.height(8.dp))
+
+                if (uiState.weeklyVolumeData.isNotEmpty()) {
+                    val reversedData: List<Pair<String, Int>> = uiState.weeklyVolumeData.reversed()
+                    LazyColumn(modifier = Modifier.weight(1f)) {
+
+                    }
+                } else {
+                    Text("No hay historial semanal disponible.")
+                }
+            }
+        }
     }
 }
+
+
