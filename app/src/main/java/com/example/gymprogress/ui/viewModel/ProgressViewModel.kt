@@ -34,7 +34,7 @@ class ProgressViewModel  @Inject constructor(
     private fun loadProgressData() {
         viewModelScope.launch {
             _uiState.update {  it.copy(isLoading = true, errorMessage = null)}
-            sessionRepository.getAllSessionsStream()
+            sessionRepository.getRecentSessions(count = 2)
                 .catch { e ->
                     _uiState.update {
                         it.copy(

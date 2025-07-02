@@ -39,11 +39,12 @@ import kotlin.math.abs
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.hilt.navigation.compose.hiltViewModel
 
 @Composable
 fun DashboardScreen(
     navController: NavController,
-    viewModel: DashboardViewModel = viewModel ()
+    viewModel: DashboardViewModel = hiltViewModel()
 
 ) {
     val uiState =  viewModel.uiState.collectAsState().value

@@ -143,6 +143,9 @@ private val _uiState = MutableStateFlow(NewSessionUiState())
                 return@launch
             }
 
+            fun onSaveCompleted() {
+                _uiState.update { it.copy(saveSuccess = false) }
+            }
 
 
             val sessionToSave = Session(

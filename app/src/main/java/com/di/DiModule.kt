@@ -5,9 +5,6 @@ import androidx.room.Room
 import com.data.AppDatabase
 import com.data.dao.ExerciseDao
 import com.data.dao.SessionDao
-import com.example.gymprogress.domain.repository.SessionRepository
-import com.example.gymprogress.domain.repository.SessionRepositoryImpl
-import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -21,17 +18,18 @@ import javax.inject.Singleton
 object DatabaseModule {
 
     @Provides
-    @Singleton // Asegura una única instancia de la base de datos
+    @Singleton
     fun provideAppDatabase(@ApplicationContext context: Context): AppDatabase {
         return Room.databaseBuilder(
             context.applicationContext,
             AppDatabase::class.java,
-            "gym_progress_db" // Nombre de tu base de datos
-        ).build()
+            "gym_progress_db"
+        ).fallbackToDestructiveMigration() // AÑADE ESTO DURANTE EL DESARROLLO
+            .build()
     }
 
     @Provides
-    @Singleton // Los DAOs generalmente son singletons si la DB lo es
+    @Singleton
     fun provideSessionDao(appDatabase: AppDatabase): SessionDao {
         return appDatabase.sessionDao()
     }
@@ -41,21 +39,17 @@ object DatabaseModule {
     fun provideExerciseDao(appDatabase: AppDatabase): ExerciseDao {
         return appDatabase.exerciseDao()
     }
-}
 
-/*    @Module
-    @InstallIn(SingletonComponent::class)
-    abstract class RepositoryModule { // Usa 'abstract class' para métodos @Binds
-
-
-
+    // ELIMINA COMPLETAMENTE EL RepositoryModule ANIDADO DE AQUÍ
+    /*
+    @Module
+    @InstallIn(ViewModelComponent::class)
+    abstract class RepositoryModule {
         @Binds
-        @Singleton // Opcional aquí si SessionRepositoryImpl ya es Singleton o sus dependencias lo son
         abstract fun bindSessionRepository(
-            sessionRepositoryImpl: SessionRepositoryImpl
+            sessionRepositoryImpl: SessionRepositorympl
         ): SessionRepository
-
-*/
-
-
+    }
+    */
+}
 

@@ -16,8 +16,8 @@ import com.data.Converters
 
 @Database(
     entities = [SessionEntity::class, ExerciseEntity::class, ExerciseSetEntity::class],
-    version = 1,
-    exportSchema = false
+    version = 2,
+    exportSchema = true
 )
 @TypeConverters(Converters::class)
 abstract class AppDatabase: RoomDatabase(){

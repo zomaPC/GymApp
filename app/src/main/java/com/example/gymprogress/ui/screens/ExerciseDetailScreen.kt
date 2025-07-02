@@ -1,7 +1,9 @@
 package com.example.gymprogress.ui.screens // O tu paquete de pantallas
 
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -25,7 +27,9 @@ import com.example.gymprogress.domain.model.ExerciseSet
 import com.example.gymprogress.ui.events.ExerciseDetailEvent
 import com.example.gymprogress.ui.viewModel.ExerciseDetailViewModel
 import com.example.gymprogress.ui.state.ExerciseDetailUiState // Importa tu UiState
+import androidx.compose.material.icons.filled.Save
 
+@RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExerciseDetailScreen(
@@ -35,6 +39,8 @@ fun ExerciseDetailScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
+    // Para manejar la navegación hacia atrás cuando se guarda la sesión
+
 
     // Launcher para seleccionar imagen
     val imagePickerLauncher = rememberLauncherForActivityResult(
@@ -57,40 +63,10 @@ fun ExerciseDetailScreen(
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(uiState.exerciseName.ifEmpty { "Detalle Ejercicio" }) },
-                navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.Default.ArrowBack, "Volver")
-                    }
-                }
-            )
-        }
-    ) { paddingValues ->
-        if (uiState.isLoading && uiState.exerciseName.isEmpty()) { // Loading inicial
-            Box(modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
-            }
-            return@Scaffold
-        }
 
-        if (uiState.errorMessage != null && uiState.exerciseName.isEmpty()) { // Error al cargar
-            Box(modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues), contentAlignment = Alignment.Center) {
-                Text("Error: ${uiState.errorMessage}", color = MaterialTheme.colorScheme.error)
-            }
-            return@Scaffold
-        }
-
-        Column(
+    Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues)
                 .padding(16.dp)
         ) {
             // Foto del equipo
@@ -209,7 +185,7 @@ fun ExerciseDetailScreen(
             }
         }
     }
-}
+
 
 @Composable
 fun SetItemRow(set: ExerciseSet, onRemoveClick: () -> Unit, enabled: Boolean) {

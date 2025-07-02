@@ -47,7 +47,7 @@ class HistoryViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) } // Indicar carga inicial
 
-            sessionRepository.getAllSessionsStream() // Obtiene el Flow de todas las sesiones
+            sessionRepository.getRecentSessions(count = 2) // Obtiene el Flow de todas las sesiones
                 .combine(_currentFilter) { allSessions, filter -> // Combina con el filtro actual
                     // Lógica de filtrado
                     val filtered = when (filter) {
