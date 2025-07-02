@@ -1,9 +1,12 @@
 package com.example.gymprogress.ui.state
+
+import com.example.gymprogress.ui.modelsUi.DetailedSessionViewData
+
 data class DashboardUiState(
     val userName: String = "User",
     val currentWeekVolume: Int = 0,
     val lastWeekVolume: Int = 0,
-    val recentSessions: List<SessionViewData> = emptyList(),
+    val recentSessions: List<DetailedSessionViewData> = emptyList(),
     val errorMessage: String? = null,
     val isLoading: Boolean = false
 ) {

@@ -2,7 +2,6 @@ package com.example.gymprogress.ui.viewModel
 
 import android.os.Build
 import androidx.annotation.RequiresApi
-import androidx.compose.ui.geometry.isEmpty
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.gymprogress.domain.model.Exercise

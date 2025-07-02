@@ -1,5 +1,7 @@
 package com.example.gymprogress.ui.components
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,11 +16,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.example.gymprogress.ui.state.SessionViewData
+import com.example.gymprogress.ui.modelsUi.DetailedSessionViewData
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun SessionCard(
-    session: SessionViewData,
+    session: DetailedSessionViewData,
     onClick: () -> Unit
 )
 {
@@ -34,26 +39,35 @@ fun SessionCard(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ){
-                    Text(session.day, style = MaterialTheme.typography.bodyMedium)
-                    Text(session.date, style = MaterialTheme.typography.bodySmall)
+                    Text(session.dayOfWeek, style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        text = session.date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)), // <--- CORRECCIÓN AQUÍ
+                        style = MaterialTheme.typography.bodyMedium
+                    )
                 }
+
                 SpacerHorizontal(8.dp)
                 Column {
-                    session.exerciseNames.forEach { name ->
-                        Text(
-                            name,
-                            style = MaterialTheme.typography.bodyMedium,
-                            maxLines =  1,
-                            overflow = TextOverflow.Ellipsis
-
-                        )
+                 if(session.exercises.isEmpty()){
+                     Text("No hay ejercicios en esta sesión.")
+                 } else {
+                     Text("Ejercicios en la sesión", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                     session.exercises.forEach { exerciseData ->
+                         Text(
+                             text = exerciseData.name,
+                             style = MaterialTheme.typography.bodyMedium,
+                             maxLines = 1,
+                             overflow = TextOverflow.Ellipsis,
+                             modifier = Modifier.padding(start = 8.dp)
+                         )
                     }
                     SpacerHorizontal(8.dp)
                     Text(
-                        "Volumen total: ${session.totalVolume} kg",
+                        "Volumen total: ${session.totalSessionVolume} kg",
                         fontWeight = FontWeight.Bold
                     )
                 }
             }
         }
+}
 }

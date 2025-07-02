@@ -1,6 +1,5 @@
 package com.example.gymprogress.ui.viewModel
 
-import android.util.Log.e
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
