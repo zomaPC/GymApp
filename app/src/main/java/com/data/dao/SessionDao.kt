@@ -6,6 +6,8 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
+import com.data.entities.ExerciseEntity
+import com.data.entities.ExerciseSetEntity
 import com.data.entities.SessionEntity
 import com.example.gymprogress.domain.model.Session
 import com.example.gymprogress.domain.model.relations.SessionWithExercisesAndSets
@@ -24,6 +26,12 @@ interface SessionDao {
     @Transaction // ¡IMPORTANTE!
     @Query("SELECT * FROM sessions ORDER BY date DESC")
     fun getSessionsWithExercisesAndSetsStream(): Flow<List<SessionWithExercisesAndSets>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertExerciseEntities(exercises: List<ExerciseEntity>) // Para insertar varios ejercicios
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertExerciseSetEntities(sets: List<ExerciseSetEntity>) // Para insertar varias series
 
 
     @Query("SELECT * FROM sessions ORDER BY date DESC")
@@ -49,6 +57,21 @@ interface SessionDao {
 
     @Query("SELECT * FROM sessions WHERE date BETWEEN :startDate AND :endDate ORDER BY date DESC")
      fun getSessionsBetweenDates(startDate: LocalDate, endDate: LocalDate): Flow<List<SessionEntity>>
+    @Transaction
+    suspend fun insertSessionWithExercisesAndSets(
+        session: SessionEntity,
+        exercises: List<ExerciseEntity>,
+        sets: List<ExerciseSetEntity>
+    ) {
+        insertSession(session)
+        if (exercises.isNotEmpty()) { // Room puede tener problemas con listas vacías en algunas operaciones
+            insertExerciseEntities(exercises)
+        }
+        if (sets.isNotEmpty()) {
+            insertExerciseSetEntities(sets)
+        }
+    }
+
 
 
     /*@Transaction

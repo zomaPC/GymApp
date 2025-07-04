@@ -1,15 +1,16 @@
 package com.example.gymprogress.ui.viewModel
 
 import android.os.Build
+import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.gymprogress.domain.model.Exercise
 import com.example.gymprogress.domain.model.ExerciseSet
 import com.example.gymprogress.domain.model.Session
+import com.example.gymprogress.domain.repository.SessionRepository
 import com.example.gymprogress.ui.events.NewSessionEvent
 import com.example.gymprogress.ui.state.NewSessionUiState
-import javax.inject.Inject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -18,13 +19,13 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.UUID
-import com.example.gymprogress.domain.repository.SessionRepository
+import javax.inject.Inject
 
 @HiltViewModel
 class NewSessionViewModel @Inject constructor(
     private val sessionRepository: SessionRepository
-)  : ViewModel() {
-private val _uiState = MutableStateFlow(NewSessionUiState())
+) : ViewModel() {
+    private val _uiState = MutableStateFlow(NewSessionUiState())
     val uiState: StateFlow<NewSessionUiState> = _uiState
 
     @RequiresApi(Build.VERSION_CODES.O)
@@ -34,22 +35,69 @@ private val _uiState = MutableStateFlow(NewSessionUiState())
             is NewSessionEvent.OnExerciseNameChanged -> updateExerciseName(event.name)
             is NewSessionEvent.OnAddExercise -> addExercise()
             is NewSessionEvent.OnRemoveExercise -> removeExercise(event.exerciseId)
-            is NewSessionEvent.OnAddSetToExercise -> addSetToExercise(event.exercise)
-            is NewSessionEvent.OnUpdateSetInExercise -> updateSetInExercise(event.exerciseId, event.setIndex, event.updatedSet)
-            is NewSessionEvent.OnRemoveSetFromExercise -> removeSetFromExercise(event.exerciseId, event.setIndex)
+            is NewSessionEvent.OnAddSetToExercise -> addSetToExercise(event.exerciseId)
+            is NewSessionEvent.OnUpdateSetInExercise -> updateSetInExercise(
+                event.exerciseId,
+                event.setIndex,
+                event.updatedSet
+            )
+
+            is NewSessionEvent.OnRemoveSetFromExercise -> removeSetFromExercise(
+                event.exerciseId,
+                event.setIndex
+            )
+
             is NewSessionEvent.OnSaveSession -> saveSession()
+            is NewSessionEvent.OnExerciseNotesChanged -> updateExerciseNotes(
+                event.notes,
+                event.exerciseId,
+            )
+
+            is NewSessionEvent.OnExercisePhotoAdded -> updateExercisePhoto(
+                event.exerciseId,
+                event.uri
+            )
         }
     }
-    private fun updateSelectedDay(day: String){
+
+    private fun updateExerciseNotes(exerciseId: String, notes: String) {
+        _uiState.update { currentState ->
+            val updatedExercises = currentState.exercises.map { exercise ->
+                if (exercise.id == exerciseId) {
+                    exercise.copy(notes = notes)
+                } else {
+                    exercise
+                }
+            }
+            currentState.copy(exercises = updatedExercises)
+        }
+    }
+
+    private fun updateExercisePhoto(exerciseId: String, photoUri: String) {
+        _uiState.update { currentState ->
+            val updatedExercises = currentState.exercises.map { exercise ->
+                if (exercise.id == exerciseId) {
+                    exercise.copy(equipmentPhoto = photoUri)
+                } else {
+                    exercise
+                }
+            }
+            currentState.copy(exercises = updatedExercises)
+        }
+    }
+
+    private fun updateSelectedDay(day: String) {
         _uiState.update { currentState ->
             currentState.copy(selectedDay = day)
         }
     }
-    private fun updateExerciseName(name: String){
-        _uiState.update { currentState->
+
+    private fun updateExerciseName(name: String) {
+        _uiState.update { currentState ->
             currentState.copy(newExerciseName = name)
         }
     }
+
     private fun addExercise() {
         val currentName = _uiState.value.newExerciseName
         if (currentName.isNotBlank()) {
@@ -57,16 +105,18 @@ private val _uiState = MutableStateFlow(NewSessionUiState())
                 val newExercise = Exercise(
                     id = UUID.randomUUID().toString(),
                     name = currentName,
-                    sets = emptyList()
-
+                    sets = emptyList(),
+                    notes = null,
+                    equipmentPhoto = null
                 )
                 currentState.copy(
-                    exercises = (currentState.exercises + newExercise) ,
+                    exercises = (currentState.exercises + newExercise),
                     newExerciseName = ""
                 )
             }
         }
     }
+
     private fun removeExercise(exerciseId: String) {
         _uiState.update { currentState ->
             currentState.copy(
@@ -74,6 +124,7 @@ private val _uiState = MutableStateFlow(NewSessionUiState())
             )
         }
     }
+
     private fun addSetToExercise(exerciseId: String) {
         _uiState.update { currentState ->
             val updatedExercises = currentState.exercises.map { exercise ->
@@ -86,7 +137,6 @@ private val _uiState = MutableStateFlow(NewSessionUiState())
             currentState.copy(exercises = updatedExercises)
         }
     }
-
 
 
     private fun updateSetInExercise(exerciseId: String, setIndex: Int, updatedSet: ExerciseSet) {
@@ -105,6 +155,7 @@ private val _uiState = MutableStateFlow(NewSessionUiState())
             currentState.copy(exercises = updatedExercises)
         }
     }
+
     private fun removeSetFromExercise(exerciseId: String, setIndex: Int) {
         _uiState.update { currentState ->
             val updatedExercises = currentState.exercises.map { exercise ->
@@ -121,6 +172,7 @@ private val _uiState = MutableStateFlow(NewSessionUiState())
             currentState.copy(exercises = updatedExercises)
         }
     }
+
     @RequiresApi(Build.VERSION_CODES.O)
     private fun saveSession() {
         viewModelScope.launch {
@@ -130,7 +182,10 @@ private val _uiState = MutableStateFlow(NewSessionUiState())
             // ... tus validaciones (día seleccionado, ejercicios vacíos) ...
             if (currentState.selectedDay.isBlank()) { // Añade validación para el día
                 _uiState.update {
-                    it.copy(isLoading = false, errorMessage = "Por favor, selecciona un día para la sesión.")
+                    it.copy(
+                        isLoading = false,
+                        errorMessage = "Por favor, selecciona un día para la sesión."
+                    )
                 }
                 return@launch
             }
@@ -168,6 +223,7 @@ private val _uiState = MutableStateFlow(NewSessionUiState())
                     )
                 }
             } catch (e: Exception) {
+                Log.e("NewSessionViewModel", "Error al guardar sesión en SessionViewModel", e)
                 _uiState.update {
                     it.copy(
                         isLoading = false,
@@ -177,8 +233,7 @@ private val _uiState = MutableStateFlow(NewSessionUiState())
             }
         }
     }
-
-        }
+}
 
 
 

@@ -187,6 +187,7 @@ fun ExerciseDetailScreen(
     }
 
 
+
 @Composable
 fun SetItemRow(set: ExerciseSet, onRemoveClick: () -> Unit, enabled: Boolean) {
     Row(

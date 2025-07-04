@@ -1,7 +1,7 @@
 package com.di
 
 import com.example.gymprogress.domain.repository.SessionRepository
-import com.example.gymprogress.domain.repository.SessionRepositorympl
+import com.example.gymprogress.domain.repository.SessionRepositoryImpl
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -15,7 +15,7 @@ abstract class RepositoryModule {
     @Binds
     @Singleton // Puedes anotar con @Singleton aquí para asegurar que sea singleton
     abstract fun bindSessionRepository(
-        sessionRepositoryImpl: SessionRepositorympl // Hilt sabrá cómo crear esto porque tiene @Inject constructor
+        sessionRepositoryImpl: SessionRepositoryImpl // Hilt sabrá cómo crear esto porque tiene @Inject constructor
     ): SessionRepository
 
     // Aquí también podrías añadir bindings para ExerciseRepository si lo tienes

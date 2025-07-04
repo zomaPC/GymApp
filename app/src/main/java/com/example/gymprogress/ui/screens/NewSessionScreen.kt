@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.example.gymprogress.ui.components.DaySelector
+import com.example.gymprogress.ui.components.ExerciseEditCard
 import com.example.gymprogress.ui.components.ExerciseInputCard
 import com.example.gymprogress.ui.components.SpacerHorizontal
 import com.example.gymprogress.ui.events.NewSessionEvent
@@ -134,10 +135,17 @@ fun NewSessionScreen(navController: NavController, viewModel: NewSessionViewMode
                         items = uiState.exercises,
                         key = { _, exercise -> exercise.id }
                     ) { _, exercise ->
-                        ExerciseInputCard(
+                        ExerciseEditCard(
                             exercise = exercise,
+                            onNotesChanged = { notes ->
+                                viewModel.onEvent(NewSessionEvent.OnExerciseNotesChanged(exercise.id, notes))
+                            },
+                            onPhotoAdded = { uri ->
+                                viewModel.onEvent(NewSessionEvent.OnExercisePhotoAdded(exercise.id, uri.toString()))
+                            },
                             onRemoveExercise = { viewModel.onEvent(NewSessionEvent.OnRemoveExercise(exercise.id)) },
-                            onAddSet = { viewModel.onEvent(NewSessionEvent.OnAddSetToExercise(exercise.id)) },
+                            onAddSet = {
+                                viewModel.onEvent(NewSessionEvent.OnAddSetToExercise(exercise.id)) },
                             onUpdateSet = { setIndex, updatedSet ->
                                 viewModel.onEvent(NewSessionEvent.OnUpdateSetInExercise(exercise.id, setIndex, updatedSet))
                             },

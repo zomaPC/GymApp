@@ -9,9 +9,12 @@ sealed class NewSessionEvent {
     object OnAddExercise : NewSessionEvent()
     data class OnRemoveExercise(val exerciseId: String) : NewSessionEvent()
 
-    data class OnAddSetToExercise(val exercise: String): NewSessionEvent()
+    data class OnAddSetToExercise(val exerciseId: String): NewSessionEvent()
     data class OnUpdateSetInExercise(val exerciseId: String, val setIndex: Int, val updatedSet: ExerciseSet) : NewSessionEvent()
     data class OnRemoveSetFromExercise(val exerciseId: String, val setIndex: Int) : NewSessionEvent()
+
+    data class OnExerciseNotesChanged(val notes: String, val exerciseId: String) : NewSessionEvent()
+    data class OnExercisePhotoAdded(val exerciseId: String, val uri: String) : NewSessionEvent()
 
     object OnSaveSession : NewSessionEvent()
 }
