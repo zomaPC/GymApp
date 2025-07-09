@@ -72,6 +72,8 @@ fun DashboardScreen(
     val uiState = viewModel.uiState.collectAsState().value
     val progressPercentage = uiState.progressPercentage
 
+
+
     if (uiState.isLoading) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             CircularProgressIndicator(color = MediumBlue)
@@ -213,7 +215,7 @@ fun DashboardScreen(
                         DetailedSessionCard(
                             session = sessionData,
                             onClick = {
-                                navController.navigate(Screen.ExerciseDetail.createRoute(sessionData.id))
+                                navController.navigate(Screen.SessionDetail.createRoute(sessionData.id))
                             },
 
                         )

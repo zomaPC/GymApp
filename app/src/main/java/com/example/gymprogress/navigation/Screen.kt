@@ -11,5 +11,10 @@ sealed class Screen (val route: String){
     object History : Screen("history_screen")
     object Progress : Screen("progress_screen")
     object Export: Screen("export_screen")
+    object SessionDetail : Screen("session_detail_screen/{sessionId}"){
+        const val SESSION_ID_ARG = "sessionId"
+        // Función para crear la ruta con el ID específico
+        fun createRoute(sessionId: String) = "session_detail_screen/$sessionId"
+    }
 
 }
