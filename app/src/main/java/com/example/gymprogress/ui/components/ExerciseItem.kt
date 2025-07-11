@@ -37,16 +37,18 @@ fun ExerciseItem(
     onRemoveExercise: () -> Unit
 ) {
     var exerciseNameState by remember { mutableStateOf(exercise.name) }
+    var currentName by remember(exercise.name) { mutableStateOf(exercise.name) }
 
     OutlinedCard {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                 TextField( // Para editar el nombre del ejercicio
                     value = exerciseNameState,
-                    onValueChange = {
-                        exerciseNameState = it
+                    onValueChange = { newName ->
+                        exerciseNameState = newName
+                        //currentName = newName
                         // Idealmente, esto se haría con un debounce o al perder el foco para no llamar al ViewModel en cada tecleo
-                        // onExerciseNameChange(it) // Necesitarías que ViewModel maneje esto
+                        onExerciseNameChange(newName) // Necesitarías que ViewModel maneje esto
                     },
                     label = { Text("Nombre del Ejercicio") },
                     modifier = Modifier.weight(1f)

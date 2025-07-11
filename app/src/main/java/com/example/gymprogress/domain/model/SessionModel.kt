@@ -8,7 +8,8 @@ data class Session(
     val day: String,
     val date: String,
     val exercises: List<Exercise> = emptyList(),
-    val notes: String = ""
+    val notes: String = "",
+    val sessionImageFilePath: String? = null
 ){
     // Cálculo del volumen total de la sesión
     val totalVolume: Int

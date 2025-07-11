@@ -135,10 +135,10 @@ class SessionRepositoryImpl @Inject constructor(
 
 
             if (newExerciseEntities.isNotEmpty()) {
-                // exerciseDao.insertAllExercises(newExerciseEntities) // Necesitas este método
+                exerciseDao.insertAllExercises(newExerciseEntities) // Necesitas este método
             }
             if (newExerciseSetEntities.isNotEmpty()) {
-                // exerciseDao.insertAllExerciseSets(newExerciseSetEntities) // Necesitas este método
+                 exerciseDao.insertAllExerciseSets(newExerciseSetEntities) // Necesitas este método
             }
         }
     }

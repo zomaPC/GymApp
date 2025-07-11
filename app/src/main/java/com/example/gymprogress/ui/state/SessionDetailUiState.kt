@@ -15,5 +15,8 @@ data class SessionDetailUiState @RequiresApi(Build.VERSION_CODES.O) constructor(
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
     val isSessionSaved: Boolean = false,
-    val canSaveSession: Boolean = false // Nuevo campo
+    val canSaveSession: Boolean = false, // Nuevo campo
+    // ... otros campos ...
+    val sessionImageFilePath: String? = null, // NUEVO: para la ruta del archivo
+    val tempImageUriForDisplay: String? = null // NUEVO: para mostrar inmediatamente después de seleccionar
         )

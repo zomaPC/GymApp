@@ -142,7 +142,7 @@ fun ExerciseEditCard(
 
             // Botón para añadir una NUEVA serie (que será 0kg/0reps inicialmente)
             Button(
-                onClick = {
+                onClick = { 
                     onAddSet() // Esto llama a viewModel.onEvent(NewSessionEvent.OnAddSetToExercise(exercise.id))
                     // El ViewModel añade una ExerciseSet(0,0)
                     // SetItemRowForEditing se encargará de permitir editar esos 0s

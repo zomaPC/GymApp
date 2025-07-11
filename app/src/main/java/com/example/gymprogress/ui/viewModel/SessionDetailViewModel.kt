@@ -1,6 +1,9 @@
 package com.example.gymprogress.ui.viewModel
 
+import android.app.Application
+import android.net.Uri
 import android.os.Build
+import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -9,8 +12,11 @@ import com.example.gymprogress.domain.model.Exercise
 import com.example.gymprogress.domain.model.ExerciseSet
 import com.example.gymprogress.domain.model.Session
 import com.example.gymprogress.domain.repository.SessionRepository
+import com.example.gymprogress.navigation.Screen
+import com.example.gymprogress.ui.FileUtils
 import com.example.gymprogress.ui.state.SessionDetailUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -25,22 +31,26 @@ import javax.inject.Inject
 @HiltViewModel // Si usas Hilt
 class SessionDetailViewModel @Inject constructor(
     private val sessionRepository: SessionRepository,
-    private val savedStateHandle: SavedStateHandle
+    private val savedStateHandle: SavedStateHandle,
+    private val applicationContext: Application
 ): ViewModel() {
     private val _uiState = MutableStateFlow(SessionDetailUiState())
     val uiState: StateFlow<SessionDetailUiState> = _uiState.asStateFlow()
 
     init {
         // savedStateHandle.get<String>("sessionId") es más seguro
-        val sessionId: String? = savedStateHandle.get<String>("sessionId")
+        val sessionId: String? = savedStateHandle.get<String>(Screen.SessionDetail.SESSION_ID_ARG)
         if (sessionId != null && sessionId != "new") {
             _uiState.update { it.copy(sessionId = sessionId) } // Guarda el ID en el estado
             loadSession(sessionId)
         } else {
+            Log.d("SessionDetailViewModel", "New session")
             _uiState.update {
                 it.copy(
                     date = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE),
-                    sessionId = null // Asegúrate de que sessionId sea null para nueva sesión
+                    sessionId = null ,
+                    sessionImageFilePath = null,
+                    tempImageUriForDisplay = null// Asegúrate de que sessionId sea null para nueva sesión
                 )
             }
         }
@@ -54,30 +64,42 @@ class SessionDetailViewModel @Inject constructor(
                     if (session != null) {
                         _uiState.update {
                             it.copy(
-                                // sessionId ya está establecido en init
+                                sessionId = session.id,
                                 date = session.date,
-                                // Asegúrate de que los sets dentro de Exercise sean mutables si los modificas directamente
-                                // o prepárate para recrear la lista de ejercicios al modificar sets.
-                                // Por ahora, asumimos que Exercise en UiState puede tomar directamente los de la sesión cargada.
+                                sessionImageFilePath = session.sessionImageFilePath,
+                                tempImageUriForDisplay = session.sessionImageFilePath,
                                 exercises = session.exercises.map { domainExercise ->
-                                    // Si tu Exercise en UiState necesita sets mutables para la UI:
-                                    // domainExercise.copy(sets = domainExercise.sets.toMutableList())
-                                    // Sino, simplemente:
                                     domainExercise
                                 },
                                 isLoading = false
                             )
                         }
                     } else {
-                        _uiState.update { it.copy(isLoading = false, errorMessage = "Sesión no encontrada") }
+                        _uiState.update { it.copy(isLoading = false, errorMessage = "Sessión no encontrada") }
                     }
                 } catch (e: Exception) {
-                    _uiState.update { it.copy(isLoading = false, errorMessage = "Error al cargar la sesión: ${e.message}") }
+                    _uiState.update { it.copy(isLoading = false, errorMessage = "Error al cargar la sessión: ${e.message}") }
                 }
             }
         }
 
-
+    fun onSessionImageSelected(uri: Uri?) {
+        if(uri == null){
+            return
+        }
+        viewModelScope.launch {
+            val filePath = FileUtils.copyUriToInternalStorage(applicationContext, uri)
+            Log.d("SessionDetailViewModel", "Imagen guardada en: $filePath")
+            if(filePath != null){
+                Log.d("SessionDetailViewModel", "onSessionImageSelected - Updating UiState with filePath: $filePath")
+                _uiState.update { it.copy(sessionImageFilePath = filePath, tempImageUriForDisplay = filePath
+                )
+                }
+            }else{
+                _uiState.update { it.copy(errorMessage = "Error al guardar la imagen") }
+            }
+        }
+    }
     fun updateDate(newDate: LocalDate) {
         _uiState.update { it.copy(date = newDate.format(DateTimeFormatter.ISO_LOCAL_DATE)) }
     }
@@ -168,16 +190,41 @@ class SessionDetailViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             try {
                 val currentSessionState = _uiState.value
+                Log.d("SessionDetailVM", "SAVE_SESSION: currentSessionState.sessionId = '${currentSessionState.sessionId}'") // <-- LOG CRUCIAL
+                Log.d("SessionDetailVM", "SAVE_SESSION: currentSessionState.sessionImageFilePath = '${currentSessionState.sessionImageFilePath}'")
+                Log.d("SessionDetailVM", "SAVE_SESSION: exercises = '${currentSessionState.exercises}'")
                 val sessionToSave = Session( // Usa tu modelo de dominio Session
+
                     id = currentSessionState.sessionId ?: UUID.randomUUID().toString(),
                     date = currentSessionState.date,
-                    // Asegúrate de que los ejercicios y series sean válidos antes de guardar
                     exercises = currentSessionState.exercises.filter { exercise ->
                         exercise.name.isNotBlank() && exercise.sets.any { set -> set.reps > 0 } // O alguna otra lógica de validación
                     },
                     day = LocalDate.parse(currentSessionState.date).dayOfWeek.name, // O como obtengas el 'day'
-                    notes = "" // Añade si tienes notas en SessionDetailUiState
+                    notes = "", // Añade si tienes notas en SessionDetailUiState
+                    sessionImageFilePath = currentSessionState.sessionImageFilePath//guardar la rutota
                 )
+                Log.d("ViewModel_Save", "sessionToSave preparing to be saved:")
+                sessionToSave.exercises.forEach { ex ->
+                    Log.d("ViewModel_Save", "Exercise in sessionToSave: ID=${ex.id}, Name='${ex.name}'")
+                }
+                sessionRepository.updateSession(sessionToSave)
+                Log.d("SessionDetailVM", "saveSession - Session object TO SAVE. ID: ${sessionToSave.id}, ImagePath: ${sessionToSave.sessionImageFilePath}") // AÑADE ESTE LOG
+                // --- INICIO DE LA SECCIÓN DE DEPURACIÓN CRUCIAL ---
+                val idForConditionCheck = currentSessionState.sessionId
+                Log.d("SessionDetailVM", "SAVE_SESSION - ID for condition check (currentSessionState.sessionId): '$idForConditionCheck'")
+                Log.d("SessionDetailVM", "SAVE_SESSION - Is idForConditionCheck null? ${idForConditionCheck == null}")
+                Log.d("SessionDetailVM", "SAVE_SESSION - Is idForConditionCheck blank? ${idForConditionCheck?.isBlank()}")
+
+                if (idForConditionCheck != null && idForConditionCheck.isNotBlank()) {
+                    Log.d("SessionDetailVM", "SAVE_SESSION - Condition for UPDATE is TRUE. Calling updateSession for ID: ${sessionToSave.id}")
+                    sessionRepository.updateSession(sessionToSave)
+                } else {
+                    Log.d("SessionDetailVM", "SAVE_SESSION - Condition for UPDATE is FALSE. Calling insertSession. ID used for insert: ${sessionToSave.id}. Original currentSessionState.sessionId was: '$idForConditionCheck'")
+                    sessionRepository.insertSession(sessionToSave)
+                }
+
+                // ... validaciones ...
 
                 if (sessionToSave.exercises.isEmpty() && currentSessionState.exercises.any { it.name.isNotBlank() }) {
                     _uiState.update { it.copy(isLoading = false, errorMessage = "Añade al menos una serie válida a los ejercicios.") }
@@ -190,14 +237,15 @@ class SessionDetailViewModel @Inject constructor(
 
 
                 if (currentSessionState.sessionId != null) {
-                    // Asegúrate de que sessionRepository.updateSession espera tu modelo de dominio Session
+                    Log.d("SessionDetailVM", "Calling UPDATE session for ID: ${sessionToSave.id}")
                     sessionRepository.updateSession(sessionToSave)
                 } else {
-                    // Asegúrate de que sessionRepository.insertSession espera tu modelo de dominio Session
+                    Log.d("SessionDetailVM", "Calling INSERT new session. Generated ID: ${sessionToSave.id}")
                     sessionRepository.insertSession(sessionToSave)
                 }
                 _uiState.update { it.copy(isLoading = false, isSessionSaved = true) }
             } catch (e: Exception) {
+                Log.e("SessionDetailVM", "saveSession - Error: ${e.message}", e)
                 _uiState.update { it.copy(isLoading = false, errorMessage = "Error al guardar la sesión: ${e.message}") }
                 e.printStackTrace() // Imprime el stack trace para debugging
             }
@@ -227,6 +275,22 @@ class SessionDetailViewModel @Inject constructor(
                     currentState.exercises.all { ex -> ex.name.isNotBlank() && ex.sets.isNotEmpty() } && // Todos los ejercicios tienen nombre y al menos una serie
                     !currentState.isLoading
             currentState.copy(canSaveSession = canSave)
+        }
+    }
+    fun onExerciseNameChange(exerciseId: String, newName: String) {
+        _uiState.update { currentState ->
+            val updatedExercises = currentState.exercises.map { exercise ->
+                if (exercise.id == exerciseId) {
+                    // ESTE LOG ES CRUCIAL
+                    Log.d("ViewModel_NameChange", "Updating name for exercise ID $exerciseId. Old: '${exercise.name}', New: '$newName'. Exercise object before copy: $exercise")
+                    exercise.copy(name = newName)
+                } else {
+                    exercise
+                }
+            }
+            // Y ESTE TAMBIÉN ES IMPORTANTE
+            Log.d("ViewModel_NameChange", "Exercises list after map (before state copy): $updatedExercises")
+            currentState.copy(exercises = updatedExercises, canSaveSession = true /* o tu lógica */)
         }
     }
 }
