@@ -50,7 +50,9 @@ class SessionDetailViewModel @Inject constructor(
                     date = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE),
                     sessionId = null ,
                     sessionImageFilePath = null,
+                    sessionNotes = "",
                     tempImageUriForDisplay = null// Asegúrate de que sessionId sea null para nueva sesión
+
                 )
             }
         }
@@ -68,6 +70,7 @@ class SessionDetailViewModel @Inject constructor(
                                 date = session.date,
                                 sessionImageFilePath = session.sessionImageFilePath,
                                 tempImageUriForDisplay = session.sessionImageFilePath,
+                                sessionNotes = session.notes?: "",
                                 exercises = session.exercises.map { domainExercise ->
                                     domainExercise
                                 },
@@ -82,6 +85,9 @@ class SessionDetailViewModel @Inject constructor(
                 }
             }
         }
+    fun onSessionNotesChange(newNotes: String) {
+        _uiState.update { it.copy(sessionNotes = newNotes) }
+    }
 
     fun onSessionImageSelected(uri: Uri?) {
         if(uri == null){
@@ -200,8 +206,9 @@ class SessionDetailViewModel @Inject constructor(
                     exercises = currentSessionState.exercises.filter { exercise ->
                         exercise.name.isNotBlank() && exercise.sets.any { set -> set.reps > 0 } // O alguna otra lógica de validación
                     },
+
                     day = LocalDate.parse(currentSessionState.date).dayOfWeek.name, // O como obtengas el 'day'
-                    notes = "", // Añade si tienes notas en SessionDetailUiState
+                    notes = currentSessionState.sessionNotes, // Añade si tienes notas en SessionDetailUiState
                     sessionImageFilePath = currentSessionState.sessionImageFilePath//guardar la rutota
                 )
                 Log.d("ViewModel_Save", "sessionToSave preparing to be saved:")

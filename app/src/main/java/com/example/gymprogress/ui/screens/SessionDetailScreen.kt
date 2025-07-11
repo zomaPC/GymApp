@@ -29,6 +29,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -119,7 +120,18 @@ fun SessionDetailScreen(
                     // Aquí podrías añadir un botón para abrir un DatePickerDialog
                     // y llamar a viewModel.updateDate(newDate)
                 }
-
+                item {
+                    OutlinedTextField(
+                        value = uiState.sessionNotes, // Necesitas un campo 'sessionNotes' en tu UiState
+                        onValueChange = { newNotes ->
+                            viewModel.onSessionNotesChange(newNotes) // Necesitas esta función en el ViewModel
+                        },
+                        label = { Text("Notas de la Sesión") },
+                        modifier = Modifier.fillMaxWidth(),
+                        // singleLine = false, // Para permitir múltiples líneas si es necesario
+                        // maxLines = 5      // Opcional: limita el número de líneas
+                    )
+                }
 
                 itemsIndexed(uiState.exercises) { exerciseIndex, exercise ->
                     ExerciseItem(

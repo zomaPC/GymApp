@@ -51,6 +51,7 @@ fun DetailedSessionCard(
             if (session.sessionNotes != null) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
+
                     text = "Notas de la sesión: ${session.sessionNotes}",
                     style = MaterialTheme.typography.bodySmall,
                     fontStyle = androidx.compose.ui.text.font.FontStyle.Italic

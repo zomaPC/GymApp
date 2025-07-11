@@ -10,6 +10,7 @@ import java.time.format.DateTimeFormatter
 
 data class SessionDetailUiState @RequiresApi(Build.VERSION_CODES.O) constructor(
     val sessionId: String? = null,
+    val sessionNotes: String = "",
     val date: String = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE),
     val exercises: List<Exercise> = emptyList(),
     val isLoading: Boolean = false,
