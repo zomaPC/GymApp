@@ -13,6 +13,7 @@ import com.example.gymprogress.ui.screens.HistoryScreen
 import com.example.gymprogress.ui.screens.NewSessionScreen
 import com.example.gymprogress.ui.screens.ProgressScreen
 import com.example.gymprogress.ui.screens.SessionDetailScreen
+import com.example.gymprogress.ui.screens.SessionReadOnlyDetailScreen // <--- IMPORTANTE
 
 @Composable
 fun Navigation(){
@@ -38,9 +39,6 @@ fun Navigation(){
             route = Screen.SessionDetail.route, // Debería ser "session_detail_screen/{sessionId}"
             arguments = listOf(navArgument(Screen.SessionDetail.SESSION_ID_ARG) { // Usando la constante
                 type = NavType.StringType
-                // Si tu ViewModel maneja "new" como un ID especial para nuevas sesiones,
-                // podrías incluso hacerlo nullable y darle un defaultValue.
-                // O, como lo tienes ahora, que el ViewModel se encargue de la lógica "new" vs ID real.
             })
         ) {
             // Aquí llamas a tu SessionDetailScreen existente
@@ -55,6 +53,15 @@ fun Navigation(){
         ){
             // Esta pantalla sigue siendo para un ejercicio individual
             ExerciseDetailScreen(navController = navController)
+        }
+        composable(
+            route = Screen.SessionReadOnlyDetail.route, // Debería ser "session_read_only_detail_screen/{sessionId}"
+            arguments = listOf(navArgument(Screen.SessionReadOnlyDetail.SESSION_ID_ARG) { // Usando la constante
+                type = NavType.StringType
+            })
+        ){
+            // Aquí llamas a tu SessionDetailScreen existente
+            SessionReadOnlyDetailScreen(navController = navController /* viewModel = hiltViewModel() ya está ahí */)
         }
 
     }

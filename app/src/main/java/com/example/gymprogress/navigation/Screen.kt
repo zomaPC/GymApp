@@ -16,5 +16,8 @@ sealed class Screen (val route: String){
         // Función para crear la ruta con el ID específico
         fun createRoute(sessionId: String) = "session_detail_screen/$sessionId"
     }
-
+    object SessionReadOnlyDetail : Screen("session_read_only_detail_screen/{sessionId}") {
+        const val SESSION_ID_ARG = "sessionId" // Puedes reutilizar el nombre del argumento si es el mismo concepto
+        fun createRoute(sessionId: String) = "session_read_only_detail_screen/$sessionId"
+    }
 }

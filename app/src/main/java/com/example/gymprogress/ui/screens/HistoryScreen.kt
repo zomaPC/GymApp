@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -28,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.example.gymprogress.navigation.Screen
 import com.example.gymprogress.ui.components.DateFilterChip
 import com.example.gymprogress.ui.components.SessionHistoryCard
 import com.example.gymprogress.ui.events.HistoryEvent
@@ -50,7 +52,7 @@ fun HistoryScreen(
                 title = { Text("Historial") },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.Default.ArrowBack, "Volver")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Volver")
                     }
                 }
             )
@@ -120,7 +122,7 @@ fun HistoryScreen(
                         SessionHistoryCard(
                             session = session,
                             onClick = {
-                                // navController.navigate(Screen.SessionDetail.createRoute(session.id))
+                                navController.navigate(Screen.SessionReadOnlyDetail.createRoute(session.id))
                             }
                         )
                     }
