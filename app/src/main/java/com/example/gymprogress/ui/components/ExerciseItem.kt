@@ -42,13 +42,13 @@ fun ExerciseItem(
     OutlinedCard {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                TextField( // Para editar el nombre del ejercicio
+                TextField(
                     value = exerciseNameState,
                     onValueChange = { newName ->
                         exerciseNameState = newName
                         //currentName = newName
-                        // Idealmente, esto se haría con un debounce o al perder el foco para no llamar al ViewModel en cada tecleo
-                        onExerciseNameChange(newName) // Necesitarías que ViewModel maneje esto
+
+                        onExerciseNameChange(newName)
                     },
                     label = { Text("Nombre del Ejercicio") },
                     modifier = Modifier.weight(1f)
@@ -65,7 +65,7 @@ fun ExerciseItem(
                     setIndex = setIndex,
                     onSetChange = { reps, weight -> onSetChange(setIndex, reps, weight) },
                     onRemoveSet = { onRemoveSet(setIndex) },
-                    isLastSet = setIndex == exercise.sets.size -1 && exercise.sets.size > 1 // Solo mostrar si no es el único set
+                    isLastSet = setIndex == exercise.sets.size -1 && exercise.sets.size > 1
                 )
             }
             Spacer(modifier = Modifier.height(8.dp))

@@ -8,8 +8,8 @@ import com.data.entities.ExerciseSetEntity
 data class ExerciseWithSets(
     @Embedded val exercise: ExerciseEntity,
     @Relation(
-        parentColumn = "id", // de ExerciseEntity
-        entityColumn = "exerciseId" // de ExerciseSetEntity
+        parentColumn = "id",
+        entityColumn = "exerciseId"
     )
     val sets: List<ExerciseSetEntity>
 )

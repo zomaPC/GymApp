@@ -64,8 +64,8 @@ fun DetailedSessionCard(
                 Text("No hay ejercicios en esta sesión.")
             } else {
                 session.exercises.forEach { exercise ->
-                    ExerciseItemView(exercise = exercise) // Nuevo Composable para el ejercicio
-                    Divider(modifier = Modifier.padding(vertical = 8.dp)) // Separador entre ejercicios
+                    ExerciseItemView(exercise = exercise)
+                    Divider(modifier = Modifier.padding(vertical = 8.dp))
                 }
             }
 

@@ -20,10 +20,10 @@ interface SessionDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertSession(session: SessionEntity): Long
 
-    @Update // <-- AÑADE ESTA ANOTACIÓN Y EL MÉTODO
+    @Update
     suspend fun updateSession(session: SessionEntity)
 
-    @Transaction // ¡IMPORTANTE!
+    @Transaction
     @Query("SELECT * FROM sessions ORDER BY date DESC")
     fun getSessionsWithExercisesAndSetsStream(): Flow<List<SessionWithExercisesAndSets>>
 
@@ -42,7 +42,7 @@ interface SessionDao {
 
     // Para getRecentSessionsStream
     @Transaction
-    @Query("SELECT * FROM sessions ORDER BY date DESC LIMIT :limit") // 'date' debe ser comparable (e.g., Long timestamp o YYYY-MM-DD string)
+    @Query("SELECT * FROM sessions ORDER BY date DESC LIMIT :limit")
     fun getRecentSessionsWithExercisesAndSetsStream(limit: Int): Flow<List<SessionWithExercisesAndSets>>
 
     // Para getSessionsStreamBetweenDates
@@ -64,7 +64,7 @@ interface SessionDao {
         sets: List<ExerciseSetEntity>
     ) {
         insertSession(session)
-        if (exercises.isNotEmpty()) { // Room puede tener problemas con listas vacías en algunas operaciones
+        if (exercises.isNotEmpty()) {
             insertExerciseEntities(exercises)
         }
         if (sets.isNotEmpty()) {

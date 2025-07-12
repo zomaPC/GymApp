@@ -85,6 +85,11 @@ class SessionRepositoryImpl @Inject constructor(
 
     override suspend fun getSessionById(sessionId: String): Session? {
         val sessionPojo = sessionDao.getSessionWithExercisesAndSetsById(sessionId)
+        Log.d(
+            "DB_GET_BY_ID",
+            "DAO getSessionWithExercisesAndSetsById($sessionId) devolvió SessionEntity con ImagePath: ${sessionPojo?.session?.sessionImageFilePath}"
+        )
+
         return sessionPojo?.toDomainModel()
     }
 
@@ -110,6 +115,10 @@ class SessionRepositoryImpl @Inject constructor(
     @RequiresApi(Build.VERSION_CODES.O)
     override suspend fun updateSession(session: Session) {
         val sessionEntity = session.toSessionEntity()
+        Log.d(
+            "DB_UPDATE",
+            "Antes de llamar a updateSession. SessionEntity ID: ${sessionEntity.id}, ImagePath: ${sessionEntity.sessionImageFilePath}"
+        )
         val newExerciseEntities = mutableListOf<com.data.entities.ExerciseEntity>()
         val newExerciseSetEntities = mutableListOf<com.data.entities.ExerciseSetEntity>()
 
@@ -125,6 +134,7 @@ class SessionRepositoryImpl @Inject constructor(
         // Usa la appDatabase inyectada para la transacción
         appDatabase.withTransaction {
             sessionDao.updateSession(sessionEntity) // Asume que este método existe y solo actualiza SessionEntity
+            Log.d("DB_UPDATE", "Después de llamar a updateSession.")
 
             // Lógica de borrado (necesitarás métodos en ExerciseDao)
             // Ejemplo: exerciseDao.deleteExercisesForSession(sessionEntity.id)
@@ -135,10 +145,10 @@ class SessionRepositoryImpl @Inject constructor(
 
 
             if (newExerciseEntities.isNotEmpty()) {
-                exerciseDao.insertAllExercises(newExerciseEntities) // Necesitas este método
+                exerciseDao.insertAllExercises(newExerciseEntities)
             }
             if (newExerciseSetEntities.isNotEmpty()) {
-                 exerciseDao.insertAllExerciseSets(newExerciseSetEntities) // Necesitas este método
+                 exerciseDao.insertAllExerciseSets(newExerciseSetEntities)
             }
         }
     }
@@ -146,6 +156,10 @@ class SessionRepositoryImpl @Inject constructor(
     @RequiresApi(Build.VERSION_CODES.O)
     override suspend fun insertSession(session: Session) {
         val sessionEntity = session.toSessionEntity()
+        Log.d(
+            "DB_INSERT",
+            "Antes de llamar a insertSession. SessionEntity ID: ${sessionEntity.id}, ImagePath: ${sessionEntity.sessionImageFilePath}"
+        )
         val exerciseEntitiesToInsert = mutableListOf<com.data.entities.ExerciseEntity>()
         val exerciseSetEntitiesToInsert = mutableListOf<com.data.entities.ExerciseSetEntity>()
 
@@ -158,11 +172,7 @@ class SessionRepositoryImpl @Inject constructor(
             }
         }
 
-        // Usa la appDatabase inyectada para la transacción
-        // y los métodos DAO correctos.
-        // La función sessionDao.insertSessionWithExercisesAndSets que definimos antes
-        // ya es transaccional si la anotaste con @Transaction.
-        // Si es así, no necesitas appDatabase.withTransaction aquí.
         sessionDao.insertSessionWithExercisesAndSets(sessionEntity, exerciseEntitiesToInsert, exerciseSetEntitiesToInsert)
+        Log.d("DB_INSERT", "Después de llamar a insertSession.")
     }
 }

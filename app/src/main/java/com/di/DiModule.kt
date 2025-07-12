@@ -24,7 +24,7 @@ object DatabaseModule {
             context.applicationContext,
             AppDatabase::class.java,
             "gym_progress_db"
-        ).fallbackToDestructiveMigration() // AÑADE ESTO DURANTE EL DESARROLLO
+        ).fallbackToDestructiveMigration()
             .build()
     }
 
@@ -40,17 +40,7 @@ object DatabaseModule {
         return appDatabase.exerciseDao()
     }
 
-    // ELIMINA COMPLETAMENTE EL RepositoryModule ANIDADO DE AQUÍ
-    /*
-    @Module
-    @InstallIn(ViewModelComponent::class)
-    abstract class RepositoryModule {
-        @Binds
-        abstract fun bindSessionRepository(
-            sessionRepositoryImpl: SessionRepositorympl
-        ): SessionRepository
-    }
-    */
+
 
 }
 

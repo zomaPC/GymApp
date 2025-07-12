@@ -28,7 +28,7 @@ fun SessionHistoryCard(session: Session, onClick: () -> Unit) {
     val parsedDate = try {
         LocalDate.parse(session.date, DateTimeFormatter.ISO_LOCAL_DATE)
     } catch (e: Exception) {
-        null // Manejar fechas mal formateadas si es necesario
+        null
     }
 
     Card(
@@ -39,21 +39,21 @@ fun SessionHistoryCard(session: Session, onClick: () -> Unit) {
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                // Intenta formatear la fecha de forma más legible
+
                 text = "${session.day} - ${parsedDate?.format(dateFormatter) ?: session.date}",
                 style = MaterialTheme.typography.titleMedium
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Ejercicios: ${session.exercises.joinToString { it.name }}", // Muestra nombres de ejercicios
+                text = "Ejercicios: ${session.exercises.joinToString { it.name }}",
                 style = MaterialTheme.typography.bodyMedium
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Volumen Total: ${session.totalVolume} kg", // Asumiendo que Session tiene totalVolume
+                text = "Volumen Total: ${session.totalVolume} kg",
                 style = MaterialTheme.typography.bodyMedium
             )
-            // Podrías añadir más detalles aquí o un botón de "Ver más"
+            // Podrías añadir más detalles
         }
     }
 }

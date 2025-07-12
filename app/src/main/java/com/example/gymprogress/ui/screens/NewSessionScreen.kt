@@ -37,8 +37,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.example.gymprogress.ui.components.DaySelector
 import com.example.gymprogress.ui.components.ExerciseEditCard
-import com.example.gymprogress.ui.components.ExerciseInputCard
-import com.example.gymprogress.ui.components.SpacerHorizontal
 import com.example.gymprogress.ui.events.NewSessionEvent
 import com.example.gymprogress.ui.viewModel.NewSessionViewModel
 
@@ -79,14 +77,12 @@ fun NewSessionScreen(navController: NavController, viewModel: NewSessionViewMode
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                     enabled = uiState.exercises.isNotEmpty() && !uiState.isLoading && uiState.newExerciseName.isBlank()
-                    // Revisa la condición 'enabled' según tus necesidades.
-                    // Quizás quieras permitir guardar incluso si hay texto en newExerciseName,
-                    // y simplemente no añadir ese último ejercicio.
+
                 ) {
-                    if (uiState.isLoading && !uiState.saveSuccess) { // Muestra progreso solo si está guardando
+                    if (uiState.isLoading && !uiState.saveSuccess) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(24.dp),
-                            color = MaterialTheme.colors.onPrimary // O el color adecuado para tu botón
+                            color = MaterialTheme.colors.onPrimary
                         )
                     } else {
                         Text("Guardar Sesión")
@@ -98,8 +94,8 @@ fun NewSessionScreen(navController: NavController, viewModel: NewSessionViewMode
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding) // Aplica el padding del Scaffold
-                .padding(horizontal = 16.dp, vertical = 8.dp), // Padding general
+                .padding(innerPadding)
+                .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text("Crear Nueva Sesión", style = MaterialTheme.typography.h4)
@@ -157,17 +153,17 @@ fun NewSessionScreen(navController: NavController, viewModel: NewSessionViewMode
                     }
                 }
             } else {
-                // Solo el mensaje cuando no hay ejercicios
+
                 Box(
                     modifier = Modifier.weight(1f),
                     contentAlignment = Alignment.Center
                 ) {
                     Text("Aún no has añadido ejercicios.")
                 }
-                // YA NO HAY BOTÓN DE GUARDAR AQUÍ
+
             }
 
-            // Mensaje de error (puede mostrarse haya o no ejercicios)
+
             if (uiState.errorMessage != null) {
                 Text(
                     text = uiState.errorMessage ?: "",

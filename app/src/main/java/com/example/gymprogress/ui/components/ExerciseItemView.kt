@@ -35,13 +35,13 @@ fun ExerciseItemView(exercise: ExerciseViewData) {
             Text("No hay series registradas para este ejercicio.", style = MaterialTheme.typography.bodySmall)
         } else {
             exercise.sets.forEach { set ->
-                SetItemView(set = set) // Nuevo Composable para la serie
+                SetItemView(set = set)
             }
         }
         // Opcional: Mostrar volumen total por ejercicio
-        // Text(
-        //     "Volumen del ejercicio: ${exercise.totalVolumeForExercise} kg",
-        //     style = MaterialTheme.typography.labelSmall
-        // )
+        Text(
+             "Volumen del ejercicio: ${exercise.totalVolumeForExercise} kg",
+             style = MaterialTheme.typography.labelSmall
+         )
     }
 }

@@ -5,7 +5,7 @@ sealed class Screen (val route: String){
     object NewSession : Screen("new_session_screen")
     object ExerciseDetail : Screen("exercise_detail_screen/{exerciseId}"){
         const val EXERCISE_ID_ARG = "exerciseId"
-        // Función para crear la ruta con el ID específico
+
         fun createRoute(exerciseId: String) = "exercise_detail_screen/$exerciseId"
     }
     object History : Screen("history_screen")
@@ -13,11 +13,11 @@ sealed class Screen (val route: String){
     object Export: Screen("export_screen")
     object SessionDetail : Screen("session_detail_screen/{sessionId}"){
         const val SESSION_ID_ARG = "sessionId"
-        // Función para crear la ruta con el ID específico
+
         fun createRoute(sessionId: String) = "session_detail_screen/$sessionId"
     }
     object SessionReadOnlyDetail : Screen("session_read_only_detail_screen/{sessionId}") {
-        const val SESSION_ID_ARG = "sessionId" // Puedes reutilizar el nombre del argumento si es el mismo concepto
+        const val SESSION_ID_ARG = "sessionId"
         fun createRoute(sessionId: String) = "session_read_only_detail_screen/$sessionId"
     }
 }

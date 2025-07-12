@@ -43,7 +43,7 @@ fun SetItemRowForEditing(
             value = weightState,
             onValueChange = {
                 weightState = it
-                val newWeight = it.toIntOrNull() ?: set.weight // Mantener valor anterior si no es válido
+                val newWeight = it.toIntOrNull() ?: set.weight
                 onUpdateSet(set.copy(weight = newWeight))
             },
             label = { Text("Peso") },
@@ -56,7 +56,7 @@ fun SetItemRowForEditing(
             value = repsState,
             onValueChange = {
                 repsState = it
-                val newReps = it.toIntOrNull() ?: set.reps // Mantener valor anterior si no es válido
+                val newReps = it.toIntOrNull() ?: set.reps
                 onUpdateSet(set.copy(reps = newReps))
             },
             label = { Text("Reps") },

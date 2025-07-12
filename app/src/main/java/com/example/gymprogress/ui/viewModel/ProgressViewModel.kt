@@ -77,7 +77,7 @@ Log.d("ProgressViewModel", "Weekly Volume: $weeklyVolume")
                     exercise.sets.sumOf { set -> set.weight * set.reps }
                 }
             }
-        }.sortedBy { it.first } // Ordenar por semana
+        }.sortedBy { it.first }
     }
 }
 

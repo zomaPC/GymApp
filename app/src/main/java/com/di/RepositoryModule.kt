@@ -13,15 +13,10 @@ import javax.inject.Singleton
 abstract class RepositoryModule {
 
     @Binds
-    @Singleton // Puedes anotar con @Singleton aquí para asegurar que sea singleton
+    @Singleton
     abstract fun bindSessionRepository(
-        sessionRepositoryImpl: SessionRepositoryImpl // Hilt sabrá cómo crear esto porque tiene @Inject constructor
+        sessionRepositoryImpl: SessionRepositoryImpl
     ): SessionRepository
 
-    // Aquí también podrías añadir bindings para ExerciseRepository si lo tienes
-    // @Binds
-    // @Singleton
-    // abstract fun bindExerciseRepository(
-    //     exerciseRepositoryImpl: ExerciseRepositoryImpl
-    // ): ExerciseRepository
+
 }

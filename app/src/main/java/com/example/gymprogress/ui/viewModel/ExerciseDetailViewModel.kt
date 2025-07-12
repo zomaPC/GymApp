@@ -24,12 +24,12 @@ class ExerciseDetailViewModel @Inject constructor(
     val uiState: StateFlow<ExerciseDetailUiState> = _uiState.asStateFlow()
 
     init {
-        // Recupera el exerciseId usando la constante que definiste en Screen.ExerciseDetail
+
         val exerciseId: String? = saveStateHandle.get<String>(Screen.ExerciseDetail.EXERCISE_ID_ARG)
         if (exerciseId != null) {
             onEvent(ExerciseDetailEvent.LoadExerciseDetails(exerciseId))
         } else {
-            // Manejar error: ID no encontrado
+
             _uiState.update { it.copy(errorMessage = "ID de ejercicio no proporcionado.") }
         }
     }
@@ -49,7 +49,7 @@ class ExerciseDetailViewModel @Inject constructor(
                 }
         }
     }
-    private fun loadExerciseDetails(exerciseId: String){ // exerciseId NO es nulo aquí
+    private fun loadExerciseDetails(exerciseId: String){
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, exerciseId = exerciseId) }
             try {
@@ -59,7 +59,7 @@ class ExerciseDetailViewModel @Inject constructor(
                     it.copy(
                         exerciseName = exercise.name, // ERROR si exercise es null
                         sets = exercise.sets,         // ERROR si exercise es null
-                        notes = exercise?.notes ?: "", // ERROR si exercise es null (antes del ?:)
+                        notes = exercise?.notes ?: "",
                         equipmentPhotoUri = exercise?.equipmentPhoto, // ERROR si exercise es null
                         isLoading = false,
                         errorMessage = null
@@ -117,16 +117,15 @@ class ExerciseDetailViewModel @Inject constructor(
                     notes = currentState.notes,
                     equipment = currentState.equipmentPhotoUri
                 )
-                // --- Lógica para guardar en el repositorio ---
-                // exerciseRepository.updateExercise(exerciseToSave)
-                kotlinx.coroutines.delay(1000) // Simulación
+
+                kotlinx.coroutines.delay(1000)
                 _uiState.update { it.copy(isLoading = false, saveSuccess = true) }
             } catch (e: Exception) {
                 _uiState.update { it.copy(isLoading = false, errorMessage = "Error al guardar: ${e.message}") }
             }
         }
     }
-    // Función de simulación, reemplaza con tu repositorio
+
     private fun simulacionExerciseData(id: String): Exercise? {
         return when (id) {
             "press_banca_id" -> Exercise(id, "Press Banca", sets = listOf(ExerciseSet(80,5), ExerciseSet(80,5)), notes = "Subir peso la próxima", equipmentPhoto = null)

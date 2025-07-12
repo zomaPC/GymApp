@@ -179,8 +179,8 @@ class NewSessionViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true, saveSuccess = false, errorMessage = null) }
             val currentState = _uiState.value
 
-            // ... tus validaciones (día seleccionado, ejercicios vacíos) ...
-            if (currentState.selectedDay.isBlank()) { // Añade validación para el día
+
+            if (currentState.selectedDay.isBlank()) {
                 _uiState.update {
                     it.copy(
                         isLoading = false,
@@ -211,15 +211,15 @@ class NewSessionViewModel @Inject constructor(
             )
 
             try {
-                sessionRepository.insertSession(sessionToSave) // <-- ¡LLAMA AL REPOSITORIO AQUÍ!
+                sessionRepository.insertSession(sessionToSave)
 
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        saveSuccess = true, // Esto activará la navegación
-                        newExerciseName = "", // Limpia el estado para una nueva sesión
+                        saveSuccess = true,
+                        newExerciseName = "",
                         exercises = emptyList(),
-                        selectedDay = "Lunes" // Resetea al valor por defecto
+                        selectedDay = "Lunes"
                     )
                 }
             } catch (e: Exception) {

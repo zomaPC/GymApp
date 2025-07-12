@@ -1,6 +1,7 @@
 package com.example.gymprogress.ui.viewModel
 
 import android.os.Build
+import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -28,11 +29,12 @@ private val sessionRepository: SessionRepository,
 
     init {
         val sessionId: String? = saveStateHandle.get<String>(Screen.SessionDetail.SESSION_ID_ARG)
+        Log.d("ReadOnlyVM", "ViewModel init, sessionId: $sessionId")
         if(sessionId != null){
             loadSessionDetails(sessionId)
         }else{
             _uiState.update { it.copy(errorMessage = "Session not found") }
-
+            Log.e("ReadOnlyVM", "Error: sessionId es null") // <
         }
     }
 
@@ -40,6 +42,7 @@ private val sessionRepository: SessionRepository,
         viewModelScope.launch {
             try{
                 val session = sessionRepository.getSessionById(sessionId)
+                Log.d("ReadOnlyVM", "Sesión cargada desde use case/repo: $session")
                 if(session != null){
                     _uiState.update { it.copy(session = session, isLoading = false
                     )
@@ -48,6 +51,7 @@ private val sessionRepository: SessionRepository,
                         _uiState.update { it.copy(isLoading = false, errorMessage = "Session not found") }
                     }
                 }catch (e: Exception){
+                Log.e("ReadOnlyVM", "Error cargando sesión", e)
                     _uiState.update { it.copy(isLoading = false, errorMessage = "Error loading session") }
                 }
         }

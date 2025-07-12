@@ -24,8 +24,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.gymprogress.domain.model.ExerciseSet
-import com.example.gymprogress.domain.model.relations.SetEntry
-
 
 
 @Composable
@@ -67,17 +65,17 @@ fun SetItemRow(
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             modifier = Modifier.weight(1f)
         )
-        if (isLastSet) { // Solo mostrar el botón de eliminar para la última serie si hay más de una
+        if (isLastSet) {
             IconButton(onClick = onRemoveSet) {
                 Icon(Icons.Default.Delete, contentDescription = "Eliminar Serie")
             }
-        } else if (!isLastSet && setIndex !=0){ //O si no es la ultima y tampoco la primera
+        } else if (!isLastSet && setIndex !=0){
             IconButton(onClick = onRemoveSet) {
                 Icon(Icons.Default.Delete, contentDescription = "Eliminar Serie")
             }
         }
         else {
-            Spacer(modifier = Modifier.size(48.dp)) // Espacio para alinear si no hay botón
+            Spacer(modifier = Modifier.size(48.dp))
         }
     }
 }

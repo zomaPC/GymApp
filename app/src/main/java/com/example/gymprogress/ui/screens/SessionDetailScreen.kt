@@ -60,16 +60,16 @@ fun SessionDetailScreen(
 
     val imagePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent(),
-        onResult = { uri: Uri? -> // El URI puede ser nulo si el usuario cancela
-            viewModel.onSessionImageSelected(uri) // Llama a la nueva función del ViewModel
+        onResult = { uri: Uri? ->
+            viewModel.onSessionImageSelected(uri)
         }
     )
 
-    // Para manejar la navegación hacia atrás cuando se guarda la sesión
+
     LaunchedEffect(uiState.isSessionSaved) {
         if (uiState.isSessionSaved) {
             navController.popBackStack()
-            viewModel.sessionSaveCompleted() // Resetea el flag
+            viewModel.sessionSaveCompleted()
         }
     }
 
@@ -81,20 +81,20 @@ fun SessionDetailScreen(
                     .navigationBarsPadding()
                     .imePadding(),
                 navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) { // BOTÓN DE VOLVER
+                    IconButton(onClick = { navController.popBackStack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
                     }
 
                 },
                 actions = {
-                    IconButton(onClick = { viewModel.saveSession() }) { // BOTÓN DE GUARDAR
+                    IconButton(onClick = { viewModel.saveSession() }) {
                         Icon(Icons.Default.Save, contentDescription = "Guardar Sesión")
                     }
                 }
             )
         }
     ) { paddingValues ->
-        if (uiState.isLoading && !uiState.isSessionSaved) { // No mostrar loading si es por guardado exitoso
+        if (uiState.isLoading && !uiState.isSessionSaved) {
             Box(modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues), contentAlignment = Alignment.Center) {
@@ -115,16 +115,15 @@ fun SessionDetailScreen(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 item {
-                    // Selector de Fecha (simplificado, puedes usar un DatePickerDialog)
+
                     Text("Fecha: ${uiState.date}")
-                    // Aquí podrías añadir un botón para abrir un DatePickerDialog
-                    // y llamar a viewModel.updateDate(newDate)
+
                 }
                 item {
                     OutlinedTextField(
-                        value = uiState.sessionNotes, // Necesitas un campo 'sessionNotes' en tu UiState
+                        value = uiState.sessionNotes,
                         onValueChange = { newNotes ->
-                            viewModel.onSessionNotesChange(newNotes) // Necesitas esta función en el ViewModel
+                            viewModel.onSessionNotesChange(newNotes)
                         },
                         label = { Text("Notas de la Sesión") },
                         modifier = Modifier.fillMaxWidth(),
@@ -137,9 +136,9 @@ fun SessionDetailScreen(
                     ExerciseItem(
                         exercise = exercise,
                         onExerciseNameChange = { newName ->
-                            // Necesitarías una función en el ViewModel para actualizar el nombre del ejercicio
+
                             viewModel.onExerciseNameChange(exercise.id, newName)
-                            // Por ahora, lo dejamos así, la edición de nombre puede ser más compleja
+
                         },
                         onSetChange = { setIndex, reps, weight ->
                             viewModel.updateSet(exerciseIndex, setIndex, reps, weight)
@@ -153,7 +152,7 @@ fun SessionDetailScreen(
                 item {
                     Button(
                         onClick = {
-                            // Podrías mostrar un diálogo para ingresar el nombre del nuevo ejercicio
+
                             viewModel.addExercise("Nuevo Ejercicio ${uiState.exercises.size + 1}")
                         },
                         modifier = Modifier.fillMaxWidth()
@@ -161,13 +160,13 @@ fun SessionDetailScreen(
                         Text("Añadir Ejercicio")
                     }
                 }
-                item { // O donde tengas tu UI para la imagen
+                item {
                     Text("Foto de la Sesión:", style = MaterialTheme.typography.titleMedium)
                     Spacer(modifier = Modifier.height(8.dp))
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(200.dp) // Ajusta la altura como necesites
+                            .height(200.dp)
                             .background(MaterialTheme.colorScheme.surfaceVariant)
                             .clickable { imagePickerLauncher.launch("image/*") },
                         contentAlignment = Alignment.Center

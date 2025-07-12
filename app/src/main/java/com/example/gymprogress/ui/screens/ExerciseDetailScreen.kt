@@ -6,28 +6,47 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AddAPhoto
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Divider
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel // Importante para Hilt con Nav Compose
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import coil.compose.AsyncImage // Para mostrar la imagen desde URI
+import coil.compose.AsyncImage
 import com.example.gymprogress.domain.model.ExerciseSet
 import com.example.gymprogress.ui.events.ExerciseDetailEvent
 import com.example.gymprogress.ui.viewModel.ExerciseDetailViewModel
-import com.example.gymprogress.ui.state.ExerciseDetailUiState // Importa tu UiState
-import androidx.compose.material.icons.filled.Save
 
 @RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class)
@@ -39,17 +58,13 @@ fun ExerciseDetailScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
-    // Para manejar la navegación hacia atrás cuando se guarda la sesión
 
 
-    // Launcher para seleccionar imagen
+
     val imagePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent(),
         onResult = { uri ->
             uri?.let {
-                // Aquí deberías copiar la imagen a almacenamiento interno/cache
-                // y obtener un URI persistente si es necesario.
-                // Por ahora, solo pasamos el URI temporal.
                 viewModel.onEvent(ExerciseDetailEvent.OnEquipmentPhotoAdded(it.toString()))
             }
         }
@@ -57,8 +72,8 @@ fun ExerciseDetailScreen(
 
     LaunchedEffect(uiState.saveSuccess) {
         if (uiState.saveSuccess) {
-            // Opcional: Mostrar Snackbar/Toast
-            viewModel.onEvent(ExerciseDetailEvent.ResetSaveSuccess) // Resetea el flag
+
+            viewModel.onEvent(ExerciseDetailEvent.ResetSaveSuccess)
             navController.popBackStack()
         }
     }
@@ -69,7 +84,7 @@ fun ExerciseDetailScreen(
                 .fillMaxSize()
                 .padding(16.dp)
         ) {
-            // Foto del equipo
+
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -94,7 +109,7 @@ fun ExerciseDetailScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Formulario para añadir serie
+
             Text("Añadir serie", style = MaterialTheme.typography.titleMedium)
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -137,7 +152,7 @@ fun ExerciseDetailScreen(
                 enabled = !uiState.isLoading
             )
 
-            // Mensaje de error para añadir serie u otros errores
+
             uiState.errorMessage?.let { error ->
                 if (!error.contains("Ejercicio no encontrado") && !error.contains("Error al cargar ejercicio")) { // No mostrar errores de carga aquí de nuevo
                     Text(
@@ -150,7 +165,7 @@ fun ExerciseDetailScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Lista de series
+
             Text("Series realizadas", style = MaterialTheme.typography.titleMedium)
             if (uiState.sets.isEmpty()) {
                 Text("Aún no has añadido series.", modifier = Modifier.padding(vertical = 8.dp))
@@ -158,7 +173,7 @@ fun ExerciseDetailScreen(
                 LazyColumn(
                     modifier = Modifier.weight(1f)
                 ) {
-                    items(uiState.sets, key = { it.hashCode() }) { set -> // Usar un key más estable si los sets tienen ID
+                    items(uiState.sets, key = { it.hashCode() }) { set ->
                         SetItemRow(
                             set = set,
                             onRemoveClick = { viewModel.onEvent(ExerciseDetailEvent.OnRemoveSet(set)) },
@@ -171,13 +186,13 @@ fun ExerciseDetailScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Botón para guardar
+
             Button(
                 onClick = { viewModel.onEvent(ExerciseDetailEvent.OnSaveExerciseDetails) },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = uiState.sets.isNotEmpty() && !uiState.isLoading
             ) {
-                if (uiState.isLoading && uiState.exerciseName.isNotEmpty()) { // isLoading pero no la carga inicial
+                if (uiState.isLoading && uiState.exerciseName.isNotEmpty()) {
                     CircularProgressIndicator(modifier = Modifier.size(24.dp), color = MaterialTheme.colorScheme.onPrimary)
                 } else {
                     Text("Guardar Cambios")

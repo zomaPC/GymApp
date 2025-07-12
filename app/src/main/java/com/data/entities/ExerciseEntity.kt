@@ -28,7 +28,7 @@ fun Exercise.toExerciseEntity(sessionId: String): ExerciseEntity {
         id = this.id,
         sessionId = sessionId,
         name = this.name,
-        equipment = this.equipment, // Esto está bien: String? (dominio) a String? (entidad)
-        notes = this.notes ?: ""    // Esto está bien: String? (dominio) a String (entidad) usando Elvis
+        equipment = this.equipment,
+        notes = this.notes ?: ""
     )
 }

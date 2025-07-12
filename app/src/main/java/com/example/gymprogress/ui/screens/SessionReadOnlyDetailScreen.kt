@@ -1,6 +1,7 @@
 package com.example.gymprogress.ui.screens
 
 import android.os.Build
+import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,32 +24,32 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.navigation.NavController
-import com.example.gymprogress.ui.viewModel.SessionReadOnlyDetailViewModel
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.semantics.error
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.example.gymprogress.ui.components.ReadOnlyExerciseItem
+import com.example.gymprogress.ui.viewModel.SessionReadOnlyDetailViewModel
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
-import kotlin.text.format
-import kotlin.text.isNotEmpty
+
 
 @RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SessionReadOnlyDetailScreen(
     navController: NavController,
-    viewModel: SessionReadOnlyDetailViewModel = hiltViewModel() // Asumiendo que usas un ViewModel
+    viewModel: SessionReadOnlyDetailViewModel = hiltViewModel()
 ) {
+    Log.d("DEBUG_READONLY", "SessionReadOnlyDetailScreen COMPOSABLE INVOCADO - INICIO") //
     val uiState by viewModel.uiState.collectAsState()
+    Log.d("DEBUG_READONLY", "uiState obtenido: isLoading=${uiState.isLoading}, sessionIsNull=${uiState.session == null}")
 
     Scaffold(
         topBar = {
@@ -83,17 +84,26 @@ fun SessionReadOnlyDetailScreen(
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
+
                     // Mostrar Foto de la Sesión (si existe)
                     if (session.sessionImageFilePath != null) {
+
+                        Log.d("SessionReadOnlyDetailScreen", "Foto de la sesión encontrada: ${session.sessionImageFilePath}")
                         item {
                             AsyncImage(
                                 model = session.sessionImageFilePath, // Ruta al archivo
                                 contentDescription = "Foto de la sesión",
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(250.dp) // Ajusta según necesites
+                                    .height(250.dp)
                                     .clip(MaterialTheme.shapes.medium),
-                                contentScale = ContentScale.Crop
+                                contentScale = ContentScale.Crop,
+                                onSuccess = {state ->
+                                    Log.d("SessionReadOnlyDetailScreen", "Foto de la sesión cargada: ${session.sessionImageFilePath} desde ${state.result.dataSource.name}")
+                                },
+                                onError = {
+                                    Log.e("AsyncImage", "Error al cargar imagen: ${session.sessionImageFilePath}")
+                                }
                             )
                         }
                     }
@@ -129,7 +139,7 @@ fun SessionReadOnlyDetailScreen(
                             Text("Ejercicios:", style = MaterialTheme.typography.titleMedium)
                         }
                         items(session.exercises) { exercise ->
-                            ReadOnlyExerciseItem(exercise = exercise) // Un nuevo Composable
+                            ReadOnlyExerciseItem(exercise = exercise)
                             Divider(modifier = Modifier.padding(vertical = 8.dp))
                         }
                     } else {

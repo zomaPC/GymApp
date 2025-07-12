@@ -26,10 +26,7 @@ data class ExerciseSetEntity(
 )
 fun ExerciseSet.toExerciseSetEntity(exerciseId: String): ExerciseSetEntity {
     return ExerciseSetEntity(
-        // id = generado automáticamente o UUID si lo necesitas,
-        // si tu ExerciseSetEntity tiene un @PrimaryKey(autoGenerate = true) id: Long = 0, no necesitas pasar id.
-        // Si no, asegúrate de cómo se maneja el id de ExerciseSetEntity.
-        // Por ahora, asumiré que no tiene un id propio o que se genera.
+
         id = UUID.randomUUID().toString(),
         exerciseId = exerciseId,
         weight = this.weight,

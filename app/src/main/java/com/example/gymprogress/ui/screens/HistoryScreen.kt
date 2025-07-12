@@ -1,6 +1,7 @@
 package com.example.gymprogress.ui.screens
 
 import android.os.Build
+import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -111,17 +112,19 @@ fun HistoryScreen(
                     )
                 }
             } else {
-                // Lista de sesiones
+
                 LazyColumn(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items( // Llama a la función items
-                        uiState.value.sessions, //
-                        key = { session -> session.id } //
+                    items(
+                        uiState.value.sessions,
+                        key = { session -> session.id }
                     ) { session ->
                         SessionHistoryCard(
                             session = session,
                             onClick = {
+                                Log.d("HISTORY_NAV", "Navegando a SessionReadOnlyDetail con ID: ${session.id}")
+                                Log.d("HISTORY_NAV", "Ruta generada: ${Screen.SessionReadOnlyDetail.createRoute(session.id)}")
                                 navController.navigate(Screen.SessionReadOnlyDetail.createRoute(session.id))
                             }
                         )

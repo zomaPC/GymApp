@@ -12,11 +12,11 @@ import com.example.gymprogress.domain.model.Session
 data class SessionWithExercisesAndSets(
     @Embedded val session: SessionEntity,
     @Relation(
-        entity = ExerciseEntity::class, // Especifica la entidad hija si es necesario
-        parentColumn = "id", // de SessionEntity
-        entityColumn = "sessionId" // de ExerciseEntity
+        entity = ExerciseEntity::class,
+        parentColumn = "id",
+        entityColumn = "sessionId"
     )
-    val exercisesWithSets: List<ExerciseWithSets> // Lista de POJOs ExerciseWithSets
+    val exercisesWithSets: List<ExerciseWithSets>
 )
 fun ExerciseSetEntity.toDomainModel(): ExerciseSet{
     return ExerciseSet(

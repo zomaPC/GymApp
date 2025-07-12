@@ -43,11 +43,11 @@ import com.example.gymprogress.domain.model.ExerciseSet
 fun ExerciseEditCard(
     exercise: Exercise,
     onNotesChanged: (String) -> Unit,
-    onPhotoAdded: (Uri) -> Unit, // Sigue siendo la forma de pasar la URI seleccionada
+    onPhotoAdded: (Uri) -> Unit,
     onRemoveExercise: () -> Unit,
-    onAddSet: () -> Unit, // Este onAddSet simplemente añade una serie 0/0 al ViewModel
-    onUpdateSet: (Int, ExerciseSet) -> Unit, // Para actualizar una serie existente
-    onRemoveSet: (Int) -> Unit, // Para eliminar una serie existente
+    onAddSet: () -> Unit,
+    onUpdateSet: (Int, ExerciseSet) -> Unit,
+    onRemoveSet: (Int) -> Unit,
     isLoading: Boolean,
 ) {
     val imagePickerLauncher = rememberLauncherForActivityResult(
@@ -65,15 +65,15 @@ fun ExerciseEditCard(
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp) // Espacio entre elementos principales
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // --- NOMBRE DEL EJERCICIO Y BOTÓN DE ELIMINAR ---
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(exercise.name, style = MaterialTheme.typography.titleLarge) // Un poco más grande
+                Text(exercise.name, style = MaterialTheme.typography.titleLarge)
                 IconButton(onClick = onRemoveExercise, enabled = !isLoading) {
                     Icon(Icons.Default.Delete, contentDescription = "Eliminar ejercicio")
                 }
@@ -83,12 +83,12 @@ fun ExerciseEditCard(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(180.dp) // Un poco más alto
+                    .height(180.dp)
                     .background(MaterialTheme.colorScheme.surfaceVariant)
                     .clickable(enabled = !isLoading) { imagePickerLauncher.launch("image/*") }, // Habilitar click
                 contentAlignment = Alignment.Center
             ) {
-                if (exercise.equipmentPhoto == null) { // CONDICIÓN CORREGIDA
+                if (exercise.equipmentPhoto == null) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                         Icon(Icons.Filled.AddAPhoto, "Añadir foto del equipo", modifier = Modifier.size(48.dp))
                         Text("Añadir foto", style = MaterialTheme.typography.bodyMedium)
@@ -97,7 +97,7 @@ fun ExerciseEditCard(
                     AsyncImage(
                         model = exercise.equipmentPhoto, // Usa la URI de la foto del ejercicio
                         contentDescription = "Foto del equipo",
-                        modifier = Modifier.fillMaxSize(), // Para que llene el Box
+                        modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop
                     )
                 }
@@ -117,7 +117,7 @@ fun ExerciseEditCard(
             Text("Series", style = MaterialTheme.typography.titleMedium)
 
             // Lista de series existentes (editables)
-            if (exercise.sets.isEmpty()) { // CONDICIÓN CORREGIDA
+            if (exercise.sets.isEmpty()) {
                 Text(
                     "Aún no has añadido series.",
                     modifier = Modifier.padding(vertical = 8.dp),
@@ -126,7 +126,7 @@ fun ExerciseEditCard(
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     exercise.sets.forEachIndexed { index, set ->
-                        SetItemRowForEditing( // Usa tu Composable existente
+                        SetItemRowForEditing(
                             set = set,
                             setIndex = index,
                             onUpdateSet = { updatedSet -> onUpdateSet(index, updatedSet) },
@@ -140,12 +140,10 @@ fun ExerciseEditCard(
                 }
             }
 
-            // Botón para añadir una NUEVA serie (que será 0kg/0reps inicialmente)
+
             Button(
                 onClick = { 
-                    onAddSet() // Esto llama a viewModel.onEvent(NewSessionEvent.OnAddSetToExercise(exercise.id))
-                    // El ViewModel añade una ExerciseSet(0,0)
-                    // SetItemRowForEditing se encargará de permitir editar esos 0s
+                    onAddSet()
                 },
                 enabled = !isLoading,
                 modifier = Modifier.fillMaxWidth()
