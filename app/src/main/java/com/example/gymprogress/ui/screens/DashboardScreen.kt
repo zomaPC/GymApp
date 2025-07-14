@@ -3,6 +3,7 @@ package com.example.gymprogress.ui.screens
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
@@ -41,7 +43,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -50,6 +55,8 @@ import com.example.gymprogress.navigation.Screen
 import com.example.gymprogress.ui.components.DetailedSessionCard
 import com.example.gymprogress.ui.viewModel.DashboardViewModel
 import kotlin.math.abs
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
 
 // Paleta de colores azules
 val LightBlue = Color(0xFFE1F5FE)
@@ -86,11 +93,28 @@ fun DashboardScreen(
                 ),
                 actions = {
                     IconButton(onClick = { navController.navigate(Screen.Profile.route) }) {
-                        Icon(
-                            Icons.Default.AccountCircle,
-                            contentDescription = "Perfil",
-                            tint = Color.White
-                        )
+                        if (uiState.profileImageUri != null) {
+                            AsyncImage(
+                                model  = ImageRequest.Builder(LocalContext.current)
+                                    .data(uiState.profileImageUri)
+                                    .crossfade(true)
+                                    .build(),
+                                contentDescription = "Perfil",
+                                modifier = Modifier.size(32.dp)
+                                    .size(36.dp)
+                                    .clip(CircleShape)
+                                    .border(1.dp, MediumBlue, CircleShape),
+                                contentScale = ContentScale.Crop
+
+                          )
+                        }else{
+                            Icon(
+                                Icons.Default.AccountCircle,
+                                contentDescription = "Perfil",
+                                tint = Color.White,
+                                modifier = Modifier.size(36.dp) // Mismo tamaño para consistencia
+                            )
+                        }
                     }
                 }
             )

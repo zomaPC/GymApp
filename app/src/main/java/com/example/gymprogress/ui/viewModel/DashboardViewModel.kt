@@ -36,19 +36,28 @@ class DashboardViewModel @Inject constructor(
 
     init {
         observeUserName()
+        observeProfileImageUri()
         observeRecentSessions()
         loadWeeklyProgressData()
     }
+    private fun observeProfileImageUri() {
+        viewModelScope.launch {
+            userPreferencesRepository.profileImageUriFlow
+                .catch { e ->
+                    _uiState.update { it.copy(errorMessage = (it.errorMessage ?: "") + "\nError URI imagen: ${e.message}") }
+                }
+                .collect { uriString ->
+                    _uiState.update { it.copy(profileImageUri = uriString) }
+                }
+        }
+    }
+
 
     private fun observeUserName() {
         viewModelScope.launch {
             userPreferencesRepository.userNameFlow
                 .catch { e ->
-                    _uiState.update {
-                        it.copy(
-                            errorMessage = (it.errorMessage ?: "") + "\nError nombre: ${e.message}"
-                        )
-                    }
+                    _uiState.update { it.copy(errorMessage = (it.errorMessage ?: "") + "\nError nombre: ${e.message}") }
                 }
                 .collect { newUserName ->
                     _uiState.update { currentState ->

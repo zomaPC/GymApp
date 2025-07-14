@@ -49,7 +49,7 @@ fun SetInputRow(
             enabled = !isLoading
         )
         IconButton(onClick = onRemoveSet, enabled = !isLoading) {
-            Icon(Icons.Filled.Delete, contentDescription = "Elminar Serie")
+            Icon(Icons.Filled.Delete, contentDescription = "Eliminar Serie")
         }
     }
 }
