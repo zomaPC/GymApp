@@ -18,9 +18,9 @@ import com.example.gymprogress.domain.model.Exercise
 data class ExerciseEntity(
     @PrimaryKey val id: String,
     val name: String,
-    val equipment: String?,
     val notes: String = "",
-    val sessionId: String
+    val sessionId: String,
+    val equipmentPhoto: String?
 )
 
 fun Exercise.toExerciseEntity(sessionId: String): ExerciseEntity {
@@ -28,7 +28,8 @@ fun Exercise.toExerciseEntity(sessionId: String): ExerciseEntity {
         id = this.id,
         sessionId = sessionId,
         name = this.name,
-        equipment = this.equipment,
-        notes = this.notes ?: ""
+        equipmentPhoto = this.equipmentPhoto,
+        notes = this.notes ?: "",
+
     )
 }

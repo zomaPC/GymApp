@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.gymprogress.domain.model.Session
 import com.example.gymprogress.domain.repository.SessionRepository
+import com.example.gymprogress.domain.repository.UserPreferencesRepository
 import com.example.gymprogress.ui.modelsUi.DetailedSessionViewData
 import com.example.gymprogress.ui.modelsUi.ExerciseViewData
 import com.example.gymprogress.ui.modelsUi.SetViewData
@@ -24,26 +25,41 @@ import java.util.Locale
 import javax.inject.Inject
 
 
-
-
 @RequiresApi(Build.VERSION_CODES.O)
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
-    private val sessionRepository: SessionRepository
+    private val sessionRepository: SessionRepository,
+    private val userPreferencesRepository: UserPreferencesRepository
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(DashboardUiState())
     val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
 
     init {
-
+        observeUserName()
         observeRecentSessions()
-
         loadWeeklyProgressData()
+    }
+
+    private fun observeUserName() {
+        viewModelScope.launch {
+            userPreferencesRepository.userNameFlow
+                .catch { e ->
+                    _uiState.update {
+                        it.copy(
+                            errorMessage = (it.errorMessage ?: "") + "\nError nombre: ${e.message}"
+                        )
+                    }
+                }
+                .collect { newUserName ->
+                    _uiState.update { currentState ->
+                        currentState.copy(userName = newUserName)
+                    }
+                }
+        }
     }
 
     private fun observeRecentSessions() {
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
             sessionRepository.getRecentSessions(3)
                 .catch { e ->
                     _uiState.update {
@@ -60,22 +76,24 @@ class DashboardViewModel @Inject constructor(
                     _uiState.update {
                         it.copy(
                             recentSessions = detailedRecentSessions,
-
-                            isLoading = if (it.currentWeekVolume != -1) false else true
+                            isLoading = false
                         )
                     }
                 }
         }
     }
 
-
     fun loadWeeklyProgressData() {
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, currentWeekVolume = -1, errorMessage = null) }
+            _uiState.update {
+                it.copy(
+                    isLoading = true,
+                    currentWeekVolume = -1,
+                    errorMessage = null
+                )
+            }
             try {
                 val today = LocalDate.now()
-
-
                 val currentWeekSessionsDomain = sessionRepository.getSessionsForWeek(today)
                     .firstOrNull() ?: emptyList()
                 val currentWeekVolume = currentWeekSessionsDomain.sumOf { session ->
@@ -123,14 +141,16 @@ class DashboardViewModel @Inject constructor(
                     notes = domainSet.notes
                 )
             }
-            val totalVolumeForExercise = domainExercise.sets.sumOf { set -> (set.weight * set.reps).toInt() }
+            val totalVolumeForExercise =
+                domainExercise.sets.sumOf { set -> (set.weight * set.reps).toInt() }
 
             ExerciseViewData(
                 id = domainExercise.id,
                 name = domainExercise.name,
                 sets = setViewDataList,
                 totalVolumeForExercise = totalVolumeForExercise,
-                notes = domainExercise.notes
+                notes = domainExercise.notes,
+                equipmentPhoto = domainExercise.equipmentPhoto
             )
         }
 

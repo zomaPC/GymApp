@@ -106,8 +106,10 @@ fun ExerciseEditCard(
             // --- NOTAS DEL EJERCICIO ---
             OutlinedTextField(
                 value = exercise.notes ?: "",
-                onValueChange = onNotesChanged,
                 label = { Text("Notas del ejercicio") },
+                onValueChange = {newNotes ->
+                    onNotesChanged(newNotes)
+                                              },
                 modifier = Modifier.fillMaxWidth(),
                 maxLines = 4,
                 enabled = !isLoading

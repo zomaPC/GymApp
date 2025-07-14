@@ -3,6 +3,7 @@ package com.example.gymprogress.ui.screens
 import android.os.Build
 import android.util.Log
 import androidx.annotation.RequiresApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,21 +13,27 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.Text
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
@@ -38,7 +45,8 @@ import com.example.gymprogress.ui.state.DateFilter
 import com.example.gymprogress.ui.viewModel.HistoryViewModel
 
 
-@RequiresApi(Build.VERSION_CODES.O) // Necesario para LocalDate y formateo avanzado
+
+@RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HistoryScreen(
@@ -48,12 +56,28 @@ fun HistoryScreen(
     val uiState = viewModel.uiState.collectAsState()
 
     Scaffold(
+        modifier = Modifier.background(LightBlue),
         topBar = {
             TopAppBar(
-                title = { Text("Historial") },
+                title = {
+                    Text(
+                        "Historial",
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            color = Color.White
+                        )
+                    )
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MediumBlue,
+                    titleContentColor = Color.White
+                ),
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Volver")
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            "Volver",
+                            tint = Color.White
+                        )
                     }
                 }
             )
@@ -63,57 +87,105 @@ fun HistoryScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
+                .background(LightBlue)
                 .padding(16.dp)
         ) {
             // Filtros
-            Row(
+            Card(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                shape = RoundedCornerShape(12.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White)
             ) {
-                DateFilterChip(
-                    text = "Todos",
-                    selected = uiState.value.selectedFilter == DateFilter.ALL,
-                    onClick = { viewModel.onEvent(HistoryEvent.FilerSessions(DateFilter.ALL)) },
-                    enabled = !uiState.value.isLoading
-                )
-                DateFilterChip(
-                    text = "Esta Semana",
-                    selected = uiState.value.selectedFilter == DateFilter.THIS_WEEK,
-                    onClick = { viewModel.onEvent(HistoryEvent.FilerSessions(DateFilter.THIS_WEEK)) },
-                    enabled = !uiState.value.isLoading
-                )
-                DateFilterChip(
-                    text = "Este Mes",
-                    selected = uiState.value.selectedFilter == DateFilter.THIS_MONTH,
-                    onClick = { viewModel.onEvent(HistoryEvent.FilerSessions(DateFilter.THIS_MONTH)) },
-                    enabled = !uiState.value.isLoading
-                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    DateFilterChip(
+                        text = "Todos",
+                        selected = uiState.value.selectedFilter == DateFilter.ALL,
+                        onClick = { viewModel.onEvent(HistoryEvent.FilerSessions(DateFilter.ALL)) },
+                        enabled = !uiState.value.isLoading,
+
+                    )
+                    DateFilterChip(
+                        text = "Esta Semana",
+                        selected = uiState.value.selectedFilter == DateFilter.THIS_WEEK,
+                        onClick = { viewModel.onEvent(HistoryEvent.FilerSessions(DateFilter.THIS_WEEK)) },
+                        enabled = !uiState.value.isLoading,
+
+                    )
+                    DateFilterChip(
+                        text = "Este Mes",
+                        selected = uiState.value.selectedFilter == DateFilter.THIS_MONTH,
+                        onClick = { viewModel.onEvent(HistoryEvent.FilerSessions(DateFilter.THIS_MONTH)) },
+                        enabled = !uiState.value.isLoading,
+
+                    )
+                }
             }
 
+            // Contenido principal
             if (uiState.value.isLoading) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(color = MediumBlue)
                 }
             } else if (uiState.value.errorMesaage != null) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(
-                        text = uiState.value.errorMesaage ?: "Error desconocido",
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.padding(16.dp)
-                    )
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = uiState.value.errorMesaage ?: "Error desconocido",
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodyMedium.copy(
+                                fontWeight = FontWeight.Bold
+                            )
+                        )
+                    }
                 }
             } else if (uiState.value.sessions.isEmpty()) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(
-                        text = "No hay sesiones registradas que coincidan con el filtro.",
-                        modifier = Modifier.padding(16.dp)
-                    )
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "No hay sesiones registradas que coincidan con el filtro.",
+                            style = MaterialTheme.typography.bodyMedium.copy(
+                                color = Color.Gray
+                            )
+                        )
+                    }
                 }
             } else {
-
                 LazyColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp)),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(
@@ -126,10 +198,10 @@ fun HistoryScreen(
                                 Log.d("HISTORY_NAV", "Navegando a SessionReadOnlyDetail con ID: ${session.id}")
                                 Log.d("HISTORY_NAV", "Ruta generada: ${Screen.SessionReadOnlyDetail.createRoute(session.id)}")
                                 navController.navigate(Screen.SessionReadOnlyDetail.createRoute(session.id))
-                            }
+                            },
+
                         )
                     }
-
                 }
             }
         }

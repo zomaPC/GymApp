@@ -35,6 +35,7 @@ import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.example.gymprogress.ui.components.ReadOnlyExerciseItem
 import com.example.gymprogress.ui.viewModel.SessionReadOnlyDetailViewModel
+import java.io.File
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -85,28 +86,12 @@ fun SessionReadOnlyDetailScreen(
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
 
-                    // Mostrar Foto de la Sesión (si existe)
-                    if (session.sessionImageFilePath != null) {
 
-                        Log.d("SessionReadOnlyDetailScreen", "Foto de la sesión encontrada: ${session.sessionImageFilePath}")
-                        item {
-                            AsyncImage(
-                                model = session.sessionImageFilePath, // Ruta al archivo
-                                contentDescription = "Foto de la sesión",
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(250.dp)
-                                    .clip(MaterialTheme.shapes.medium),
-                                contentScale = ContentScale.Crop,
-                                onSuccess = {state ->
-                                    Log.d("SessionReadOnlyDetailScreen", "Foto de la sesión cargada: ${session.sessionImageFilePath} desde ${state.result.dataSource.name}")
-                                },
-                                onError = {
-                                    Log.e("AsyncImage", "Error al cargar imagen: ${session.sessionImageFilePath}")
-                                }
-                            )
-                        }
+                    item {
+                        Text("Ruta imagen: ${session.sessionImageFilePath ?: "Sin imagen"}")
                     }
+
+
 
                     // Mostrar Fecha y Día
                     item {

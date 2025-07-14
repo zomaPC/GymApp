@@ -20,4 +20,5 @@ sealed class Screen (val route: String){
         const val SESSION_ID_ARG = "sessionId"
         fun createRoute(sessionId: String) = "session_read_only_detail_screen/$sessionId"
     }
+    object Profile : Screen("profile_screen")
 }

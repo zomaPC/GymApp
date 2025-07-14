@@ -3,7 +3,7 @@ package com.example.gymprogress.ui.state
 import com.example.gymprogress.ui.modelsUi.DetailedSessionViewData
 
 data class DashboardUiState(
-    val userName: String = "User",
+    val userName: String = "Usuario",
     val currentWeekVolume: Int = 0,
     val lastWeekVolume: Int = 0,
     val recentSessions: List<DetailedSessionViewData> = emptyList(),

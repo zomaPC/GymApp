@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
@@ -40,21 +41,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.example.gymprogress.navigation.Screen
-import com.example.gymprogress.ui.components.SessionCard
-import com.example.gymprogress.ui.components.SpacerHorizontal
+import com.example.gymprogress.ui.components.DetailedSessionCard
 import com.example.gymprogress.ui.viewModel.DashboardViewModel
 import kotlin.math.abs
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.ListItemDefaults.contentColor
-import androidx.hilt.navigation.compose.hiltViewModel
-import com.example.gymprogress.ui.components.DetailedSessionCard
 
 // Paleta de colores azules
 val LightBlue = Color(0xFFE1F5FE)
@@ -90,7 +85,7 @@ fun DashboardScreen(
                     titleContentColor = Color.White
                 ),
                 actions = {
-                    IconButton(onClick = { /* navegar a perfil */ }) {
+                    IconButton(onClick = { navController.navigate(Screen.Profile.route) }) {
                         Icon(
                             Icons.Default.AccountCircle,
                             contentDescription = "Perfil",
@@ -217,7 +212,8 @@ fun DashboardScreen(
                             onClick = {
                                 navController.navigate(Screen.SessionDetail.createRoute(sessionData.id))
                             },
-
+                            showExercisePhotos = false,
+                            showExerciseDetails = false
                         )
                     }
                 }

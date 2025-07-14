@@ -5,6 +5,7 @@ import androidx.room.Room
 import com.data.AppDatabase
 import com.data.dao.ExerciseDao
 import com.data.dao.SessionDao
+import com.example.gymprogress.domain.repository.UserPreferencesRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -39,8 +40,11 @@ object DatabaseModule {
     fun provideExerciseDao(appDatabase: AppDatabase): ExerciseDao {
         return appDatabase.exerciseDao()
     }
-
-
+@Singleton
+@Provides
+fun provideUserPreferencesRepository(@ApplicationContext context: Context): UserPreferencesRepository {
+    return UserPreferencesRepository(context)
+}
 
 }
 

@@ -30,7 +30,8 @@ fun ExerciseWithSets.toDomainModel(): Exercise {
         name = this.exercise.name,
 
         sets = this.sets.map { it.toDomainModel() },
-        notes = this.exercise.notes
+        notes = this.exercise.notes,
+        equipmentPhoto = this.exercise.equipmentPhoto
     )
 }
 
@@ -40,6 +41,8 @@ fun SessionWithExercisesAndSets.toDomainModel(): Session {
         day = this.session.day,
         date = this.session.date.toString(), // Convierte LocalDate a String para tu modelo de dominio Session
         exercises = this.exercisesWithSets.map { it.toDomainModel() },
-        notes = this.session.notes ?: ""
+        notes = this.session.notes ?: "",
+
     )
+
 }

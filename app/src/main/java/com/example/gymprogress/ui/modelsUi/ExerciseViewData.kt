@@ -5,5 +5,6 @@ data class ExerciseViewData(
     val name: String,
     val sets: List<SetViewData>,
     val totalVolumeForExercise: Int,
-    val notes: String?
+    val notes: String?,
+    val equipmentPhoto: String?
 )

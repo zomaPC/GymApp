@@ -16,7 +16,7 @@ import com.data.Converters
 
 @Database(
     entities = [SessionEntity::class, ExerciseEntity::class, ExerciseSetEntity::class],
-    version = 3,
+    version = 4,
     exportSchema = true
 )
 @TypeConverters(Converters::class)

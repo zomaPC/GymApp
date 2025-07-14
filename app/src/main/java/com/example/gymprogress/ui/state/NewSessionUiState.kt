@@ -6,6 +6,7 @@ import com.example.gymprogress.domain.model.Exercise
 
 data class NewSessionUiState(
     val selectedDay: String = "Lunes",
+    val sessionNotes: String = "",
     val newExerciseName: String = "",
     val exercises: List<Exercise> = emptyList(),
     val isLoading: Boolean = false,

@@ -111,6 +111,7 @@ fun SessionDetailScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
+                    .imePadding()
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
@@ -160,7 +161,7 @@ fun SessionDetailScreen(
                         Text("Añadir Ejercicio")
                     }
                 }
-                item {
+              item {
                     Text("Foto de la Sesión:", style = MaterialTheme.typography.titleMedium)
                     Spacer(modifier = Modifier.height(8.dp))
                     Box(
@@ -185,9 +186,11 @@ fun SessionDetailScreen(
                             )
                         }
                     }
+
                     Spacer(modifier = Modifier.height(16.dp))
                 }
             }
         }
     }
 }
+
