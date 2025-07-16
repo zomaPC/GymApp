@@ -39,7 +39,7 @@ fun ReadOnlyExerciseItem(exercise: Exercise) {
                 contentDescription = "Foto del Equipo: ${exercise.name}",
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(150.dp)
+                    .height(80.dp)
                     .clip(MaterialTheme.shapes.small),
                 contentScale = ContentScale.Crop,
                 onSuccess = {

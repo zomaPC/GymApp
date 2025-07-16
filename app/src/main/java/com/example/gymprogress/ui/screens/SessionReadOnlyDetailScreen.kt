@@ -27,18 +27,17 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import coil.compose.AsyncImage
 import com.example.gymprogress.ui.components.ReadOnlyExerciseItem
 import com.example.gymprogress.ui.viewModel.SessionReadOnlyDetailViewModel
-import java.io.File
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import coil.compose.AsyncImage // Asegúrate de tener este import
+import java.io.File // Para convertir la ruta a File si es necesario
 
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -87,11 +86,10 @@ fun SessionReadOnlyDetailScreen(
                 ) {
 
 
-                    item {
+    /*                item {
                         Text("Ruta imagen: ${session.sessionImageFilePath ?: "Sin imagen"}")
-                    }
-
-
+                        Log.d("DEBUG_READONLY", "Ruta imagen que puse: ${session.sessionImageFilePath ?: "Sin imagen"}")
+                    }*/
 
                     // Mostrar Fecha y Día
                     item {
@@ -106,10 +104,10 @@ fun SessionReadOnlyDetailScreen(
                     }
 
                     // Mostrar Notas de la Sesión (si existen)
-                    if (session.notes.isNotBlank()) {
+                    if (session.notes != null) {
                         item {
                             Text("Notas de la Sesión:", style = MaterialTheme.typography.titleMedium)
-                            Text(session.notes, style = MaterialTheme.typography.bodyLarge)
+                            Text(session.notes.toString(), style = MaterialTheme.typography.bodyLarge)
                         }
                     } else {
                         item {
@@ -120,13 +118,43 @@ fun SessionReadOnlyDetailScreen(
 
                     // Mostrar Ejercicios
                     if (session.exercises.isNotEmpty()) {
+                   /*     item {
+                            val imagePath = session.sessionImageFilePath
+                            Text("Ruta imagen para Carga: ${imagePath ?: "Sin imagen"}")
+                            Log.d("DEBUG_READONLY", "Intentando cargar imagen desde ruta: ${imagePath ?: "Sin imagen"}")
+                        }*/
                         item {
                             Text("Ejercicios:", style = MaterialTheme.typography.titleMedium)
+                        }
+                        item {
+                            val imagePath = session.sessionImageFilePath
+                            //     Text("Ruta imagen para Carga: ${imagePath ?: "Sin imagen"}")
+                            //     Log.d("DEBUG_READONLY", "Intentando cargar imagen desde ruta: ${imagePath ?: "Sin imagen"}")
+
+                            if (!imagePath.isNullOrBlank()) {
+                                AsyncImage(
+                                    model = File(imagePath), // Cargar directamente desde la ruta del archivo
+                                    contentDescription = "Imagen de la Sesión",
+                                    modifier = Modifier
+                                        .fillMaxWidth() // O el tamaño que desees
+                                        .height(200.dp), // Ejemplo de altura
+                                    contentScale = ContentScale.Crop,
+                                    onError = { error ->
+                                        Log.e("DEBUG_READONLY", "Error al cargar imagen AsyncImage: ${error.result.throwable}")
+                                    },
+                                    onSuccess = { success ->
+                                        Log.d("DEBUG_READONLY", "Imagen AsyncImage cargada con éxito desde: ${success.result.dataSource}")
+                                    }
+                                )
+                            } else {
+                                Text("No hay imagen para mostrar.")
+                            }
                         }
                         items(session.exercises) { exercise ->
                             ReadOnlyExerciseItem(exercise = exercise)
                             Divider(modifier = Modifier.padding(vertical = 8.dp))
                         }
+
                     } else {
                         item {
                             Text("No se registraron ejercicios.", style = MaterialTheme.typography.bodyLarge)

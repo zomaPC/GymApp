@@ -6,6 +6,7 @@ import com.example.gymprogress.domain.model.Session
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 
+
 interface SessionRepository {
 
     fun getSessionsHistoryStream(): Flow<List<Session>>
@@ -17,12 +18,12 @@ interface SessionRepository {
     @RequiresApi(Build.VERSION_CODES.O)
     suspend fun getSessionsForWeek(dateInWeek: LocalDate): Flow<List<Session>>
 
-    suspend fun getSessionById(sessionId: String): Session?
+    // Cambiamos el suspend fun por un Flow para reactividad
+    fun getSessionById(sessionId: String): Flow<Session?> // <--- CAMBIO AQUÍ
 
     @RequiresApi(Build.VERSION_CODES.O)
     suspend fun insertSession(session: Session)
 
     @RequiresApi(Build.VERSION_CODES.O)
     suspend fun updateSession(session: Session)
-
 }

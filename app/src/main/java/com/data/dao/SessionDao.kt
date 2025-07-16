@@ -9,7 +9,6 @@ import androidx.room.Update
 import com.data.entities.ExerciseEntity
 import com.data.entities.ExerciseSetEntity
 import com.data.entities.SessionEntity
-import com.example.gymprogress.domain.model.Session
 import com.example.gymprogress.domain.model.relations.SessionWithExercisesAndSets
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
@@ -28,35 +27,41 @@ interface SessionDao {
     fun getSessionsWithExercisesAndSetsStream(): Flow<List<SessionWithExercisesAndSets>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertExerciseEntities(exercises: List<ExerciseEntity>) // Para insertar varios ejercicios
+    suspend fun insertExerciseEntities(exercises: List<ExerciseEntity>)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertExerciseSetEntities(sets: List<ExerciseSetEntity>) // Para insertar varias series
-
+    suspend fun insertExerciseSetEntities(sets: List<ExerciseSetEntity>)
 
     @Query("SELECT * FROM sessions ORDER BY date DESC")
     fun getSessionEntitiesStream(): Flow<List<SessionEntity>>
 
+    // Este método se puede mantener si lo usas para alguna operación rápida y puntual
+    // pero para la UI que necesita reaccionar a cambios, preferiremos el Flow.
     @Query("SELECT * FROM sessions WHERE id = :sessionId")
     suspend fun getSessionEntityById(sessionId: String): SessionEntity?
 
-    // Para getRecentSessionsStream
     @Transaction
     @Query("SELECT * FROM sessions ORDER BY date DESC LIMIT :limit")
     fun getRecentSessionsWithExercisesAndSetsStream(limit: Int): Flow<List<SessionWithExercisesAndSets>>
 
-    // Para getSessionsStreamBetweenDates
     @Transaction
     @Query("SELECT * FROM sessions WHERE date BETWEEN :startDate AND :endDate ORDER BY date DESC")
     fun getSessionsWithExercisesAndSetsStreamBetweenDates(startDate: LocalDate, endDate: LocalDate): Flow<List<SessionWithExercisesAndSets>>
 
-    // Para getSessionById
+    // Este es el que usaremos para obtener una sesión por ID y que reaccione a cambios.
+    @Transaction
+    @Query("SELECT * FROM sessions WHERE id = :sessionId")
+    fun getSessionWithExercisesAndSetsByIdStream(sessionId: String): Flow<SessionWithExercisesAndSets?> // <--- CAMBIO AQUÍ
+
+    // Mantenemos el suspend fun si lo necesitas para operaciones de una sola vez no reactivas
     @Transaction
     @Query("SELECT * FROM sessions WHERE id = :sessionId")
     suspend fun getSessionWithExercisesAndSetsById(sessionId: String): SessionWithExercisesAndSets?
 
+
     @Query("SELECT * FROM sessions WHERE date BETWEEN :startDate AND :endDate ORDER BY date DESC")
-     fun getSessionsBetweenDates(startDate: LocalDate, endDate: LocalDate): Flow<List<SessionEntity>>
+    fun getSessionsBetweenDates(startDate: LocalDate, endDate: LocalDate): Flow<List<SessionEntity>>
+
     @Transaction
     suspend fun insertSessionWithExercisesAndSets(
         session: SessionEntity,
@@ -71,6 +76,7 @@ interface SessionDao {
             insertExerciseSetEntities(sets)
         }
     }
+
 
 
 

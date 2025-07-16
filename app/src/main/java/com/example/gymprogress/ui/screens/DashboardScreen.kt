@@ -1,5 +1,6 @@
 package com.example.gymprogress.ui.screens
 
+import android.R
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
@@ -51,12 +52,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
 import com.example.gymprogress.navigation.Screen
 import com.example.gymprogress.ui.components.DetailedSessionCard
 import com.example.gymprogress.ui.viewModel.DashboardViewModel
 import kotlin.math.abs
-import coil.compose.AsyncImage
-import coil.request.ImageRequest
 
 // Paleta de colores azules
 val LightBlue = Color(0xFFE1F5FE)
@@ -93,28 +94,39 @@ fun DashboardScreen(
                 ),
                 actions = {
                     IconButton(onClick = { navController.navigate(Screen.Profile.route) }) {
-                        if (uiState.profileImageUri != null) {
-                            AsyncImage(
-                                model  = ImageRequest.Builder(LocalContext.current)
-                                    .data(uiState.profileImageUri)
-                                    .crossfade(true)
-                                    .build(),
-                                contentDescription = "Perfil",
-                                modifier = Modifier.size(32.dp)
-                                    .size(36.dp)
-                                    .clip(CircleShape)
-                                    .border(1.dp, MediumBlue, CircleShape),
-                                contentScale = ContentScale.Crop
+                        val imageUriString = uiState.profileImageUri
+                        val showImage = imageUriString != null
+                        Box(
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(CircleShape),
+                            contentAlignment = Alignment.Center
+                        ){
+                            if (showImage) {
+                                AsyncImage(
+                                    model = ImageRequest.Builder(LocalContext.current)
+                                        .data(imageUriString)
+                                        .crossfade(true)
+                                        .placeholder(drawableResId = R.drawable.ic_menu_camera)
+                                        .error(drawableResId = R.drawable.ic_menu_camera)
+                                        .build(),
+                                    contentDescription = "Perfil",
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .border(1.dp, Color.White,CircleShape),
+                                    contentScale = ContentScale.Crop
+                                )
 
-                          )
-                        }else{
-                            Icon(
-                                Icons.Default.AccountCircle,
-                                contentDescription = "Perfil",
-                                tint = Color.White,
-                                modifier = Modifier.size(36.dp) // Mismo tamaño para consistencia
-                            )
+                            }else{
+                                Icon(
+                                    Icons.Filled.AccountCircle,
+                                    contentDescription = "Perfil",
+                                    tint = Color.White,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            }
                         }
+
                     }
                 }
             )

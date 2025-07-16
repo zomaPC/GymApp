@@ -19,12 +19,14 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+// import kotlinx.coroutines.flow.firstOrNull // No estás usando el .firstOrNull() aquí, lo cual es una diferencia clave con mi sugerencia anterior
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.UUID
 import javax.inject.Inject
+import kotlinx.coroutines.flow.firstOrNull
 
 @RequiresApi(Build.VERSION_CODES.O)
 @HiltViewModel
@@ -37,7 +39,6 @@ class SessionDetailViewModel @Inject constructor(
     val uiState: StateFlow<SessionDetailUiState> = _uiState.asStateFlow()
 
     init {
-
         val sessionId: String? = savedStateHandle.get<String>(Screen.SessionDetail.SESSION_ID_ARG)
         if (sessionId != null && sessionId != "new") {
             _uiState.update { it.copy(sessionId = sessionId) }
@@ -47,81 +48,102 @@ class SessionDetailViewModel @Inject constructor(
             _uiState.update {
                 it.copy(
                     date = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE),
-                    sessionId = null ,
+                    sessionId = null,
                     sessionImageFilePath = null,
+                    tempImageUriForDisplay = null,
                     sessionNotes = "",
-                    tempImageUriForDisplay = null
-
+                    isLoading = false,
+                    isSessionSaved = false,
+                    errorMessage = null,
+                    exercises = emptyList()
                 )
             }
         }
-}
-        private fun loadSession(sessionId: String) {
-            viewModelScope.launch {
-                _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-                try {
+    }
 
-                    val session = sessionRepository.getSessionById(sessionId)
-                    Log.d("SessionDetailVM_Load", "Cargando sesión ID: $sessionId. Objeto Session desde repo: $session") // <--- LOG AÑADIDO
-                    if (session != null) {
-                        _uiState.update {
-                            it.copy(
-                                sessionId = session.id,
-                                date = session.date,
-                                sessionImageFilePath = session.sessionImageFilePath,
-                                tempImageUriForDisplay = session.sessionImageFilePath,
-                                sessionNotes = session.notes?: "",
-                                exercises = session.exercises.map { domainExercise ->
-                                    domainExercise
-                                },
-                                isLoading = false
-                            )
-                        }
-                    } else {
-                        _uiState.update { it.copy(isLoading = false, errorMessage = "Sessión no encontrada") }
+
+    private fun loadSession(sessionId: String) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            try {
+
+                val session = sessionRepository.getSessionById(sessionId).firstOrNull()
+
+                Log.d("SessionDetailVM_Load", "Cargando sesión ID: $sessionId. Objeto Session desde repo: $session")
+                if (session != null) {
+
+                    _uiState.update {
+                        it.copy(
+
+                            date = session.date,
+                            sessionImageFilePath = session.sessionImageFilePath,
+                            tempImageUriForDisplay = session.sessionImageFilePath,
+                            sessionNotes = session.notes ?: "",
+                            exercises = session.exercises,
+                            isLoading = false
+                        )
                     }
-                } catch (e: Exception) {
-                    _uiState.update { it.copy(isLoading = false, errorMessage = "Error al cargar la sessión: ${e.message}") }
+                } else {
+                    Log.w("SessionDetailVM_Load", "Sesión NO encontrada para ID: $sessionId")
+                    _uiState.update { it.copy(isLoading = false, errorMessage = "Sesión no encontrada") }
                 }
+            } catch (e: Exception) {
+                Log.e("SessionDetailVM_Load", "Error al cargar la sesión: ${e.message}", e)
+                _uiState.update { it.copy(isLoading = false, errorMessage = "Error al cargar la sesión: ${e.message}") }
             }
         }
+    }
+
     fun onSessionNotesChange(newNotes: String) {
         _uiState.update { it.copy(sessionNotes = newNotes) }
     }
 
+
     fun onSessionImageSelected(uri: Uri?) {
-        if(uri == null){
+        if (uri == null) {
+            Log.d("SessionDetailVM_Image", "URI de imagen seleccionada es null.")
             return
         }
         viewModelScope.launch {
             Log.d("SessionDetailVM_Image", "URI de imagen seleccionada: $uri")
-            val filePath = FileUtils.copyUriToInternalStorage(applicationContext, uri)?.trim()
-            Log.d("SessionDetailViewModel", "Imagen guardada en: $filePath")
-            if(!filePath.isNullOrBlank()){
-                Log.d("SessionDetailVM_Image", "filePath NO es null NI BLANK. Actualizando UiState con filePath: $filePath")
-                // ...
-                _uiState.update { it.copy(sessionImageFilePath = filePath, tempImageUriForDisplay = filePath) }
-                Log.d("SessionDetailVM_Image", "UiState DESPUÉS de actualizar. sessionImageFilePath: ${_uiState.value.sessionImageFilePath}, tempImageUriForDisplay: ${_uiState.value.tempImageUriForDisplay}")
+            // _uiState.update { it.copy(isImageLoading = true) } // Si quieres un loader para la copia
 
-            }else{
+            val filePath = FileUtils.copyUriToInternalStorage(applicationContext, uri)?.trim()
+            Log.d("SessionDetailViewModel", "Imagen guardada en: $filePath") // "SessionDetailViewModel" -> "SessionDetailVM_Image" para consistencia?
+
+            if (!filePath.isNullOrBlank()) {
+                Log.d("SessionDetailVM_Image", "filePath NO es null NI BLANK. Actualizando UiState con filePath: $filePath")
+                _uiState.update {
+                    it.copy(
+                        sessionImageFilePath = filePath, // Esta será la ruta para guardar
+                        tempImageUriForDisplay = filePath, // Esta se usará para mostrar inmediatamente
+                        errorMessage = null // Limpiar error de imagen si lo hubo
+                        // isImageLoading = false
+                    )
+                }
+                Log.d("SessionDetailVM_Image", "UiState DESPUÉS de actualizar. sessionImageFilePath: ${_uiState.value.sessionImageFilePath}, tempImageUriForDisplay: ${_uiState.value.tempImageUriForDisplay}")
+            } else {
                 Log.e("SessionDetailVM_Image", "filePath SÍ ES NULL o BLANK. Error al guardar imagen.")
-                _uiState.update { it.copy(errorMessage = "Error al guardar la imagen") }
+                _uiState.update {
+                    it.copy(
+                        errorMessage = "Error al guardar la imagen"
+                        // isImageLoading = false
+                    )
+                }
             }
         }
     }
+
     fun updateDate(newDate: LocalDate) {
         _uiState.update { it.copy(date = newDate.format(DateTimeFormatter.ISO_LOCAL_DATE)) }
     }
 
-    fun addExercise(exerciseName: String) {
-
+    fun addExercise(exerciseName: String) { // `exerciseName` aquí se usa como nombre inicial
         val initialSet = ExerciseSet(weight = 0, reps = 0)
         val newExercise = Exercise(
-            id = UUID.randomUUID().toString(), // Proporciona el ID
-            name = exerciseName,
-
+            id = UUID.randomUUID().toString(),
+            name = exerciseName, // Nombre inicial del ejercicio
             sets = listOf(initialSet)
-
         )
         _uiState.update {
             it.copy(exercises = it.exercises + newExercise)
@@ -137,11 +159,12 @@ class SessionDetailViewModel @Inject constructor(
             it.copy(exercises = updatedExercises)
         }
     }
+
     fun updateSet(exerciseIndex: Int, setIndex: Int, reps: String, weight: String) {
         _uiState.update { currentState ->
-            val updatedExercises = currentState.exercises.toMutableList().mapIndexed { eIndex, exercise ->
+            val updatedExercises = currentState.exercises.mapIndexed { eIndex, exercise -> // No necesitas toMutableList() aquí
                 if (eIndex == exerciseIndex) {
-                    val updatedSets = exercise.sets.toMutableList().mapIndexed { sIndex, set ->
+                    val updatedSets = exercise.sets.mapIndexed { sIndex, set -> // Tampoco aquí
                         if (sIndex == setIndex) {
                             set.copy(
                                 reps = reps.toIntOrNull() ?: set.reps,
@@ -150,7 +173,7 @@ class SessionDetailViewModel @Inject constructor(
                         } else {
                             set
                         }
-                    }.toMutableList()
+                    } // .toMutableList() no es necesario si solo mapeas
                     exercise.copy(sets = updatedSets)
                 } else {
                     exercise
@@ -165,7 +188,8 @@ class SessionDetailViewModel @Inject constructor(
             val updatedExercises = currentState.exercises.mapIndexed { eIndex, currentExercise ->
                 if (eIndex == exerciseIndex) {
                     val newSet = ExerciseSet(reps = 0, weight = 0)
-                    val updatedSets = currentExercise.sets.toMutableList().apply { add(newSet) }
+                    // val updatedSets = currentExercise.sets.toMutableList().apply { add(newSet) } // Esto funciona
+                    val updatedSets = currentExercise.sets + newSet // Más idiomático en Kotlin para listas inmutables
                     currentExercise.copy(sets = updatedSets)
                 } else {
                     currentExercise
@@ -174,15 +198,16 @@ class SessionDetailViewModel @Inject constructor(
             currentState.copy(exercises = updatedExercises)
         }
     }
+
     fun removeSetFromExercise(exerciseIndex: Int, setIndex: Int) {
         _uiState.update { currentState ->
-            val updatedExercises = currentState.exercises.toMutableList().mapIndexed { eIndex, ex ->
+            val updatedExercises = currentState.exercises.mapIndexed { eIndex, ex -> // No necesitas toMutableList()
                 if (eIndex == exerciseIndex) {
-                    val updatedSets = ex.sets.toMutableList()
+                    val updatedSets = ex.sets.toMutableList() // Aquí sí necesitas mutabilidad para removeAt
                     if (setIndex in updatedSets.indices) {
                         updatedSets.removeAt(setIndex)
                     }
-                    ex.copy(sets = updatedSets)
+                    ex.copy(sets = updatedSets.toList()) // Convertir de nuevo a List inmutable
                 } else {
                     ex
                 }
@@ -191,71 +216,64 @@ class SessionDetailViewModel @Inject constructor(
         }
     }
 
-
+    @RequiresApi(Build.VERSION_CODES.O)
     fun saveSession() {
         viewModelScope.launch {
+            val currentSessionState = _uiState.value
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+
             try {
-                val currentSessionState = _uiState.value
-                Log.d("SessionDetailVM", "SAVE_SESSION: currentSessionState.sessionId = '${currentSessionState.sessionId}'") // <-- LOG CRUCIAL
-                Log.d("SessionDetailVM", "SAVE_SESSION: currentSessionState.sessionImageFilePath = '${currentSessionState.sessionImageFilePath}'")
-                Log.d("SessionDetailVM", "SAVE_SESSION: exercises = '${currentSessionState.exercises}'")
+                Log.d("SessionDetailVM_Save", "Intentando guardar. SessionId actual en UiState: '${currentSessionState.sessionId}'")
+                Log.d("SessionDetailVM_Save", "Ruta de imagen a guardar (de UiState): '${currentSessionState.sessionImageFilePath}'") // Correcto, usa la ruta que puede haber sido actualizada por onSessionImageSelected
+
+                val validExercises = currentSessionState.exercises.filter { exercise ->
+                    exercise.name.isNotBlank() && exercise.sets.any { (it.reps ?: 0) > 0 }
+                }
+
+                if (validExercises.isEmpty()) {
+                    val errorMsg = if (currentSessionState.exercises.any { it.name.isNotBlank() }) {
+                        "Añade al menos una serie válida (con repeticiones > 0) a los ejercicios."
+                    } else {
+                        "La sesión está vacía. Añade ejercicios."
+                    }
+                    _uiState.update { it.copy(isLoading = false, errorMessage = errorMsg) }
+                    return@launch
+                }
+
+                val isNewSession = currentSessionState.sessionId.isNullOrBlank() // El "new" ya se maneja aquí. Si es "new", sessionId es null en UiState desde el init.
+                // O si se navega con "new", loadSession no lo encontrará y sessionId permanecerá null.
+
+                val sessionIdToUse = if (isNewSession) {
+                    UUID.randomUUID().toString()
+                } else {
+                    currentSessionState.sessionId!! // Si no es nueva, sessionId debe estar presente
+                }
+
                 val sessionToSave = Session(
-
-                    id = currentSessionState.sessionId ?: UUID.randomUUID().toString(),
+                    id = sessionIdToUse,
                     date = currentSessionState.date,
-                    exercises = currentSessionState.exercises.filter { exercise ->
-                        exercise.name.isNotBlank() && exercise.sets.any { set -> set.reps > 0 }
-                    },
-
+                    exercises = validExercises,
                     day = LocalDate.parse(currentSessionState.date).dayOfWeek.name,
                     notes = currentSessionState.sessionNotes,
-                    sessionImageFilePath = currentSessionState.sessionImageFilePath
+                    sessionImageFilePath = currentSessionState.sessionImageFilePath // Crucial: usa el valor del UiState
                 )
-                Log.d("ViewModel_Save", "sessionToSave preparing to be saved:")
-                sessionToSave.exercises.forEach { ex ->
-                    Log.d("ViewModel_Save", "Exercise in sessionToSave: ID=${ex.id}, Name='${ex.name}'")
-                }
-                sessionRepository.updateSession(sessionToSave)
-                Log.d("SessionDetailVM", "saveSession - Session object TO SAVE. ID: ${sessionToSave.id}, ImagePath: ${sessionToSave.sessionImageFilePath}")
-                // --- INICIO DE LA SECCIÓN DE DEPURACIÓN CRUCIAL ---
-                val idForConditionCheck = currentSessionState.sessionId
-                Log.d("SessionDetailVM", "SAVE_SESSION - ID for condition check (currentSessionState.sessionId): '$idForConditionCheck'")
-                Log.d("SessionDetailVM", "SAVE_SESSION - Is idForConditionCheck null? ${idForConditionCheck == null}")
-                Log.d("SessionDetailVM", "SAVE_SESSION - Is idForConditionCheck blank? ${idForConditionCheck?.isBlank()}")
 
-                if (idForConditionCheck != null && idForConditionCheck.isNotBlank()) {
-                    Log.d("SessionDetailVM", "SAVE_SESSION - Condition for UPDATE is TRUE. Calling updateSession for ID: ${sessionToSave.id}")
-                    sessionRepository.updateSession(sessionToSave)
-                } else {
-                    Log.d("SessionDetailVM", "SAVE_SESSION - Condition for UPDATE is FALSE. Calling insertSession. ID used for insert: ${sessionToSave.id}. Original currentSessionState.sessionId was: '$idForConditionCheck'")
+                Log.d("SessionDetailVM_Save", "Objeto Session preparado: ID='${sessionToSave.id}', ImagePath='${sessionToSave.sessionImageFilePath}', NumExercises=${sessionToSave.exercises.size}")
+
+                if (isNewSession) {
+                    Log.d("SessionDetailVM_Save", "Detectada NUEVA sesión. Llamando INSERT con ID: ${sessionToSave.id}")
                     sessionRepository.insertSession(sessionToSave)
-                }
-
-
-
-                if (sessionToSave.exercises.isEmpty() && currentSessionState.exercises.any { it.name.isNotBlank() }) {
-                    _uiState.update { it.copy(isLoading = false, errorMessage = "Añade al menos una serie válida a los ejercicios.") }
-                    return@launch
-                }
-                if (sessionToSave.exercises.isEmpty()) {
-                    _uiState.update { it.copy(isLoading = false, errorMessage = "La sesión está vacía. Añade ejercicios.") }
-                    return@launch
-                }
-
-
-                if (currentSessionState.sessionId != null) {
-                    Log.d("SessionDetailVM", "Calling UPDATE session for ID: ${sessionToSave.id}")
-                    sessionRepository.updateSession(sessionToSave)
                 } else {
-                    Log.d("SessionDetailVM", "Calling INSERT new session. Generated ID: ${sessionToSave.id}")
-                    sessionRepository.insertSession(sessionToSave)
+                    Log.d("SessionDetailVM_Save", "Detectada sesión EXISTENTE. Llamando UPDATE con ID: ${sessionToSave.id}")
+                    sessionRepository.updateSession(sessionToSave)
                 }
-                _uiState.update { it.copy(isLoading = false, isSessionSaved = true) }
+
+                _uiState.update { it.copy(isLoading = false, isSessionSaved = true, errorMessage = null) }
+                Log.d("SessionDetailVM_Save", "Operación completada. isSessionSaved = true")
+
             } catch (e: Exception) {
-                Log.e("SessionDetailVM", "saveSession - Error: ${e.message}", e)
-                _uiState.update { it.copy(isLoading = false, errorMessage = "Error al guardar la sesión: ${e.message}") }
-                e.printStackTrace()
+                Log.e("SessionDetailVM_Save", "Error al guardar la sesión: ${e.message}", e) // Añadir 'e' para stacktrace
+                _uiState.update { it.copy(isLoading = false, errorMessage = "Error al guardar: ${e.message}") }
             }
         }
     }
@@ -264,41 +282,29 @@ class SessionDetailViewModel @Inject constructor(
         _uiState.update { it.copy(isSessionSaved = false) }
     }
 
+    // Esta versión de updateExerciseName por índice parece no ser usada por la pantalla si usas la de ID.
+    // fun updateExerciseName(exerciseIndex: Int, newName: String) { ... }
 
-    fun updateExerciseName(exerciseIndex: Int, newName: String) {
-        _uiState.update { currentState ->
-            val updatedExercises = currentState.exercises.mapIndexed { eIndex, currentExercise ->
-                if (eIndex == exerciseIndex) {
-                    currentExercise.copy(name = newName)
-                } else {
-                    currentExercise
-                }
-            }
-            currentState.copy(exercises = updatedExercises)
-        }
-    }
-    private fun updateCanSaveState() {
-        _uiState.update { currentState ->
-            val canSave = currentState.exercises.isNotEmpty() &&
-                    currentState.exercises.all { ex -> ex.name.isNotBlank() && ex.sets.isNotEmpty() } &&
-                    !currentState.isLoading
-            currentState.copy(canSaveSession = canSave)
-        }
-    }
+    // updateCanSaveState() no se llama en ninguna parte. Si es para habilitar/deshabilitar el botón de guardar,
+    // tu `TopAppBar` ya usa `enabled = !uiState.isLoading`. Podrías añadir más condiciones si es necesario.
+    // private fun updateCanSaveState() { ... }
+
     fun onExerciseNameChange(exerciseId: String, newName: String) {
         _uiState.update { currentState ->
             val updatedExercises = currentState.exercises.map { exercise ->
                 if (exercise.id == exerciseId) {
-
-                    Log.d("ViewModel_NameChange", "Updating name for exercise ID $exerciseId. Old: '${exercise.name}', New: '$newName'. Exercise object before copy: $exercise")
+                    Log.d("ViewModel_NameChange", "Updating name for exercise ID $exerciseId. Old: '${exercise.name}', New: '$newName'.")
                     exercise.copy(name = newName)
                 } else {
                     exercise
                 }
             }
-
-            Log.d("ViewModel_NameChange", "Exercises list after map (before state copy): $updatedExercises")
-            currentState.copy(exercises = updatedExercises, canSaveSession = true )
+            // Log.d("ViewModel_NameChange", "Exercises list after map (before state copy): $updatedExercises") // Puede ser muy verboso
+            currentState.copy(
+                exercises = updatedExercises
+                // canSaveSession = true // Si `canSaveSession` se usa para habilitar el botón, esta lógica debe ser más robusta
+                // o simplemente depender de `!uiState.isLoading` y que haya datos válidos.
+            )
         }
     }
 }

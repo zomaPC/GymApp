@@ -12,8 +12,6 @@ import com.data.entities.ExerciseSetEntity
 import com.data.entities.SessionEntity
 import com.data.Converters
 
-
-
 @Database(
     entities = [SessionEntity::class, ExerciseEntity::class, ExerciseSetEntity::class],
     version = 4,

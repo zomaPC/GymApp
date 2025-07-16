@@ -17,108 +17,100 @@ import kotlinx.coroutines.flow.map
 import java.time.LocalDate
 import javax.inject.Inject
 
+
 class SessionRepositoryImpl @Inject constructor(
-    private val appDatabase: AppDatabase, // <--- INYECTA AppDatabase
+    private val appDatabase: AppDatabase,
     private val sessionDao: SessionDao,
-    private val exerciseDao: ExerciseDao   // <--- INYECTA ExerciseDao
-) : SessionRepository { // Esto ahora estará bien
+    private val exerciseDao: ExerciseDao
+) : SessionRepository {
 
     @RequiresApi(Build.VERSION_CODES.O)
     override suspend fun getSessionsForWeek(dateInWeek: LocalDate): Flow<List<Session>> {
-        val firstDayOfWeek = dateInWeek.with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY))
-        val lastDayOfWeek = dateInWeek.with(java.time.temporal.TemporalAdjusters.nextOrSame(java.time.DayOfWeek.SUNDAY))
+        val firstDayOfWeek =
+            dateInWeek.with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY))
+        val lastDayOfWeek =
+            dateInWeek.with(java.time.temporal.TemporalAdjusters.nextOrSame(java.time.DayOfWeek.SUNDAY))
 
         return sessionDao.getSessionsWithExercisesAndSetsStreamBetweenDates(
             firstDayOfWeek,
             lastDayOfWeek
         ).map { listPojo ->
             listPojo.map { pojo ->
-                pojo.toDomainModel()
-            }
+                try {
+                    pojo.toDomainModel()
+                } catch (e: Exception) {
+                    Log.e("SessionRepo", "Error mapeando SessionWithExercisesAndSets a Session en getSessionsForWeek para pojo: ${pojo.session.id}", e)
+                    null // O manejar el error de otra forma
+                }
+            }.filterNotNull()
         }
     }
+
     override fun getSessionsHistoryStream(): Flow<List<Session>> {
-        return sessionDao.getSessionsWithExercisesAndSetsStream() // Asume que este método existe en tu SessionDao y devuelve Flow<List<SessionWithExercisesAndSetsPojo>>
+        return sessionDao.getSessionsWithExercisesAndSetsStream()
             .map { listSessionWithExercisesAndSetsPojo ->
-                listSessionWithExercisesAndSetsPojo.map { pojo ->
+                listSessionWithExercisesAndSetsPojo.mapNotNull { pojo -> // Usar mapNotNull para simplificar
                     try {
-                        pojo.toDomainModel() // Tu función de extensión para mapear el Pojo de Room al modelo de dominio
+                        pojo.toDomainModel()
                     } catch (e: Exception) {
-                        // Loguea el error específico del POJO problemático
-                        Log.e("HistoryStreamMap", "Error al mapear POJO a Session: $pojo", e)
-                        // Decide cómo manejar esto:
-                        // Opción 1: Re-lanzar para que el error se propague (puede crashear si no se maneja arriba)
-                        // throw e
-                        // Opción 2: Devolver null y filtrar más tarde (si tu lista puede tener nulos)
-                        // null
-                        // Opción 3: Devolver una sesión por defecto o vacía (menos ideal)
-                        // Session(id = "error", day = "Error", date = LocalDate.now(), exercises = emptyList(), notes = "Error al cargar")
-                        // Por ahora, para depurar, es mejor que se vea el error o se filtre.
-                        // Si filtras, la sesión problemática no aparecerá.
-                        Log.w("HistoryStreamMap", "Omitiendo sesión debido a error de mapeo: ${pojo.session.id}")
-                        null // Ejemplo: devolver null para ser filtrado después
+                        Log.e("HistoryStreamMap", "Error al mapear POJO a Session: ${pojo.session.id}", e)
+                        null
                     }
                 }
             }
-            .map { it.filterNotNull() } // Filtra cualquier sesión que haya resultado en null debido a un error de mapeo
     }
 
-
-    // Ya tenías getRecentSessions, getSessionsBetweenDates, getSessionById bien en Impl
-    // Asegúrate de que tengan 'override'
     override fun getRecentSessions(count: Int): Flow<List<Session>> {
         return sessionDao.getRecentSessionsWithExercisesAndSetsStream(count).map { listPojo ->
-            listPojo.map { pojo ->
-                pojo.toDomainModel()
+            listPojo.mapNotNull { pojo ->
+                try {
+                    pojo.toDomainModel()
+                } catch (e: Exception) {
+                    Log.e("SessionRepo", "Error mapeando SessionWithExercisesAndSets a Session en getRecentSessions para pojo: ${pojo.session.id}", e)
+                    null
+                }
             }
         }
     }
 
-    override fun getSessionsBetweenDates(startDate: LocalDate, endDate: LocalDate): Flow<List<Session>> {
+    override fun getSessionsBetweenDates(
+        startDate: LocalDate,
+        endDate: LocalDate
+    ): Flow<List<Session>> {
         return sessionDao.getSessionsWithExercisesAndSetsStreamBetweenDates(startDate, endDate)
             .map { listPojo ->
-                listPojo.map { pojo ->
-                    pojo.toDomainModel()
+                listPojo.mapNotNull { pojo ->
+                    try {
+                        pojo.toDomainModel()
+                    } catch (e: Exception) {
+                        Log.e("SessionRepo", "Error mapeando SessionWithExercisesAndSets a Session en getSessionsBetweenDates para pojo: ${pojo.session.id}", e)
+                        null
+                    }
                 }
             }
     }
 
-    override suspend fun getSessionById(sessionId: String): Session? {
-        val sessionPojo = sessionDao.getSessionWithExercisesAndSetsById(sessionId)
-        Log.d(
-            "DB_GET_BY_ID",
-            "DAO getSessionWithExercisesAndSetsById($sessionId) devolvió SessionEntity con ImagePath: ${sessionPojo?.session?.sessionImageFilePath}"
-        )
-
-        return sessionPojo?.toDomainModel()
+    // Implementación del nuevo getSessionById que devuelve Flow
+    override fun getSessionById(sessionId: String): Flow<Session?> { // <--- CAMBIO AQUÍ
+        Log.d("SessionRepo", "getSessionById FLOW para sessionId: $sessionId")
+        return sessionDao.getSessionWithExercisesAndSetsByIdStream(sessionId) // Usa el nuevo método del DAO
+            .map { sessionPojo ->
+                Log.d("SessionRepo", "FLOW EMITTED from DAO for getSessionById. SessionPojo ID: ${sessionPojo?.session?.id}, ImagePath: ${sessionPojo?.session?.sessionImageFilePath}")
+                try {
+                    sessionPojo?.toDomainModel() // Asegúrate que toDomainModel() en SessionWithExercisesAndSets mapea sessionImageFilePath
+                } catch (e: Exception) {
+                    Log.e("SessionRepo", "Error mapeando SessionWithExercisesAndSets a Session en getSessionById para pojo: ${sessionPojo?.session?.id}", e)
+                    null
+                }
+            }
     }
-
-    // Mueve getSessionsHistoryStream aquí también si no estaba.
-    // Si ya lo tenías, asegúrate de que tiene 'override'.
-    // Si no está aquí, y está en la interfaz, debes implementarlo.
-    // Asumo que lo tenías en la clase que ahora es la interfaz.
-    // Por ahora lo comentaré, ya que no estaba en tu Impl original.
-    // Si necesitas getSessionsHistoryStream, descomenta y usa el código que tenías
-    // en la clase SessionRepository original.
-    /*
-    override fun getSessionsHistoryStream(): Flow<List<Session>> {
-         return sessionDao.getSessionsWithExercisesAndSetsStream()
-             .map { listSessionWithExercisesAndSets ->
-                 listSessionWithExercisesAndSets.map { sessionWithDetails ->
-                     sessionWithDetails.toDomainModel()
-                 }
-             }
-    }
-    */
-
 
     @RequiresApi(Build.VERSION_CODES.O)
     override suspend fun updateSession(session: Session) {
+        Log.d("SessionRepo", "updateSession - Recibido: id=${session.id}, imagePath='${session.sessionImageFilePath}'")
         val sessionEntity = session.toSessionEntity()
-        Log.d(
-            "DB_UPDATE",
-            "Antes de llamar a updateSession. SessionEntity ID: ${sessionEntity.id}, ImagePath: ${sessionEntity.sessionImageFilePath}"
-        )
+        Log.d("SessionRepo", "Entidad preparada para update: id=${sessionEntity.id}, imagePath='${sessionEntity.sessionImageFilePath}'")
+
         val newExerciseEntities = mutableListOf<com.data.entities.ExerciseEntity>()
         val newExerciseSetEntities = mutableListOf<com.data.entities.ExerciseSetEntity>()
 
@@ -126,30 +118,33 @@ class SessionRepositoryImpl @Inject constructor(
             val exerciseEntity = domainExercise.toExerciseEntity(sessionEntity.id)
             newExerciseEntities.add(exerciseEntity)
             domainExercise.sets.forEach { domainSet ->
-                val setEntity = domainSet.toExerciseSetEntity(exerciseEntity.id)
+                val setEntity = domainSet.toExerciseSetEntity(exerciseEntity.id) // Asume que exerciseId es el ID del ExerciseEntity
                 newExerciseSetEntities.add(setEntity)
             }
         }
 
-        // Usa la appDatabase inyectada para la transacción
-        appDatabase.withTransaction {
-            sessionDao.updateSession(sessionEntity) // Asume que este método existe y solo actualiza SessionEntity
-            Log.d("DB_UPDATE", "Después de llamar a updateSession.")
+        try {
+            appDatabase.withTransaction {
+                Log.d("SessionRepo", "Transacción update: ACTUALIZANDO SessionEntity.")
+                sessionDao.updateSession(sessionEntity)
 
-            // Lógica de borrado (necesitarás métodos en ExerciseDao)
-            // Ejemplo: exerciseDao.deleteExercisesForSession(sessionEntity.id)
-            // Esto es una simplificación, la actualización completa es más compleja.
-            // Por ahora, para que compile, comentaré las partes que dependen de métodos DAO no mostrados:
-            // exerciseDao.deleteExerciseById(sessionEntity.id) // Necesitas este método en ExerciseDao
-            // exerciseDao.deleteExercisesForSession(sessionEntity.id) // Necesitas este método en ExerciseDao
+                Log.d("SessionRepo", "Transacción update: BORRANDO ejercicios antiguos para la sesión ${sessionEntity.id}.")
+                exerciseDao.deleteExercisesForSession(sessionEntity.id) // Asume que esto borra también las series por CASCADE
 
-
-            if (newExerciseEntities.isNotEmpty()) {
-                exerciseDao.insertAllExercises(newExerciseEntities)
+                if (newExerciseEntities.isNotEmpty()) {
+                    Log.d("SessionRepo", "Transacción update: INSERTANDO ${newExerciseEntities.size} nuevos ejercicios.")
+                    exerciseDao.insertAllExercises(newExerciseEntities)
+                }
+                if (newExerciseSetEntities.isNotEmpty()) {
+                    Log.d("SessionRepo", "Transacción update: INSERTANDO ${newExerciseSetEntities.size} nuevas series.")
+                    exerciseDao.insertAllExerciseSets(newExerciseSetEntities)
+                }
+                Log.d("SessionRepo", "Transacción update: Operaciones completadas.")
             }
-            if (newExerciseSetEntities.isNotEmpty()) {
-                 exerciseDao.insertAllExerciseSets(newExerciseSetEntities)
-            }
+            Log.d("SessionRepo", "Transacción de actualización completada con éxito para session ID: ${session.id}.")
+        } catch (e: Exception) {
+            Log.e("SessionRepo", "¡¡ERROR DURANTE LA TRANSACCIÓN DE ACTUALIZACIÓN para session ID: ${session.id}!!", e)
+            throw e
         }
     }
 
@@ -157,8 +152,8 @@ class SessionRepositoryImpl @Inject constructor(
     override suspend fun insertSession(session: Session) {
         val sessionEntity = session.toSessionEntity()
         Log.d(
-            "DB_INSERT",
-            "Antes de llamar a insertSession. SessionEntity ID: ${sessionEntity.id}, ImagePath: ${sessionEntity.sessionImageFilePath}"
+            "SessionRepo",
+            "insertSession - Entidad preparada: id=${sessionEntity.id}, imagePath='${sessionEntity.sessionImageFilePath}'"
         )
         val exerciseEntitiesToInsert = mutableListOf<com.data.entities.ExerciseEntity>()
         val exerciseSetEntitiesToInsert = mutableListOf<com.data.entities.ExerciseSetEntity>()
@@ -167,12 +162,20 @@ class SessionRepositoryImpl @Inject constructor(
             val exerciseEntity = domainExercise.toExerciseEntity(sessionEntity.id)
             exerciseEntitiesToInsert.add(exerciseEntity)
             domainExercise.sets.forEach { domainSet ->
-                val setEntity = domainSet.toExerciseSetEntity(exerciseEntity.id)
+                val setEntity = domainSet.toExerciseSetEntity(exerciseEntity.id) // Asume que exerciseId es el ID del ExerciseEntity
                 exerciseSetEntitiesToInsert.add(setEntity)
             }
         }
-
-        sessionDao.insertSessionWithExercisesAndSets(sessionEntity, exerciseEntitiesToInsert, exerciseSetEntitiesToInsert)
-        Log.d("DB_INSERT", "Después de llamar a insertSession.")
+        try {
+            sessionDao.insertSessionWithExercisesAndSets( // Este ya es @Transaction en el DAO
+                sessionEntity,
+                exerciseEntitiesToInsert,
+                exerciseSetEntitiesToInsert
+            )
+            Log.d("SessionRepo", "insertSessionWithExercisesAndSets completado para session ID: ${session.id}")
+        } catch (e: Exception) {
+            Log.e("SessionRepo", "¡¡ERROR DURANTE insertSessionWithExercisesAndSets para session ID: ${session.id}!!", e)
+            throw e
+        }
     }
 }
