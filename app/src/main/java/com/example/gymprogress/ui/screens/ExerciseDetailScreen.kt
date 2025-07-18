@@ -58,6 +58,9 @@ import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.example.gymprogress.domain.model.ExerciseSet
 import com.example.gymprogress.ui.events.ExerciseDetailEvent
+import com.example.gymprogress.ui.theme.DarkBlue
+import com.example.gymprogress.ui.theme.LightBlue
+import com.example.gymprogress.ui.theme.MediumBlue
 import com.example.gymprogress.ui.viewModel.ExerciseDetailViewModel
 
 
@@ -166,6 +169,7 @@ fun ExerciseDetailScreen(
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp)
+                        .background(LightBlue)
                 ) {
                     Text(
                         "Añadir serie",
@@ -255,9 +259,11 @@ fun ExerciseDetailScreen(
                     .weight(1f),
                 shape = RoundedCornerShape(12.dp),
                 colors = CardDefaults.cardColors(containerColor = Color.White)
+
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp)
+                        .background(LightBlue)
                 ) {
                     Text(
                         "Series realizadas",

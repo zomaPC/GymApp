@@ -1,10 +1,11 @@
 package com.example.gymprogress.ui.screens
 
 import android.os.Build
-import android.util.Log
 import androidx.annotation.RequiresApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -14,7 +15,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -22,22 +22,27 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import com.example.gymprogress.ui.components.ReadOnlyExerciseItem
+import com.example.gymprogress.domain.model.Session
+import com.example.gymprogress.ui.components.ErrorCard
+import com.example.gymprogress.ui.components.ExerciseCard
+import com.example.gymprogress.ui.components.ExpandableImageCard
+import com.example.gymprogress.ui.components.SectionCard
 import com.example.gymprogress.ui.viewModel.SessionReadOnlyDetailViewModel
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
-import coil.compose.AsyncImage // Asegúrate de tener este import
-import java.io.File // Para convertir la ruta a File si es necesario
 
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -47,124 +52,128 @@ fun SessionReadOnlyDetailScreen(
     navController: NavController,
     viewModel: SessionReadOnlyDetailViewModel = hiltViewModel()
 ) {
-    Log.d("DEBUG_READONLY", "SessionReadOnlyDetailScreen COMPOSABLE INVOCADO - INICIO") //
     val uiState by viewModel.uiState.collectAsState()
-    Log.d("DEBUG_READONLY", "uiState obtenido: isLoading=${uiState.isLoading}, sessionIsNull=${uiState.session == null}")
+    var isImageExpanded by remember { mutableStateOf(false) }
+
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Detalles de la Sesión") },
+                title = { Text("Detalles de la Sesión", style = MaterialTheme.typography.titleLarge) },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                ),
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
                     }
                 }
             )
-        }
+        },
+        modifier = Modifier.fillMaxSize()
     ) { paddingValues ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
+        Box(modifier = Modifier
+            .fillMaxSize()
+            .padding(
+                top = if (isImageExpanded) 0.dp else paddingValues.calculateTopPadding(),
+                bottom = paddingValues.calculateBottomPadding()
+            )
         ) {
-            if (uiState.isLoading) {
-                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-            } else if (uiState.errorMessage != null) {
-                Text(
-                    text = "Error: ${uiState.errorMessage}",
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.align(Alignment.Center)
+            when {
+                uiState.isLoading -> CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                uiState.errorMessage != null -> ErrorCard(message = uiState.errorMessage ?: "Error desconocido")
+                uiState.session != null -> SessionContent(
+                    session = uiState.session!!,
+                    isImageExpanded = isImageExpanded,
+                    onImageExpandChange = { isImageExpanded = it }
                 )
-            } else if (uiState.session != null) {
-                val session = uiState.session!!
-                LazyColumn(
+                else -> ErrorCard(message = "Sesión no encontrada")
+            }
+        }
+    }
+        }
+
+
+
+@RequiresApi(Build.VERSION_CODES.O)
+@Composable
+private fun SessionContent(
+    session: Session,
+    isImageExpanded: Boolean,
+    onImageExpandChange: (Boolean) -> Unit) {
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+
+        // Hero Image (Sesión)
+        item {
+            if (!session.sessionImageFilePath.isNullOrBlank()) {
+                ExpandableImageCard(
+                    imagePath = session.sessionImageFilePath,
+                    contentDescription = "Imagen de la Sesión",
+                    isExpanded = isImageExpanded,
+                    onExpandChange = onImageExpandChange,
                     modifier = Modifier
-                        .fillMaxSize()
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
+                        .fillMaxWidth()
+                        .height(280.dp)
+                )
+            }
+        }
 
-
-    /*                item {
-                        Text("Ruta imagen: ${session.sessionImageFilePath ?: "Sin imagen"}")
-                        Log.d("DEBUG_READONLY", "Ruta imagen que puse: ${session.sessionImageFilePath ?: "Sin imagen"}")
-                    }*/
-
-                    // Mostrar Fecha y Día
-                    item {
-                        Text(
-                            "Fecha: ${
-                                LocalDate.parse(session.date).format(
-                                    DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)
-                                )
-                            } (${session.day})",
-                            style = MaterialTheme.typography.headlineSmall
-                        )
-                    }
-
-                    // Mostrar Notas de la Sesión (si existen)
-                    if (session.notes != null) {
-                        item {
-                            Text("Notas de la Sesión:", style = MaterialTheme.typography.titleMedium)
-                            Text(session.notes.toString(), style = MaterialTheme.typography.bodyLarge)
-                        }
-                    } else {
-                        item {
-                            Text("No hay notas para esta sesión.", style = MaterialTheme.typography.bodyLarge)
-                        }
-                    }
-
-
-                    // Mostrar Ejercicios
-                    if (session.exercises.isNotEmpty()) {
-                   /*     item {
-                            val imagePath = session.sessionImageFilePath
-                            Text("Ruta imagen para Carga: ${imagePath ?: "Sin imagen"}")
-                            Log.d("DEBUG_READONLY", "Intentando cargar imagen desde ruta: ${imagePath ?: "Sin imagen"}")
-                        }*/
-                        item {
-                            Text("Ejercicios:", style = MaterialTheme.typography.titleMedium)
-                        }
-                        item {
-                            val imagePath = session.sessionImageFilePath
-                            //     Text("Ruta imagen para Carga: ${imagePath ?: "Sin imagen"}")
-                            //     Log.d("DEBUG_READONLY", "Intentando cargar imagen desde ruta: ${imagePath ?: "Sin imagen"}")
-
-                            if (!imagePath.isNullOrBlank()) {
-                                AsyncImage(
-                                    model = File(imagePath), // Cargar directamente desde la ruta del archivo
-                                    contentDescription = "Imagen de la Sesión",
-                                    modifier = Modifier
-                                        .fillMaxWidth() // O el tamaño que desees
-                                        .height(200.dp), // Ejemplo de altura
-                                    contentScale = ContentScale.Crop,
-                                    onError = { error ->
-                                        Log.e("DEBUG_READONLY", "Error al cargar imagen AsyncImage: ${error.result.throwable}")
-                                    },
-                                    onSuccess = { success ->
-                                        Log.d("DEBUG_READONLY", "Imagen AsyncImage cargada con éxito desde: ${success.result.dataSource}")
-                                    }
-                                )
-                            } else {
-                                Text("No hay imagen para mostrar.")
-                            }
-                        }
-                        items(session.exercises) { exercise ->
-                            ReadOnlyExerciseItem(exercise = exercise)
-                            Divider(modifier = Modifier.padding(vertical = 8.dp))
-                        }
-
-                    } else {
-                        item {
-                            Text("No se registraron ejercicios.", style = MaterialTheme.typography.bodyLarge)
-                        }
-                    }
-                }
-            } else {
+        // Fecha y Día
+        item {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp)
+            ) {
                 Text(
-                    "Sesión no encontrada.",
-                    modifier = Modifier.align(Alignment.Center)
+                    text = LocalDate.parse(session.date).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)),
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+                Text(
+                    text = "Día: ${session.day}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
+        // Notas de la Sesión
+        if (session.notes != null) {
+            item {
+                SectionCard(title = "Notas de la Sesión") {
+                    Text(
+                        text = session.notes,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+        }
+
+        // Ejercicios
+        if (session.exercises.isNotEmpty()) {
+            item {
+                Text(
+                    text = "Ejercicios",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
+            }
+
+            items(session.exercises) { exercise ->
+                ExerciseCard(
+                    exercise = exercise,
+                    isImageExpanded = isImageExpanded,  // Estado compartido
+                    onImageExpandChange = onImageExpandChange  // Callback
                 )
             }
         }

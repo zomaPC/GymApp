@@ -56,14 +56,13 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.example.gymprogress.navigation.Screen
 import com.example.gymprogress.ui.components.DetailedSessionCard
+import com.example.gymprogress.ui.theme.DarkBlue
+import com.example.gymprogress.ui.theme.LightBlue
+import com.example.gymprogress.ui.theme.MediumBlue
 import com.example.gymprogress.ui.viewModel.DashboardViewModel
 import kotlin.math.abs
 
-// Paleta de colores azules
-val LightBlue = Color(0xFFE1F5FE)
-val MediumBlue = Color(0xFF03A9F4)
-val DarkBlue = Color(0xFF0288D1)
-val AccentBlue = Color(0xFF4FC3F7)
+
 
 @RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class)
@@ -138,7 +137,7 @@ fun DashboardScreen(
             ) {
                 ExtendedFloatingActionButton(
                     onClick = { navController.navigate(Screen.NewSession.route) },
-                    containerColor = DarkBlue,
+                    containerColor = Color(DarkBlue.value),
                     contentColor = Color.White,
                     icon = { Icon(Icons.Default.Add, "Nueva sesión") },
                     text = { Text("Nueva sesión") }

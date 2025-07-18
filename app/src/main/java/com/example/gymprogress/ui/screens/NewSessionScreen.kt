@@ -51,6 +51,10 @@ import androidx.navigation.NavController
 import com.example.gymprogress.ui.components.DaySelector
 import com.example.gymprogress.ui.components.ExerciseEditCard
 import com.example.gymprogress.ui.events.NewSessionEvent
+import com.example.gymprogress.ui.theme.AccentBlue
+import com.example.gymprogress.ui.theme.DarkBlue
+import com.example.gymprogress.ui.theme.LightBlue
+import com.example.gymprogress.ui.theme.MediumBlue
 import com.example.gymprogress.ui.viewModel.NewSessionViewModel
 
 
@@ -194,9 +198,10 @@ fun NewSessionScreen(
                     colors = CardDefaults.cardColors(containerColor = Color.White)
                 ) {
                     Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
+                        modifier = Modifier.padding(16.dp)
+                            .background(LightBlue),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
                         OutlinedTextField(
                             value = uiState.newExerciseName,
                             onValueChange = { name ->

@@ -42,6 +42,8 @@ import com.example.gymprogress.ui.components.DateFilterChip
 import com.example.gymprogress.ui.components.SessionHistoryCard
 import com.example.gymprogress.ui.events.HistoryEvent
 import com.example.gymprogress.ui.state.DateFilter
+import com.example.gymprogress.ui.theme.LightBlue
+import com.example.gymprogress.ui.theme.MediumBlue
 import com.example.gymprogress.ui.viewModel.HistoryViewModel
 
 
