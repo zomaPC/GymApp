@@ -26,4 +26,5 @@ interface SessionRepository {
 
     @RequiresApi(Build.VERSION_CODES.O)
     suspend fun updateSession(session: Session)
+    suspend fun deleteSessionById(sessionId: String)
 }

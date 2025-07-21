@@ -139,11 +139,14 @@ class SessionDetailViewModel @Inject constructor(
     }
 
     fun addExercise(exerciseName: String) { // `exerciseName` aquí se usa como nombre inicial
-        val initialSet = ExerciseSet(weight = 0, reps = 0)
+        val currentSessionId = ""
+        val initialSet = ExerciseSet(weight = 0, reps = 0, sessionId = currentSessionId)
         val newExercise = Exercise(
             id = UUID.randomUUID().toString(),
             name = exerciseName, // Nombre inicial del ejercicio
-            sets = listOf(initialSet)
+            sets = listOf(initialSet),
+            equipmentPhoto = null,
+            notes = null
         )
         _uiState.update {
             it.copy(exercises = it.exercises + newExercise)
@@ -183,19 +186,31 @@ class SessionDetailViewModel @Inject constructor(
         }
     }
 
-    fun addSetToExercise(exerciseIndex: Int) {
+    fun addSetToExercise(exerciseId: String) { // Es mejor usar el ID del ejercicio que el índice
+        val currentSessionId = _uiState.value.sessionId
+        if (currentSessionId == null) {
+            Log.e("ViewModel", "No se puede añadir serie, sessionId es null en UiState.")
+            _uiState.update { it.copy(errorMessage = "No se puede añadir serie: ID de sesión no disponible.") }
+            return
+        }
+
         _uiState.update { currentState ->
-            val updatedExercises = currentState.exercises.mapIndexed { eIndex, currentExercise ->
-                if (eIndex == exerciseIndex) {
-                    val newSet = ExerciseSet(reps = 0, weight = 0)
-                    // val updatedSets = currentExercise.sets.toMutableList().apply { add(newSet) } // Esto funciona
-                    val updatedSets = currentExercise.sets + newSet // Más idiomático en Kotlin para listas inmutables
-                    currentExercise.copy(sets = updatedSets)
+            val updatedExercises = currentState.exercises.map { existingExercise ->
+                if (existingExercise.id == exerciseId) {
+                    val newSet = ExerciseSet(
+                        weight = 0,
+                        reps = 0,
+                        sessionId = currentSessionId // La nueva serie pertenece a la sesión actual
+                    )
+                    existingExercise.copy(sets = existingExercise.sets + newSet)
                 } else {
-                    currentExercise
+                    existingExercise
                 }
             }
-            currentState.copy(exercises = updatedExercises)
+            currentState.copy(
+                exercises = updatedExercises,
+                errorMessage = null
+            )
         }
     }
 

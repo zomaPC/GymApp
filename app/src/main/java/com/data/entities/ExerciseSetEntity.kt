@@ -19,6 +19,7 @@ import java.util.UUID
 
 data class ExerciseSetEntity(
     @PrimaryKey val id: String,
+    val sessionId: String,
     val weight: Int,
     val reps: Int,
     val exerciseId: String,
@@ -31,6 +32,7 @@ fun ExerciseSet.toExerciseSetEntity(exerciseId: String): ExerciseSetEntity {
         exerciseId = exerciseId,
         weight = this.weight,
         reps = this.reps,
+        sessionId = this.sessionId,
         notes = this.notes ?: ""
     )
 }

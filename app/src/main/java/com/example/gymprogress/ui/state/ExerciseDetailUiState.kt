@@ -4,6 +4,7 @@ import com.example.gymprogress.domain.model.ExerciseSet
 
 data class ExerciseDetailUiState(
     val exerciseId: String? = null,
+    val sessionId: String? = null,
     val exerciseName: String = "",
     val sets: List<ExerciseSet> = emptyList(),
     val currentWeightInput: String = "",

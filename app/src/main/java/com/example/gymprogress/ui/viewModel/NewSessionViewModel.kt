@@ -154,6 +154,7 @@ class NewSessionViewModel @Inject constructor(
                     name = currentName,
                     sets = emptyList(),
                     notes = null,
+
                     equipmentPhoto = null // Nueva ejercicio inicialmente sin foto
                 )
                 currentState.copy(
@@ -175,16 +176,31 @@ class NewSessionViewModel @Inject constructor(
     }
 
 
-    private fun addSetToExercise(exerciseId: String) {
+    fun addSetToExercise(exerciseId: String) { // Es mejor usar el ID del ejercicio que el índice
+        val currentSessionId = _uiState.value
+        if (currentSessionId == null) {
+            Log.e("ViewModel", "No se puede añadir serie, sessionId es null en UiState.")
+            _uiState.update { it.copy(errorMessage = "No se puede añadir serie: ID de sesión no disponible.") }
+            return
+        }
+
         _uiState.update { currentState ->
-            val updatedExercises = currentState.exercises.map { exercise ->
-                if (exercise.id == exerciseId) {
-                    exercise.copy(sets = exercise.sets + ExerciseSet(weight = 0, reps = 0))
+            val updatedExercises = currentState.exercises.map { existingExercise ->
+                if (existingExercise.id == exerciseId) {
+                    val newSet = ExerciseSet(
+                        weight = 0,
+                        reps = 0,
+                        sessionId = currentSessionId.toString() // La nueva serie pertenece a la sesión actual
+                    )
+                    existingExercise.copy(sets = existingExercise.sets + newSet)
                 } else {
-                    exercise
+                    existingExercise
                 }
             }
-            currentState.copy(exercises = updatedExercises)
+            currentState.copy(
+                exercises = updatedExercises,
+                errorMessage = null
+            )
         }
     }
 

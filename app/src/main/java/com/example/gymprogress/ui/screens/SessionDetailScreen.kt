@@ -256,7 +256,7 @@ fun SessionDetailScreen(
                         onSetChange = { setIndex, reps, weight ->
                             viewModel.updateSet(exerciseIndex, setIndex, reps, weight)
                         },
-                        onAddSet = { viewModel.addSetToExercise(exerciseIndex) },
+                        onAddSet = { viewModel.addSetToExercise(exercise.id ) },
                         onRemoveSet = { setIndex -> viewModel.removeSetFromExercise(exerciseIndex, setIndex) },
                         onRemoveExercise = { viewModel.removeExercise(exerciseIndex) }
                     )

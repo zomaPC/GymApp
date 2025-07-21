@@ -3,6 +3,7 @@ package com.example.gymprogress.ui.viewModel
 // import com.example.gymprogress.domain.model.Exercise // Ya no es necesario si Session contiene Exercises
 // import com.example.gymprogress.domain.model.ExerciseSet // Ya no es necesario
 import android.os.Build
+import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -83,6 +84,22 @@ class HistoryViewModel @Inject constructor(
             is HistoryEvent.FilerSessions -> {
 
                 _currentFilter.value = event.filter
+            }
+
+            is HistoryEvent.DeleteSession ->{
+                viewModelScope.launch {
+                    try {
+                        Log.d("HistoryViewModel", "Intentando borrar sesión con ID: ${event.sessionId}")
+                        sessionRepository.deleteSessionById(event.sessionId)
+                        Log.d("HistoryViewModel", "Sesión ${event.sessionId} borrada (o intento enviado). El stream debería actualizar.")
+                    } catch (e: Exception) {
+                        Log.e("HistoryViewModel", "Error al borrar sesión ${event.sessionId}: ${e.localizedMessage}", e)
+                        _uiState.update {
+                            it.copy(errorMesaage = "Error al borrar sesión: ${e.localizedMessage}")
+                        }
+                    }
+                }
+
             }
         }
     }
