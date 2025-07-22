@@ -21,10 +21,7 @@ data class SessionWithExercisesAndSets(
 fun ExerciseSetEntity.toDomainModel(): ExerciseSet{
     return ExerciseSet(
         weight = this.weight,
-        reps = this.reps,
-        sessionId = this.sessionId,
-        notes = this.notes,
-        equipmentPhotoUri = null
+        reps = this.reps
     )
 }
 fun ExerciseWithSets.toDomainModel(): Exercise {

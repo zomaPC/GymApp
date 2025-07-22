@@ -21,8 +21,7 @@ import javax.inject.Inject
 class SessionRepositoryImpl @Inject constructor(
     private val appDatabase: AppDatabase,
     private val sessionDao: SessionDao,
-    private val exerciseDao: ExerciseDao,
-
+    private val exerciseDao: ExerciseDao
 ) : SessionRepository {
 
     @RequiresApi(Build.VERSION_CODES.O)
@@ -145,18 +144,6 @@ class SessionRepositoryImpl @Inject constructor(
             Log.d("SessionRepo", "Transacción de actualización completada con éxito para session ID: ${session.id}.")
         } catch (e: Exception) {
             Log.e("SessionRepo", "¡¡ERROR DURANTE LA TRANSACCIÓN DE ACTUALIZACIÓN para session ID: ${session.id}!!", e)
-            throw e
-        }
-    }
-
-    override suspend fun deleteSessionById(sessionId: String) {
-        Log.d("SessionRepo", "Intentando borrar sesión con ID: $sessionId")
-        try{
-
-            sessionDao.deleteSessionById(sessionId)
-            Log.d("SessionRepo", "Sesión con ID: $sessionId borrada exitosamente (o intento enviado al DAO).")
-        } catch (e: Exception) {
-            Log.e("SessionRepo", "¡¡ERROR DURANTE LA ELIMINACIÓN para session ID: $sessionId!!", e)
             throw e
         }
     }

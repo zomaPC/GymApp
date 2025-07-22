@@ -201,9 +201,7 @@ fun HistoryScreen(
                                 Log.d("HISTORY_NAV", "Ruta generada: ${Screen.SessionReadOnlyDetail.createRoute(session.id)}")
                                 navController.navigate(Screen.SessionReadOnlyDetail.createRoute(session.id))
                             },
-onDelete = {
-    viewModel.onEvent(HistoryEvent.DeleteSession(session.id))
-}
+
                         )
                     }
                 }

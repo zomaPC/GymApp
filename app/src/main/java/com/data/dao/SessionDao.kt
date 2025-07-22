@@ -22,9 +22,6 @@ interface SessionDao {
     @Update
     suspend fun updateSession(session: SessionEntity)
 
-    @Query("DELETE FROM sessions WHERE id = :sessionId") // 'sessions' es el nombre de tu tabla de sesiones
-    suspend fun deleteSessionById(sessionId: String)
-
     @Transaction
     @Query("SELECT * FROM sessions ORDER BY date DESC")
     fun getSessionsWithExercisesAndSetsStream(): Flow<List<SessionWithExercisesAndSets>>

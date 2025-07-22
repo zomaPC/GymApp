@@ -9,5 +9,5 @@ sealed interface HistoryEvent {
     // object RefreshSessions : HistoryEvent
     //acciones por sesión, como eliminar o ver detalle:
     // data class ViewSessionDetails(val sessionId: String) : HistoryEvent
-    data class DeleteSession(val sessionId: String) : HistoryEvent
+    // data class DeleteSession(val sessionId: String) : HistoryEvent
 }
