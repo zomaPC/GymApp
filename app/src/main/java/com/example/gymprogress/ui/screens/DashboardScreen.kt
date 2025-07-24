@@ -97,7 +97,7 @@ fun DashboardScreen(
                     IconButton(onClick = { navController.navigate(Screen.Profile.route) }) {
                         val imageUriString = uiState.profileImageUri
                         val showImage = imageUriString != null
-                        ProfileImageIndicator(imageUri = imageUriString)
+                     //   ProfileImageIndicator(imageUri = imageUriString)
                         Box(
                             modifier = Modifier
                                 .size(36.dp)
