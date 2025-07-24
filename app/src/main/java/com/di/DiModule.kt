@@ -28,6 +28,11 @@ object DatabaseModule {
         ).fallbackToDestructiveMigration()
             .build()
     }
+    @Provides
+    @Singleton
+    fun provideProfileDao(appDatabase: AppDatabase): com.data.dao.ProfileDao {
+        return appDatabase.profileDao()
+    }
 
     @Provides
     @Singleton

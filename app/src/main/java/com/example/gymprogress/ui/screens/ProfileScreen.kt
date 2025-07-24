@@ -1,29 +1,34 @@
 package com.example.gymprogress.ui.screens
 
 import android.net.Uri
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -51,30 +56,49 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import com.example.gymprogress.ui.viewModel.ProfileViewModel
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.example.gymprogress.ui.components.SpacerHorizontal
+import com.example.gymprogress.ui.viewModel.ProfileViewModel
 
 
+@RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen(
     navController: NavController,
     viewModel: ProfileViewModel = hiltViewModel()
 ) {
+  //  var genderSate by remember(uiState.gender) { mutableStateOf(uiState.gender ?: "") }
     val uiState by viewModel.uiState.collectAsState()
-    var newNameState by remember(uiState.currentUserName) { mutableStateOf(uiState.currentUserName) }
-    var selectedImageUri by remember { mutableStateOf<String?>(null) }
+    var newNameState by remember(uiState.currentUserName) {
+        mutableStateOf(uiState.currentUserName) }
 
+    var weightState by remember(uiState.weight) {
+        mutableStateOf(uiState.weight?.toString() ?: "")
+    }
+    var heightState by remember(uiState.height) {
+        mutableStateOf(uiState.height?.toString() ?: "")
+    }
+    var ageState by remember(uiState.age) {
+        mutableStateOf(uiState.age?.toString() ?: "")
+    }
+
+    // Correcto: se actualiza si uiState.gender cambia
+    var genderState by remember(uiState.gender) {
+        mutableStateOf(uiState.gender ?: "No especificado")
+    }
+    var selectedImageUri by remember { mutableStateOf<String?>(null) }
     val pickMedia = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
         if (uri != null) {
             selectedImageUri = uri.toString()
+            viewModel.handleSelectedImage(uri)
         }
     }
 
@@ -88,7 +112,6 @@ fun ProfileScreen(
                     message = "Cambios guardados correctamente",
                     duration = SnackbarDuration.Short
                 )
-                viewModel.resetSaveSuccess()
             }
             uiState.errorMessage != null -> {
                 snackbarHostState.showSnackbar(
@@ -174,24 +197,98 @@ fun ProfileScreen(
                         unfocusedBorderColor = MaterialTheme.colorScheme.outline
                     )
                 )
+                OutlinedTextField(
+                    value = weightState,
+                    onValueChange = { weightState = it },
+                    label = { Text("Peso (KG)") },
+                    modifier = Modifier.fillMaxWidth(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    singleLine = true,
+                    shape = MaterialTheme.shapes.medium,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline
+                    )
+                )
+OutlinedTextField(
+    value = heightState,
+    onValueChange = { heightState = it },
+    label = { Text("Altura (cm)") },
+    modifier = Modifier.fillMaxWidth(),
+    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+    singleLine = true,
+    shape = MaterialTheme.shapes.medium ,
+    colors = OutlinedTextFieldDefaults.colors(
+        focusedBorderColor = MaterialTheme.colorScheme.primary,
+        unfocusedBorderColor = MaterialTheme.colorScheme.outline
+    )
+)
+    OutlinedTextField(
+        value = ageState,
+        onValueChange = { ageState = it },
+        label = { Text("Edad") },
+        modifier = Modifier.fillMaxWidth(),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        singleLine = true,
+        shape = MaterialTheme.shapes.medium,
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = MaterialTheme.colorScheme.primary,
+            unfocusedBorderColor = MaterialTheme.colorScheme.outline
+        )
+)
+                var expanded by remember { mutableStateOf(false) }
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    OutlinedTextField(
+                        value = genderState,
+                        onValueChange = { genderState = it },
+                        label = { Text("Género") },
+                        modifier = Modifier.fillMaxWidth()
+                            .clickable { expanded = !expanded },
+                        readOnly = true,
+                        trailingIcon = {
+                            Icon(
+                                Icons.Filled.ArrowDropDown,
+                                contentDescription = "Icono de flecha",
+                                modifier = Modifier.clickable { expanded = !expanded }
+                            )
+                        },
+                        singleLine = true,
+                        shape = MaterialTheme.shapes.medium,
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outline
+                        )
+                    )
+                    DropdownMenu(
+                      expanded = expanded,
+                      onDismissRequest = { expanded = false }
+                    ){
+                        listOf("Masculino", "Femenino","No especificado").forEach { gender ->
+                            DropdownMenuItem(
+                                text = { Text(text = gender) },
+                                onClick = {
+                                    genderState = gender
+                                    expanded = false
+                                }
+                            )
+                        }
+                    }
+                }
             }
 
             // Botón de guardar
             Button(
                 onClick = {
-                    if (newNameState.isNotBlank() && newNameState != uiState.currentUserName) {
-                        viewModel.updateUserName(newNameState)
-                    }
-                    if (selectedImageUri != null && selectedImageUri != uiState.profileImageUri) {
-                        viewModel.updateProfileImageUri(selectedImageUri)
-                    }
+             viewModel.updateUserName(newNameState)
+                    viewModel.updateProfileDetails(
+                        weight = weightState.toDoubleOrNull(),
+                        height = heightState.toDoubleOrNull(),
+                        age = ageState.toIntOrNull(),
+                        gender = genderState.ifEmpty{null}
+                    )
                 },
-                enabled = (newNameState.isNotBlank() && newNameState != uiState.currentUserName) ||
-                        (selectedImageUri != null && selectedImageUri != uiState.profileImageUri),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp),
-                shape = MaterialTheme.shapes.medium
+                modifier = Modifier.fillMaxWidth(),
+
             ) {
                 if (uiState.isLoading) {
                     CircularProgressIndicator(
@@ -205,11 +302,43 @@ fun ProfileScreen(
                     )
                 }
             }
-
             SpacerHorizontal(16.dp)
+        }
+        if (uiState.weight != null && uiState.height != null) {
+            Column (
+                modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+            ){
+                Text(
+                    "Estadisticas",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+                //calculo de IMC
+                val bmi = uiState.weight?.let { weight ->
+                    uiState.height?.let { height ->
+                        if (height > 0) {
+                            String.format("%.1f", weight / ((height / 100) * (height / 100)))
+                        } else null
+                    }
+                }
+                if(bmi != null){
+                    Row(modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                        ){
+                        Text("IMC (recuerda que es un aproximado y cada cuerpo es distinto)")
+                        Text(bmi, fontWeight = FontWeight.Bold)
+                    }
+
+                }
+            }
         }
     }
 }
+
 
 @Composable
 private fun ProfileImageSection(

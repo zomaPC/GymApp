@@ -61,7 +61,8 @@ import com.example.gymprogress.ui.theme.LightBlue
 import com.example.gymprogress.ui.theme.MediumBlue
 import com.example.gymprogress.ui.viewModel.DashboardViewModel
 import kotlin.math.abs
-
+import com.example.gymprogress.ui.components.ProfileImageIndicator
+import com.example.gymprogress.ui.viewModel.ProfileViewModel
 
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -70,6 +71,7 @@ import kotlin.math.abs
 fun DashboardScreen(
     navController: NavController,
     viewModel: DashboardViewModel = hiltViewModel()
+
 ) {
     val uiState = viewModel.uiState.collectAsState().value
     val progressPercentage = uiState.progressPercentage
@@ -95,6 +97,7 @@ fun DashboardScreen(
                     IconButton(onClick = { navController.navigate(Screen.Profile.route) }) {
                         val imageUriString = uiState.profileImageUri
                         val showImage = imageUriString != null
+                        ProfileImageIndicator(imageUri = imageUriString)
                         Box(
                             modifier = Modifier
                                 .size(36.dp)
