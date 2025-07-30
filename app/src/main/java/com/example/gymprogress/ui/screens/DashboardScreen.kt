@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -86,12 +87,13 @@ fun DashboardScreen(
     }
 
     Scaffold(
+        containerColor = LightBlue,
         topBar = {
-            TopAppBar(
+            TopAppBar(modifier = Modifier.fillMaxHeight(fraction = 0.1f),
                 title = { Text("Mi Progreso", color = Color.White) },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MediumBlue,
-                    titleContentColor = Color.White
+                    titleContentColor = Color.White,
                 ),
                 actions = {
                     IconButton(onClick = { navController.navigate(Screen.Profile.route) }) {
@@ -100,7 +102,7 @@ fun DashboardScreen(
                      //   ProfileImageIndicator(imageUri = imageUriString)
                         Box(
                             modifier = Modifier
-                                .size(36.dp)
+                                .size(32.dp)
                                 .clip(CircleShape),
                             contentAlignment = Alignment.Center
                         ){
@@ -132,8 +134,7 @@ fun DashboardScreen(
                     }
                 }
             )
-        },
-        floatingActionButton = {
+        },  /*      floatingActionButton = {
             Row(
                 modifier = Modifier.padding(16.dp),
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
@@ -154,7 +155,8 @@ fun DashboardScreen(
                     text = { Text("Historial") }
                 )
             }
-        }
+        }*/
+
     ) { paddingValues ->
         Column(
             modifier = Modifier

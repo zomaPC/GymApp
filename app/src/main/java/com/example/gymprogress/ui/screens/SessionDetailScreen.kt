@@ -27,9 +27,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AddAPhoto
+import androidx.compose.material.icons.filled.DoneAll
 import androidx.compose.material.icons.filled.Edit // Importación de Edit añadida
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -68,16 +70,12 @@ fun SessionDetailScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
-    // ESTOS ESTADOS SE HAN ELIMINADO DEL VIEWMODEL EN TU ÚLTIMA VERSIÓN
-    // DEBERÍAS USAR uiState.tempImageUriForDisplay y uiState.sessionImageFilePath directamente.
-    // val newlySelectedImageUri by viewModel.newlySelectedImageUri.collectAsState() --> ELIMINAR
-    // val currentSessionImageFilePath by viewModel.currentSessionImageFilePath.collectAsState() --> ELIMINAR
+
 
     val imagePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
         onResult = { uri: Uri? ->
-            // uri puede ser null si el usuario cancela la selección
-            // viewModel.onSessionImageSelected(uri) manejará el caso null.
+
             Log.d("SessionDetailScreen", "Picker result URI: $uri")
             viewModel.onSessionImageSelected(uri) // Llama directamente
         }
@@ -93,7 +91,7 @@ fun SessionDetailScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (uiState.sessionId.isNullOrBlank()) "Nueva Sesión" else "Editar Sesión") }, // Mejor isNullOrBlank
+                title = { Text(if (uiState.sessionId.isNullOrBlank()) "Nueva Sesión" else "Editar Sesión    ") }, // Mejor isNullOrBlank
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
@@ -104,7 +102,7 @@ fun SessionDetailScreen(
                         onClick = { viewModel.saveSession() },
                         enabled = !uiState.isLoading && uiState.exercises.any { it.name.isNotBlank() } // Ejemplo de condición más robusta para habilitar guardado
                     ) {
-                        Icon(Icons.Default.Save, contentDescription = "Guardar Sesión")
+                        Icon(Icons.Default.Save, contentDescription = "Guardar Sesión", tint = Color.Blue)
                     }
                 }
             )

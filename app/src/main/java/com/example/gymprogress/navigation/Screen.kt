@@ -26,4 +26,5 @@ sealed class Screen (val route: String){
         fun createRoute(sessionId: String) = "session_read_only_detail_screen/$sessionId"
     }
     object Profile : Screen("profile_screen")
+    object Splash : Screen("splash_screen")
 }

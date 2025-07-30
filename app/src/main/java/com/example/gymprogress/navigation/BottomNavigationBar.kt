@@ -1,14 +1,12 @@
 package com.example.gymprogress.navigation
 
-import androidx.compose.runtime.Composable
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountBox
-
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
+import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.navigation.NavController
+
 
 data class BottomNavItem(
     val label: String,
@@ -16,12 +14,9 @@ data class BottomNavItem(
     val screenRoute: String
 )
 
-@Composable
-fun AppBottomNavigationBar(navController: NavController) {
-    val items = listOf(
-        BottomNavItem("Dashboard", Icons.Filled.Home, Screen.Dashboard.route),
-        BottomNavItem("Nueva Sesión", Icons.Filled.AccountBox, Screen.NewSession.route), // O un FAB
-        BottomNavItem("Historial", Icons.Filled.Info, Screen.History.route),
-        BottomNavItem("Progreso", Icons.Filled.Person, Screen.Progress.route)
-    )
-}
+val bottomNavItemsList = listOf(
+    BottomNavItem("Dashboard", Icons.Filled.Home, Screen.Dashboard.route),
+    BottomNavItem("Nueva Sesión", Icons.Filled.FitnessCenter, Screen.NewSession.route), // Icono cambiado
+    BottomNavItem("Historial", Icons.Filled.History, Screen.History.route),         // Icono cambiado
+    BottomNavItem("Progreso", Icons.AutoMirrored.Filled.TrendingUp, Screen.Progress.route)      // Icono cambiado
+)

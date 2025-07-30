@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.GymProgress" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.GymProgress" parent="android:Theme.Material.Light.NoActionBar" >
+        <!-- Atributos de tu tema principal si los tienes -->
+    </style>
+
+    <!-- Tema para la Splash Screen -->
+    <style name="Theme.App.Starting" parent="Theme.SplashScreen">
+
+        <item name="windowSplashScreenBackground">@color/splash_background_color</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/logo2</item>
+        <item name="postSplashScreenTheme">@style/Theme.GymProgress</item>
+        <item name="windowSplashScreenAnimationDuration">0</item>
+        -->
+    </style>
+
 </resources>

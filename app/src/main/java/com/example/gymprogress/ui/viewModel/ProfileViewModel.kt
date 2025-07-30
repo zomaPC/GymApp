@@ -99,6 +99,19 @@ class ProfileViewModel @Inject constructor(
             }
         }
 
+    private fun calculateBmi(weight: Double?, height: Double?): String? {
+        return if (weight != null && height != null && weight > 0 && height > 0) {
+            val heightInMeters = height / 100.0
+            val bmiValue = weight / (heightInMeters * heightInMeters)
+            String.format("%.1f", bmiValue)
+        } else {
+            null
+        }
+    }
+        fun resetErrorMessage() {
+            _uiState.update { it.copy(errorMessage = null) }
+        }
+
         fun resetSaveSuccess() {
             _uiState.update { it.copy(saveSuccess = false, errorMessage = null) }
         }
