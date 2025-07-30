@@ -63,6 +63,7 @@ import com.example.gymprogress.ui.theme.MediumBlue
 import com.example.gymprogress.ui.viewModel.DashboardViewModel
 import kotlin.math.abs
 import com.example.gymprogress.ui.components.ProfileImageIndicator
+import com.example.gymprogress.ui.components.WeeklyProgressCard
 import com.example.gymprogress.ui.viewModel.ProfileViewModel
 
 
@@ -75,7 +76,7 @@ fun DashboardScreen(
 
 ) {
     val uiState = viewModel.uiState.collectAsState().value
-    val progressPercentage = uiState.progressPercentage
+
 
 
 
@@ -166,71 +167,12 @@ fun DashboardScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Tarjeta de progreso semanal
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                elevation = CardDefaults.cardElevation(8.dp),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            "Esta semana",
-                            style = MaterialTheme.typography.titleLarge.copy(
-                                color = DarkBlue,
-                                fontWeight = FontWeight.Bold
-                            )
-                        )
-
-                        Text(
-                            "Hola, ${uiState.userName}",
-                            style = MaterialTheme.typography.bodyMedium.copy(
-                                color = Color.Gray
-                            )
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    Text(
-                        "${uiState.currentWeekVolume} kg",
-                        style = MaterialTheme.typography.displaySmall.copy(
-                            color = MediumBlue,
-                            fontWeight = FontWeight.Bold
-                        )
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        val progressPercentage = uiState.progressPercentage
-                        Icon(
-                            if (progressPercentage > 0) Icons.Default.KeyboardArrowUp else Icons.Default.ArrowDropDown,
-                            contentDescription = "Tendencia",
-                            tint = if (progressPercentage > 0) Color.Green else Color.Red,
-                            modifier = Modifier.size(24.dp)
-                        )
-
-                        Spacer(modifier = Modifier.width(4.dp))
-
-                        Text(
-                            "${abs(progressPercentage)}% vs semana pasada",
-                            style = MaterialTheme.typography.bodyMedium.copy(
-                                color = Color.Gray
-                            )
-                        )
-                    }
-                }
-            }
+       WeeklyProgressCard(
+           userName = uiState.userName,
+           currentWeekVolume = uiState.currentWeekVolume,
+           lastWeekVolume = uiState.lastWeekVolume,
+           progressPercentage = uiState.progressPercentage
+       )
 
             // Sección de últimas sesiones
             if (uiState.recentSessions.isNotEmpty()) {
