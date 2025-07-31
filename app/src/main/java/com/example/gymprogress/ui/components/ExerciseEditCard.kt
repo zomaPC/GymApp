@@ -95,7 +95,7 @@ fun ExerciseEditCard(
                     }
                 } else {
                     AsyncImage(
-                        model = exercise.equipmentPhoto, // Usa la URI de la foto del ejercicio
+                        model = exercise.equipmentPhoto,
                         contentDescription = "Foto del equipo",
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop

@@ -44,7 +44,7 @@ fun ExerciseItem(
                     value = exerciseNameState,
                     onValueChange = { newName ->
                         exerciseNameState = newName
-                        //currentName = newName
+
 
                         onExerciseNameChange(newName)
                     },

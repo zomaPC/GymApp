@@ -31,8 +31,7 @@ class ProfileRepository @Inject constructor(
     }
 
     private fun initializeDefaultProfile() {
-        // Esto debería ejecutarse en un CoroutineScope apropiado desde el ViewModel
-        // No es recomendable hacer operaciones suspend aquí en el init
+
     }
 
     val profileFlow: Flow<ProfileEntity> = profileDao.getProfile()
@@ -43,7 +42,7 @@ class ProfileRepository @Inject constructor(
             id = 1,
             userName = DEFAULT_USER_NAME,
             profileImagePath = null,
-            weight = null,  // Mejor usar null que valores por defecto incorrectos
+            weight = null,
             height = null,
             age = null,
             gender = DEFAULT_GENDER
@@ -90,7 +89,7 @@ class ProfileRepository @Inject constructor(
         age: Int?,
         gender: String?
     ) {
-        // Primero obtenemos el perfil actual
+
         val currentProfile = profileDao.getProfile().firstOrNull() ?: createDefaultProfile()
 
         profileDao.updateFullProfile(

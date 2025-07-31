@@ -62,15 +62,15 @@ fun DetailedSessionCard(
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = "Notas: ${session.sessionNotes}",
-                    style = MaterialTheme.typography.bodyMedium, // Un poco más grande para mejor lectura
+                    style = MaterialTheme.typography.bodyMedium,
                     fontStyle = FontStyle.Italic,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 3
                 )
             }
-            // ---- SECCIÓN CONDICIONAL PARA DETALLES DE EJERCICIOS ----
+            // ---- SECCIÓN  DETALLES DE EJERCICIOS ----
             if (showExerciseDetails) {
-                Spacer(modifier = Modifier.height(12.dp)) // Espacio antes de los ejercicios
+                Spacer(modifier = Modifier.height(12.dp))
 
                 if (session.exercises.isEmpty()) {
                     Text(
@@ -86,11 +86,10 @@ fun DetailedSessionCard(
                         modifier = Modifier.padding(bottom = 4.dp)
                     )
                     session.exercises.forEach { exercise ->
-                        // Aquí ExerciseItemView recibe showExercisePhotos,
-                        // y si showExerciseDetails es false, esta parte no se ejecuta.
+
                         ExerciseItemView(
                             exercise = exercise,
-                            showPhoto = showExercisePhotos // Pasa el parámetro de la foto
+                            showPhoto = showExercisePhotos
                         )
                         Divider(modifier = Modifier.padding(vertical = 8.dp))
                     }
@@ -115,7 +114,7 @@ fun DetailedSessionCard(
                 Spacer(modifier = Modifier.height(10.dp))
                 Text(
                     "Volumen total de la sesión: ${session.totalSessionVolume} kg",
-                    style = MaterialTheme.typography.labelLarge, // Un poco más prominente
+                    style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Medium,
                     modifier = Modifier.align(Alignment.End),
                     color = MaterialTheme.colorScheme.primary

@@ -1,7 +1,7 @@
 package com.example.gymprogress.ui.viewModel
 
 import android.content.Context
-import android.net.Uri // Necesario para Uri.parse()
+import android.net.Uri
 import android.os.Build
 import android.util.Log
 import androidx.annotation.RequiresApi

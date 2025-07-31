@@ -1,7 +1,6 @@
 package com.example.gymprogress.ui.components
 
-// import androidx.compose.material.icons.filled.KeyboardArrowUp // Alternativa
-// import androidx.compose.material.icons.filled.ArrowDropDown // Alternativa
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -33,7 +32,7 @@ fun WeeklyProgressCard(
     userName: String,
     currentWeekVolume: Int,
     lastWeekVolume: Int,
-    progressPercentage: Float, // Renombré para evitar confusión con el método get
+    progressPercentage: Float,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -46,17 +45,17 @@ fun WeeklyProgressCard(
             modifier = Modifier
                 .padding(16.dp)
                 .fillMaxWidth(),
-            // Para poder usar Modifier.align(Alignment.CenterHorizontally) en los hijos directos
-            horizontalAlignment = Alignment.CenterHorizontally // Puedes añadir esto si muchos hijos lo necesitan
+
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Fila Superior: Título y Saludo
+        //Título y Saludo
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Progreso Semanal", // Nombre de usuario ya no aquí, o diferente
+                    text = "Progreso Semanal",
                     style = MaterialTheme.typography.titleLarge.copy(
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
@@ -72,21 +71,21 @@ fun WeeklyProgressCard(
 
             Spacer(Modifier.height(16.dp)) // Usar el Spacer de Compose directamente
 
-            // Volumen Actual (Centrado por el Column padre si tiene horizontalAlignment)
+
             Text(
                 text = "$currentWeekVolume kg",
                 style = MaterialTheme.typography.displaySmall.copy( // Hice el texto más grande
                     fontWeight = FontWeight.ExtraBold,
                     color = MediumBlue
                 )
-                // modifier = Modifier.align(Alignment.CenterHorizontally) // Necesario si Column no tiene horizontalAlignment
+
             )
             Text(
                 text = "Volumen esta semana",
                 style = MaterialTheme.typography.bodySmall.copy(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                // modifier = Modifier.align(Alignment.CenterHorizontally)
+
             )
 
 
@@ -95,10 +94,10 @@ fun WeeklyProgressCard(
             // Fila de Progreso (Icono y Porcentaje)
             Row(
                 verticalAlignment = Alignment.CenterVertically
-                // modifier = Modifier.align(Alignment.CenterHorizontally) // Esta Row se centrará si el Column padre lo hace
+
             ) {
                 val isPositiveProgress = progressPercentage > 0
-                val trendColor = if (progressPercentage == 0f) MaterialTheme.colorScheme.onSurfaceVariant // Manejar 0% de cambio
+                val trendColor = if (progressPercentage == 0f) MaterialTheme.colorScheme.onSurfaceVariant
                 else if (isPositiveProgress) Color.Green
                 else Color.Red
 
@@ -109,7 +108,7 @@ fun WeeklyProgressCard(
                         tint = trendColor,
                         modifier = Modifier.size(20.dp)
                     )
-                    Spacer(Modifier.width(4.dp)) // Usar el Spacer de Compose
+                    Spacer(Modifier.width(4.dp))
                 }
 
                 Text(
@@ -124,7 +123,7 @@ fun WeeklyProgressCard(
                 )
             }
 
-            // Volumen Semana Pasada (Centrado por el Column padre)
+
             if (lastWeekVolume > 0) {
                 Spacer(Modifier.height(4.dp))
                 Text(
@@ -132,7 +131,7 @@ fun WeeklyProgressCard(
                     style = MaterialTheme.typography.bodySmall.copy(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    // modifier = Modifier.align(Alignment.CenterHorizontally) // Necesario si Column no tiene horizontalAlignment
+
                 )
             }
         }

@@ -8,7 +8,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,24 +15,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material.icons.filled.SyncAlt
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -57,14 +50,11 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.example.gymprogress.navigation.Screen
 import com.example.gymprogress.ui.components.DetailedSessionCard
+import com.example.gymprogress.ui.components.WeeklyProgressCard
 import com.example.gymprogress.ui.theme.DarkBlue
 import com.example.gymprogress.ui.theme.LightBlue
 import com.example.gymprogress.ui.theme.MediumBlue
 import com.example.gymprogress.ui.viewModel.DashboardViewModel
-import kotlin.math.abs
-import com.example.gymprogress.ui.components.ProfileImageIndicator
-import com.example.gymprogress.ui.components.WeeklyProgressCard
-import com.example.gymprogress.ui.viewModel.ProfileViewModel
 
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -97,10 +87,18 @@ fun DashboardScreen(
                     titleContentColor = Color.White,
                 ),
                 actions = {
+                    IconButton(onClick = {navController.navigate(Screen.UnitConverterTool.route)}) {
+                        Icon(
+                            imageVector = Icons.Filled.SyncAlt,
+                            contentDescription = "Conversor de Unidades",
+                            tint = Color.White
+                        )
+                    }
+
                     IconButton(onClick = { navController.navigate(Screen.Profile.route) }) {
                         val imageUriString = uiState.profileImageUri
                         val showImage = imageUriString != null
-                     //   ProfileImageIndicator(imageUri = imageUriString)
+
                         Box(
                             modifier = Modifier
                                 .size(32.dp)
@@ -135,28 +133,7 @@ fun DashboardScreen(
                     }
                 }
             )
-        },  /*      floatingActionButton = {
-            Row(
-                modifier = Modifier.padding(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                ExtendedFloatingActionButton(
-                    onClick = { navController.navigate(Screen.NewSession.route) },
-                    containerColor = Color(DarkBlue.value),
-                    contentColor = Color.White,
-                    icon = { Icon(Icons.Default.Add, "Nueva sesión") },
-                    text = { Text("Nueva sesión") }
-                )
-
-                ExtendedFloatingActionButton(
-                    onClick = { navController.navigate(Screen.History.route) },
-                    containerColor = DarkBlue,
-                    contentColor = Color.White,
-                    icon = { Icon(Icons.Default.DateRange, "Historial") },
-                    text = { Text("Historial") }
-                )
-            }
-        }*/
+        },
 
     ) { paddingValues ->
         Column(

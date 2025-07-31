@@ -35,9 +35,9 @@ class ProfileViewModel @Inject constructor(
                         it.copy(
                             currentUserName = profile.userName,
                             profileImageUri = profile.profileImagePath,
-                            weight = profile.weight,         // <-- ASEGÚRATE QUE ESTÉN AQUÍ
-                            height = profile.height,        // <-- ASEGÚRATE QUE ESTÉN AQUÍ
-                            age = profile.age,            // <-- ASEGÚRATE QUE ESTÉN AQUÍ
+                            weight = profile.weight,
+                            height = profile.height,
+                            age = profile.age,
                             gender = profile.gender,
                             isLoading = false
                         )
@@ -79,13 +79,13 @@ class ProfileViewModel @Inject constructor(
                     )
                 }
                 try {
-                    // profileRepository.handleSelectedImage(uri) devuelve la ruta
+
                     val imagePath = profileRepository.handleSelectedImage(uri)
                     _uiState.update {
                         it.copy(
                             isLoading = false,
                             saveSuccess = true,
-                            profileImageUri = imagePath // <--- Actualiza el UiState con la nueva ruta
+                            profileImageUri = imagePath
                         )
                     }
                 } catch (e: Exception) {

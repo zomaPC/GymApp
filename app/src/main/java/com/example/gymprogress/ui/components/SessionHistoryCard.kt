@@ -57,7 +57,7 @@ fun SessionHistoryCard(
                 TextButton(
                     onClick = {
                         showDeleteConfirmation = false
-                        onDelete() // Ejecutar la acción de eliminación
+                        onDelete()
                     }
                 ) {
                     Text("Eliminar", color = MaterialTheme.colorScheme.error)
@@ -86,11 +86,11 @@ fun SessionHistoryCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Column(modifier = Modifier.weight(1f)) { // Columna para que el texto ocupe el espacio disponible
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = "Fecha: ${
                         LocalDate.parse(session.date).format(
-                            DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM) // Estilo de fecha
+                            DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
                         )
                     } (${session.day})",
                     style = MaterialTheme.typography.titleMedium,
@@ -106,7 +106,7 @@ fun SessionHistoryCard(
                     Text(
                         text = "Notas: ${session.notes}",
                         style = MaterialTheme.typography.bodySmall,
-                        maxLines = 1 // Evita que notas largas ocupen mucho espacio
+                        maxLines = 1
                     )
                 }
             }

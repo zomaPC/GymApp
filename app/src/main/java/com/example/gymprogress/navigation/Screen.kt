@@ -6,11 +6,11 @@ sealed class Screen (val route: String){
     object Dashboard : Screen("dashboard_screen")
     object NewSession : Screen("new_session_screen")
 
-    object ExerciseDetail : Screen("exercise_detail_screen/{}") { // CAMBIO AQUÍ
-        const val SESSION_ID_ARG = "sessionId_arg" // AÑADIDO
-        const val EXERCISE_ID_ARG = "exerciseId_arg" // Renombrado para consistencia
+    object ExerciseDetail : Screen("exercise_detail_screen/{}") {
+        const val SESSION_ID_ARG = "sessionId_arg"
+        const val EXERCISE_ID_ARG = "exerciseId_arg"
 
-        // Función para crear la ruta con ambos argumentos
+
         fun createRoute(sessionId: String, exerciseId: String) = "exercise_detail_screen/$sessionId/$exerciseId"
     }
     object History : Screen("history_screen")
@@ -27,4 +27,7 @@ sealed class Screen (val route: String){
     }
     object Profile : Screen("profile_screen")
     object Splash : Screen("splash_screen")
+    object Login : Screen("login_screen")
+    object UnitConverterTool : Screen("unit_converter_screen")
+
 }

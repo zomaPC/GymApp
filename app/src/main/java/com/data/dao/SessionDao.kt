@@ -22,7 +22,7 @@ interface SessionDao {
     @Update
     suspend fun updateSession(session: SessionEntity)
 
-    @Query("DELETE FROM sessions WHERE id = :sessionId") // 'sessions' es el nombre de tu tabla de sesiones
+    @Query("DELETE FROM sessions WHERE id = :sessionId") //Nombre de la tabla de Sesiones
     suspend fun deleteSessionById(sessionId: String)
 
     @Transaction
@@ -38,8 +38,8 @@ interface SessionDao {
     @Query("SELECT * FROM sessions ORDER BY date DESC")
     fun getSessionEntitiesStream(): Flow<List<SessionEntity>>
 
-    // Este método se puede mantener si lo usas para alguna operación rápida y puntual
-    // pero para la UI que necesita reaccionar a cambios, preferiremos el Flow.
+
+
     @Query("SELECT * FROM sessions WHERE id = :sessionId")
     suspend fun getSessionEntityById(sessionId: String): SessionEntity?
 
@@ -51,12 +51,12 @@ interface SessionDao {
     @Query("SELECT * FROM sessions WHERE date BETWEEN :startDate AND :endDate ORDER BY date DESC")
     fun getSessionsWithExercisesAndSetsStreamBetweenDates(startDate: LocalDate, endDate: LocalDate): Flow<List<SessionWithExercisesAndSets>>
 
-    // Este es el que usaremos para obtener una sesión por ID y que reaccione a cambios.
+
     @Transaction
     @Query("SELECT * FROM sessions WHERE id = :sessionId")
-    fun getSessionWithExercisesAndSetsByIdStream(sessionId: String): Flow<SessionWithExercisesAndSets?> // <--- CAMBIO AQUÍ
+    fun getSessionWithExercisesAndSetsByIdStream(sessionId: String): Flow<SessionWithExercisesAndSets?>
 
-    // Mantenemos el suspend fun si lo necesitas para operaciones de una sola vez no reactivas
+
     @Transaction
     @Query("SELECT * FROM sessions WHERE id = :sessionId")
     suspend fun getSessionWithExercisesAndSetsById(sessionId: String): SessionWithExercisesAndSets?

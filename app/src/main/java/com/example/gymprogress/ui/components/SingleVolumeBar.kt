@@ -36,7 +36,7 @@ fun SingleVolumeBar(
         ) {
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelLarge.copy( // Label Large
+                style = MaterialTheme.typography.labelLarge.copy(
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -55,11 +55,11 @@ fun SingleVolumeBar(
             progress = { progress },
             modifier = Modifier
                 .fillMaxWidth()
-                .height(10.dp) // Altura de la barra
-                .clip(RoundedCornerShape(6.dp)), // Bordes redondeados para la barra
+                .height(10.dp)
+                .clip(RoundedCornerShape(6.dp)),
             color = color,
-            trackColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f), // Color del fondo de la barra
-            strokeCap = StrokeCap.Round // Extremos de la barra redondeados
+            trackColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+            strokeCap = StrokeCap.Round
         )
     }
 }

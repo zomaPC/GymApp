@@ -16,7 +16,7 @@ data class BottomNavItem(
 
 val bottomNavItemsList = listOf(
     BottomNavItem("Dashboard", Icons.Filled.Home, Screen.Dashboard.route),
-    BottomNavItem("Nueva Sesión", Icons.Filled.FitnessCenter, Screen.NewSession.route), // Icono cambiado
-    BottomNavItem("Historial", Icons.Filled.History, Screen.History.route),         // Icono cambiado
-    BottomNavItem("Progreso", Icons.AutoMirrored.Filled.TrendingUp, Screen.Progress.route)      // Icono cambiado
+    BottomNavItem("Nueva Sesión", Icons.Filled.FitnessCenter, Screen.NewSession.route),
+    BottomNavItem("Historial", Icons.Filled.History, Screen.History.route),
+    BottomNavItem("Progreso", Icons.AutoMirrored.Filled.TrendingUp, Screen.Progress.route)
 )

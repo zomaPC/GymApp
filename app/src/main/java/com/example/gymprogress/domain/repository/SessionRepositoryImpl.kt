@@ -50,7 +50,7 @@ class SessionRepositoryImpl @Inject constructor(
     override fun getSessionsHistoryStream(): Flow<List<Session>> {
         return sessionDao.getSessionsWithExercisesAndSetsStream()
             .map { listSessionWithExercisesAndSetsPojo ->
-                listSessionWithExercisesAndSetsPojo.mapNotNull { pojo -> // Usar mapNotNull para simplificar
+                listSessionWithExercisesAndSetsPojo.mapNotNull { pojo ->
                     try {
                         pojo.toDomainModel()
                     } catch (e: Exception) {
@@ -91,14 +91,14 @@ class SessionRepositoryImpl @Inject constructor(
             }
     }
 
-    // Implementación del nuevo getSessionById que devuelve Flow
+
     override fun getSessionById(sessionId: String): Flow<Session?> { // <--- CAMBIO AQUÍ
         Log.d("SessionRepo", "getSessionById FLOW para sessionId: $sessionId")
-        return sessionDao.getSessionWithExercisesAndSetsByIdStream(sessionId) // Usa el nuevo método del DAO
+        return sessionDao.getSessionWithExercisesAndSetsByIdStream(sessionId)
             .map { sessionPojo ->
                 Log.d("SessionRepo", "FLOW EMITTED from DAO for getSessionById. SessionPojo ID: ${sessionPojo?.session?.id}, ImagePath: ${sessionPojo?.session?.sessionImageFilePath}")
                 try {
-                    sessionPojo?.toDomainModel() // Asegúrate que toDomainModel() en SessionWithExercisesAndSets mapea sessionImageFilePath
+                    sessionPojo?.toDomainModel()
                 } catch (e: Exception) {
                     Log.e("SessionRepo", "Error mapeando SessionWithExercisesAndSets a Session en getSessionById para pojo: ${sessionPojo?.session?.id}", e)
                     null
@@ -119,7 +119,7 @@ class SessionRepositoryImpl @Inject constructor(
             val exerciseEntity = domainExercise.toExerciseEntity(sessionEntity.id)
             newExerciseEntities.add(exerciseEntity)
             domainExercise.sets.forEach { domainSet ->
-                val setEntity = domainSet.toExerciseSetEntity(exerciseEntity.id) // Asume que exerciseId es el ID del ExerciseEntity
+                val setEntity = domainSet.toExerciseSetEntity(exerciseEntity.id)
                 newExerciseSetEntities.add(setEntity)
             }
         }
@@ -130,7 +130,7 @@ class SessionRepositoryImpl @Inject constructor(
                 sessionDao.updateSession(sessionEntity)
 
                 Log.d("SessionRepo", "Transacción update: BORRANDO ejercicios antiguos para la sesión ${sessionEntity.id}.")
-                exerciseDao.deleteExercisesForSession(sessionEntity.id) // Asume que esto borra también las series por CASCADE
+                exerciseDao.deleteExercisesForSession(sessionEntity.id)
 
                 if (newExerciseEntities.isNotEmpty()) {
                     Log.d("SessionRepo", "Transacción update: INSERTANDO ${newExerciseEntities.size} nuevos ejercicios.")
@@ -175,12 +175,12 @@ class SessionRepositoryImpl @Inject constructor(
             val exerciseEntity = domainExercise.toExerciseEntity(sessionEntity.id)
             exerciseEntitiesToInsert.add(exerciseEntity)
             domainExercise.sets.forEach { domainSet ->
-                val setEntity = domainSet.toExerciseSetEntity(exerciseEntity.id) // Asume que exerciseId es el ID del ExerciseEntity
+                val setEntity = domainSet.toExerciseSetEntity(exerciseEntity.id)
                 exerciseSetEntitiesToInsert.add(setEntity)
             }
         }
         try {
-            sessionDao.insertSessionWithExercisesAndSets( // Este ya es @Transaction en el DAO
+            sessionDao.insertSessionWithExercisesAndSets(
                 sessionEntity,
                 exerciseEntitiesToInsert,
                 exerciseSetEntitiesToInsert

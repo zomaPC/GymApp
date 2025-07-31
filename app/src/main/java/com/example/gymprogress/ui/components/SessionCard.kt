@@ -41,7 +41,7 @@ fun SessionCard(
                 ){
                     Text(session.dayOfWeek, style = MaterialTheme.typography.bodyMedium)
                     Text(
-                        text = session.date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)), // <--- CORRECCIÓN AQUÍ
+                        text = session.date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)),
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }

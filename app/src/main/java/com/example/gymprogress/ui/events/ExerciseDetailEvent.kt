@@ -9,7 +9,7 @@ sealed interface ExerciseDetailEvent {
     object OnAddSet : ExerciseDetailEvent
     data class OnRemoveSet(val set: ExerciseSet) : ExerciseDetailEvent
     data class OnNotesChanged(val notes: String) : ExerciseDetailEvent
-    data class OnEquipmentPhotoAdded(val photoUri: String) : ExerciseDetailEvent // URI de la foto
+    data class OnEquipmentPhotoAdded(val photoUri: String) : ExerciseDetailEvent
     object OnSaveExerciseDetails : ExerciseDetailEvent
-    object ResetSaveSuccess : ExerciseDetailEvent //reseteo
+    object ResetSaveSuccess : ExerciseDetailEvent
 }

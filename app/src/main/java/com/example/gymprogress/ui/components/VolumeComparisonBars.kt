@@ -23,8 +23,7 @@ fun VolumeComparisonBars(
     lastVolume: Int,
     modifier: Modifier = Modifier
 ) {
-    val maxVolume = remember(currentVolume, lastVolume) { max(max(currentVolume, lastVolume), 1) } // Evitar división por cero si ambos son 0
-
+    val maxVolume = remember(currentVolume, lastVolume) { max(max(currentVolume, lastVolume), 1) }
     // Animación para las barras
     val currentProgressAnim by animateFloatAsState(
         targetValue = if (maxVolume == 0) 0f else currentVolume.toFloat() / maxVolume,
@@ -41,14 +40,14 @@ fun VolumeComparisonBars(
             label = "Esta Semana",
             volume = currentVolume,
             progress = currentProgressAnim,
-            color = MediumBlue // O MaterialTheme.colorScheme.primary
+            color = MediumBlue
         )
         // Barra Semana Pasada
         SingleVolumeBar(
             label = "Semana Pasada",
             volume = lastVolume,
             progress = lastProgressAnim,
-            color = Color.LightGray // O MaterialTheme.colorScheme.surfaceVariant
+            color = Color.LightGray
         )
     }
 }

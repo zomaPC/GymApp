@@ -81,7 +81,7 @@ fun ProfileScreen(
     navController: NavController,
     viewModel: ProfileViewModel = hiltViewModel()
 ) {
-  //  var genderSate by remember(uiState.gender) { mutableStateOf(uiState.gender ?: "") }
+
     val uiState by viewModel.uiState.collectAsState()
     var newNameState by remember(uiState.currentUserName) {
         mutableStateOf(uiState.currentUserName) }
@@ -96,7 +96,7 @@ fun ProfileScreen(
         mutableStateOf(uiState.age?.toString() ?: "")
     }
 
-    // Correcto: se actualiza si uiState.gender cambia
+
     var genderState by remember(uiState.gender) {
         mutableStateOf(uiState.gender ?: "No especificado")
     }
@@ -126,7 +126,7 @@ fun ProfileScreen(
                     message = "Error: ${uiState.errorMessage}",
                     duration = SnackbarDuration.Short
                 )
-                //viewModel.resetErrorMessage()
+                viewModel.resetErrorMessage()
             }
         }
     }
@@ -169,7 +169,7 @@ fun ProfileScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
-            // Espacio superior
+
             SpacerHorizontal(16.dp)
 
             // Sección de imagen de perfil
@@ -313,7 +313,7 @@ OutlinedTextField(
                 }
             }
             SpacerHorizontal(16.dp)
-            // SECCIÓN DE ESTADÍSTICAS MEJORADA
+            // SECCIÓN DE ESTADÍSTICAS
             if (uiState.weight != null && uiState.height != null) {
                 val bmiValue = uiState.weight!! / ((uiState.height!! / 100) * (uiState.height!! / 100))
                 val bmiInterpretation = interpretBmi(bmiValue)
@@ -473,7 +473,7 @@ fun BmiScaleBar(bmiValue: Double) {
                 .background(Color.Black, CircleShape)
         )
 
-        // Texto con el valor actual
+
         Text(
             text = String.format("%.1f", bmiValue),
             style = MaterialTheme.typography.labelSmall,

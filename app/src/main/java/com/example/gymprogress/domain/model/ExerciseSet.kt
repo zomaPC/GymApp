@@ -4,7 +4,7 @@ import java.util.UUID
 
 
 data class ExerciseSet(
-    val id: String = UUID.randomUUID().toString(), // Es bueno que las series tengan ID
+    val id: String = UUID.randomUUID().toString(),
     val weight: Int,
     val reps: Int,
     val sessionId: String,

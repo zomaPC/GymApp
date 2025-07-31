@@ -27,7 +27,7 @@ import kotlinx.coroutines.delay
 @Composable
 fun SplashScreen(navController: NavController) {
     LaunchedEffect(Unit) {
-        delay(2000)
+    //   delay(2000)
         navController.navigate(Screen.Dashboard.route) {
             popUpTo(Screen.Splash.route) { inclusive = true }
         }
@@ -45,12 +45,12 @@ fun SplashScreen(navController: NavController) {
         ) {
             // Logo principal
             Image(
-                painter = painterResource(id = R.drawable.logo2), // Asegúrate que ic_launcher es el correcto, si usaste logo_gato antes, ajústalo.
+                painter = painterResource(id = R.drawable.logo2),
                 contentDescription = "App Logo",
-                modifier = Modifier.size(150.dp) // Coma eliminada si no hay más modificadores para Image
+                modifier = Modifier.size(150.dp)
             ) // Cierre del Composable Image
 
-            Spacer(modifier = Modifier.height(16.dp)) // Aumenté un poco el espacio para mejor visualización
+            Spacer(modifier = Modifier.height(16.dp))
 
             Text(
                 text = "GYM PROGRESS",
@@ -59,7 +59,7 @@ fun SplashScreen(navController: NavController) {
                     color = MaterialTheme.colorScheme.onPrimaryContainer
                 ),
                 letterSpacing = 1.5.sp
-            ) // Cierre del Composable Text
+            )
 
             Spacer(modifier = Modifier.height(8.dp))
 

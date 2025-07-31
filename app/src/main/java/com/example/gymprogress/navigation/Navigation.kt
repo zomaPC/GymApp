@@ -14,6 +14,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.gymprogress.ui.components.AppBottomNavigationBar
+import com.example.gymprogress.ui.screens.UnitConverterScreen
 import com.example.gymprogress.ui.screens.DashboardScreen
 import com.example.gymprogress.ui.screens.ExerciseDetailScreen
 import com.example.gymprogress.ui.screens.ExportScreen
@@ -55,8 +56,9 @@ fun Navigation(){
         NavHost(
             navController = navController,
             startDestination = Screen.Splash.route,
-            modifier = Modifier.padding(innerPadding) // Aplica el padding al NavHost
+            modifier = Modifier.padding(innerPadding)
         ) {
+            composable(route = Screen.UnitConverterTool.route){UnitConverterScreen(navController = navController)}
             composable(route = Screen.Splash.route) { SplashScreen(navController = navController) }
             composable(route = Screen.Dashboard.route) { DashboardScreen(navController = navController) }
             composable(route = Screen.NewSession.route) { NewSessionScreen(navController = navController) }
@@ -72,7 +74,7 @@ fun Navigation(){
             composable(route = Screen.Export.route) { ExportScreen(navController = navController) }
 
             composable(
-                route = Screen.SessionDetail.route, // Ya tiene placeholder {sessionId}
+                route = Screen.SessionDetail.route,
                 arguments = listOf(navArgument(Screen.SessionDetail.SESSION_ID_ARG) {
                     type = NavType.StringType
                 })
@@ -81,7 +83,7 @@ fun Navigation(){
             }
 
             composable(
-                route = Screen.SessionReadOnlyDetail.route, // Ya tiene placeholder {sessionId}
+                route = Screen.SessionReadOnlyDetail.route,
                 arguments = listOf(navArgument(Screen.SessionReadOnlyDetail.SESSION_ID_ARG) {
                     type = NavType.StringType
                 })
