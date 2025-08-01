@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -83,18 +84,24 @@ fun ExerciseEditCard(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(180.dp)
+                    .heightIn( // <-- CAMBIO AQUÍ
+                        min = 40.dp, // Altura mínima cuando no hay foto (ajusta según necesites)
+                max = 100.dp  // Altura máxima (o deseada) cuando sí hay foto
+            )
                     .background(MaterialTheme.colorScheme.surfaceVariant)
                     .clickable(enabled = !isLoading) { imagePickerLauncher.launch("image/*") }, // Habilitar click
                 contentAlignment = Alignment.Center
             ) {
                 if (exercise.equipmentPhoto == null) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                         Icon(Icons.Filled.AddAPhoto, "Añadir foto del equipo", modifier = Modifier.size(48.dp))
-                        Text("Añadir foto", style = MaterialTheme.typography.bodyMedium)
+                        Text("Añadir foto (Opcional)", style = MaterialTheme.typography.bodyMedium)
                     }
                 } else {
                     AsyncImage(
+
                         model = exercise.equipmentPhoto,
                         contentDescription = "Foto del equipo",
                         modifier = Modifier.fillMaxSize(),

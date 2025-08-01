@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -104,18 +106,22 @@ fun NewSessionScreen(
                     }
                 },
                 actions = {
-                    IconButton (
+                    IconButton(
                         onClick = { viewModel.onEvent(NewSessionEvent.OnSaveSession) },
                         enabled = uiState.exercises.isNotEmpty() && !uiState.isLoading,
 
-                    ) {
-                        if(uiState.isLoading){
+                        ) {
+                        if (uiState.isLoading) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(24.dp),
                                 color = Color.White
                             )
-                        }else{
-                            Icon(Icons.Default.Save, contentDescription = "Guardar Sesión", tint = Color.White)
+                        } else {
+                            Icon(
+                                Icons.Default.Save,
+                                contentDescription = "Guardar Sesión",
+                                tint = Color.White
+                            )
 
                         }
                     }
@@ -192,7 +198,7 @@ fun NewSessionScreen(
                             },
                             label = { Text("Nombre del Ejercicio") },
                             modifier = Modifier.fillMaxWidth(),
-                            keyboardOptions = KeyboardOptions( imeAction = Done),
+                            keyboardOptions = KeyboardOptions(imeAction = Done),
                             keyboardActions = KeyboardActions(
                                 onDone = {
                                     keyboardController?.hide()
@@ -229,10 +235,22 @@ fun NewSessionScreen(
                         modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
                     )
 
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        uiState.exercises.forEach { exercise ->
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f)
+                            .padding(bottom = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        items(
+                            items = uiState.exercises,
+                            key = { exercise -> exercise.id }
+                        ) { exercise ->
+
+
                             ExerciseEditCard(
                                 exercise = exercise,
+
                                 onNotesChanged = { notes ->
                                     viewModel.onEvent(
                                         NewSessionEvent.OnExerciseNotesChanged(
@@ -272,7 +290,7 @@ fun NewSessionScreen(
                                         )
                                     )
                                 },
-                                isLoading = uiState.isLoading
+                                isLoading = uiState.isLoading,
                             )
                         }
                     }
@@ -293,5 +311,5 @@ fun NewSessionScreen(
                 }
             }
         }
-        }
     }
+ }

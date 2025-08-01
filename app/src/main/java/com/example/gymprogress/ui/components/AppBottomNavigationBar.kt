@@ -49,7 +49,7 @@ fun AppBottomNavigationBar(
                     NavigationBarItem(
                         selected = selected,
                         onClick = {
-                            if (currentRoute != item.screenRoute) {
+                            if (item.isEnabled && currentRoute != item.screenRoute) {
                                 navController.navigate(item.screenRoute) {
                                     navController.graph.startDestinationRoute?.let { route ->
                                         popUpTo(route) { saveState = true }
@@ -75,6 +75,7 @@ fun AppBottomNavigationBar(
                                 // maxLines = 1 //
                             )
                         },
+                        enabled = item.isEnabled,
                         alwaysShowLabel = true,
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = MaterialTheme.colorScheme.primary,

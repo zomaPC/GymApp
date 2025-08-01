@@ -11,12 +11,19 @@ import androidx.compose.ui.graphics.vector.ImageVector
 data class BottomNavItem(
     val label: String,
     val icon: ImageVector,
-    val screenRoute: String
+    val screenRoute: String,
+    val isEnabled: Boolean = true
 )
 
 val bottomNavItemsList = listOf(
     BottomNavItem("Dashboard", Icons.Filled.Home, Screen.Dashboard.route),
     BottomNavItem("Nueva Sesión", Icons.Filled.FitnessCenter, Screen.NewSession.route),
     BottomNavItem("Historial", Icons.Filled.History, Screen.History.route),
-    BottomNavItem("Progreso", Icons.AutoMirrored.Filled.TrendingUp, Screen.Progress.route)
+    BottomNavItem(
+        label = "Progreso",
+        icon = Icons.AutoMirrored.Filled.TrendingUp,
+        screenRoute = Screen.Progress.route,
+        isEnabled = false // Esto ocultará el ítem
+    )
+
 )

@@ -45,14 +45,21 @@ fun ExerciseCard
         }
         if (!exercise.equipmentPhoto.isNullOrBlank()) {
             SpacerHorizontal(12.dp)
+            val imageModifier = Modifier
+                .fillMaxWidth()
+                .then( // Usamos .then para aplicar modificadores condicionales limpiamente
+                    if (isImageExpanded) {
+                        Modifier.height(160.dp) // <<<--- ALTURA CUANDO ESTÁ EXPANDIDO (ajusta este valor)
+                    } else {
+                        Modifier.height(80.dp)  // <<<--- ALTURA CUANDO ESTÁ CONTRAÍDO
+                    }
+                )
             ExpandableImageCard(
                 imagePath = exercise.equipmentPhoto,
                 contentDescription = "Equipo: ${exercise.name}",
                 isExpanded = isImageExpanded,
                 onExpandChange = onImageExpandChange,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(160.dp),
+                modifier = imageModifier
 
             )
         }

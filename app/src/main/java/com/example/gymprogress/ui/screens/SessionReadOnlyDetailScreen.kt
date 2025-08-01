@@ -209,7 +209,7 @@ private fun SessionContent(
                             if (isImageExpanded) {
                                 Modifier.fillMaxHeight()
                             } else {
-                                Modifier.height(280.dp)
+                                Modifier.height(160.dp)
                             }
                         )
                 )
