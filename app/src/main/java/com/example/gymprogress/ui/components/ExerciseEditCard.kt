@@ -148,8 +148,6 @@ fun ExerciseEditCard(
                     }
                 }
             }
-
-
             Button(
                 onClick = { 
                     onAddSet()
