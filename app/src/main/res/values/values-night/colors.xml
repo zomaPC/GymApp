@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Paleta azul (modo oscuro) -->
+    <color name="blue_primary">#FF64B5F6</color>       <!-- MediumBlue como primario -->
+    <color name="blue_medium">#FFE3F2FD</color>        <!-- LightBlue como secundario -->
+    <color name="blue_light">#FF121212</color>         <!-- Fondo oscuro -->
+    <color name="blue_accent">#FF4FC3F7</color>        <!-- AccentBlue igual -->
+    
+    <!-- Colores de fondo -->
+    <color name="background_light">#FF121212</color>   <!-- Fondo oscuro -->
+    <color name="surface_light">#FF1E1E1E</color>      <!-- Superficie oscura -->
+    
+    <!-- Splash screen -->
+    <color name="splash_background">#FF121212</color>  <!-- Fondo oscuro para splash -->
+</resources>

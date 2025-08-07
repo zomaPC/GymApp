@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+    <resources>
+        <!-- Tema base para actividades (MODO OSCURO) -->
+        <style name="Theme.GymProgress" parent="Theme.Material3.DayNight.NoActionBar">
+            <!-- Colores para modo oscuro -->
+            <item name="colorPrimary">@color/blue_medium</item> <!-- Un primario más claro para modo oscuro -->
+            <item name="colorPrimaryVariant">@color/blue_primary</item> <!-- Variante puede ser más oscura o diferente -->
+            <item name="colorOnPrimary">@color/black</item> <!-- Texto/iconos sobre primario: Negro o muy oscuro -->
+            <item name="colorSecondary">@color/blue_accent</item> <!-- Puede ser el mismo o ajustado -->
+            <item name="colorOnSecondary">@color/black</item> <!-- Texto/iconos sobre secundario: Negro o muy oscuro -->
+            
+            <!-- COLORES CLAVE PARA MODO OSCURO -->
+            <item name="android:windowBackground">@color/dark_background</item> <!-- Un color de fondo oscuro, ej: #121212 -->
+            <item name="colorSurface">@color/dark_surface</item> <!-- Un color de superficie oscuro, ej: #1E1E1E -->
+            <item name="colorOnSurface">@color/white</item> <!-- Texto/iconos sobre superficie: Blanco o muy claro -->
+            <item name="colorError">@color/error_dark</item> <!-- Un color de error adecuado para fondos oscuros -->
+            <item name="colorOnError">@color/black</item> <!-- Texto sobre error -->
+            
+            <item name="android:statusBarColor">?attr/colorPrimaryVariant</item> <!-- o ?attr/colorSurface -->
+        </style>
+
+        <!--
+        NO necesitas definir Theme.App.Starting aquí si quieres que la splash screen
+        SIEMPRE use la definición de res/values/themes.xml (que tiene fondo blanco).
+        Si lo añadieras, tendrías que asegurarte de que windowSplashScreenBackground
+        siga siendo @color/white.
+        -->
+    </resources>

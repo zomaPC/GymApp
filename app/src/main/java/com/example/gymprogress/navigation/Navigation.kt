@@ -48,18 +48,20 @@ fun Navigation(){
         bottomBar = {
 
 
-            if (currentRoute != null && currentRoute in screensWithBottomNav && currentRoute != Screen.Splash.route) {
+          //  if (currentRoute != null && currentRoute in screensWithBottomNav && currentRoute != Screen.Splash.route) {
+            if (currentRoute != null && currentRoute in screensWithBottomNav) {
                 AppBottomNavigationBar(navController = navController)
             }
         }
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = Screen.Splash.route,
+            //startDestination = Screen.Splash.route,
+            startDestination = Screen.Dashboard.route,
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(route = Screen.UnitConverterTool.route){UnitConverterScreen(navController = navController)}
-            composable(route = Screen.Splash.route) { SplashScreen(navController = navController) }
+           // composable(route = Screen.Splash.route) { SplashScreen(navController = navController) }
             composable(route = Screen.Dashboard.route) { DashboardScreen(navController = navController) }
             composable(route = Screen.NewSession.route) { NewSessionScreen(navController = navController) }
             composable(

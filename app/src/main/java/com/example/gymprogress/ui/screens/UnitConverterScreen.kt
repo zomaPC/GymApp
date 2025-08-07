@@ -55,89 +55,97 @@ fun UnitConverterScreen(navController: NavController) {
     }
 
     Scaffold(
+        modifier = Modifier
+            .fillMaxSize()
+            //.navigationBarsPadding()
+            .background(MaterialTheme.colorScheme.background),
         topBar = {
             TopAppBar(
                 title = {
                     Text(
                         "Conversor de Unidades",
-                        style = MaterialTheme.typography.titleLarge.copy(
-                            fontWeight = FontWeight.Medium,
-                            color = Color.White
-                        )
+                        color = MaterialTheme.colorScheme.onBackground
                     )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MediumBlue,
-                    titleContentColor = Color.White,
-                    navigationIconContentColor = Color.White
+                    containerColor = MaterialTheme.colorScheme.background,
+                    titleContentColor = MaterialTheme.colorScheme.onBackground,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onBackground,
+                    actionIconContentColor = MaterialTheme.colorScheme.onBackground
                 ),
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Volver",
-                            tint = Color.White
+                            // El tint se tomará de navigationIconContentColor
                         )
                     }
                 }
             )
         },
-        containerColor = LightBlue
+        // Usa un color del tema para el fondo del Scaffold
+        containerColor = MaterialTheme.colorScheme.background
     ) { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .padding(24.dp),
+                .padding(16.dp), // Reducido un poco el padding general
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(24.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp) // Reducido el espaciado
         ) {
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White)
+                // Card usará por defecto MaterialTheme.colorScheme.surface como fondo
+                // y MaterialTheme.colorScheme.onSurface para el contenido.
+                // Si quieres un fondo explícito, usa un color del tema:
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
             ) {
                 Column(
                     modifier = Modifier
-                        .padding(24.dp)
+                        .padding(16.dp) // Reducido padding interno de la Card
                         .fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(16.dp) // Espaciado interno
                 ) {
                     Text(
                         "Conversión de Pesos",
                         style = MaterialTheme.typography.titleLarge.copy(
-                            color = DarkBlue,
+                            // Usa un color del tema que contraste con surfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontWeight = FontWeight.Bold
                         ),
                         textAlign = TextAlign.Center
                     )
 
-                    Spacer(modifier = Modifier.height(16.dp))
+                    // No necesitas este Spacer si usas Arrangement.spacedBy en la Column
 
                     Text(
                         "Introduce un valor en KG o Libras para convertir",
                         style = MaterialTheme.typography.bodyMedium,
+                        // Usa un color del tema que contraste con surfaceVariant
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center
                     )
 
-                    Spacer(modifier = Modifier.height(24.dp))
+                    // No necesitas este Spacer
 
                     // Campo de kilogramos
                     OutlinedTextField(
                         value = kgValue,
                         onValueChange = {
                             kgValue = it
-
                             if (it.endsWith(".") || it.isEmpty() || it.toDoubleOrNull() != null) {
                                 updateLbsFromKg()
                             }
                         },
                         label = {
                             Text(
-                                "Kilogramos",
-                                style = MaterialTheme.typography.bodyMedium
+                                "Kilogramos"
+                                // El estilo y color del label se tomarán del tema
                             )
                         },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -149,41 +157,51 @@ fun UnitConverterScreen(navController: NavController) {
                                 "KG",
                                 style = MaterialTheme.typography.bodyMedium.copy(
                                     fontWeight = FontWeight.Bold,
-                                    color = DarkBlue // Usa tu color DarkBlue
+                                    // Usa un color del tema para el ícono
+                                    color = MaterialTheme.colorScheme.primary
                                 ),
-                                modifier = Modifier.padding(start = 8.dp, end = 4.dp)
+                                modifier = Modifier.padding(start = 12.dp, end = 4.dp) // Ajustado padding
                             )
                         },
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = MediumBlue,
-                            unfocusedBorderColor = MaterialTheme.colorScheme.outline
+                            // Color del texto que el usuario escribe
+                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            // Color del label
+                            focusedLabelColor = MaterialTheme.colorScheme.primary,
+                            unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            // Color del borde
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                            // Color del cursor
+                            cursorColor = MaterialTheme.colorScheme.primary,
+                            // Color del leading icon
+                            focusedLeadingIconColor = MaterialTheme.colorScheme.primary,
+                            unfocusedLeadingIconColor = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     )
 
-                    Spacer(modifier = Modifier.height(16.dp))
+                    // No necesitas este Spacer
 
                     // Flecha decorativa
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.Center
+                    Box( // Cambiado Row a Box para simplificar si solo es un elemento centrado
+                        modifier = Modifier
+                            .size(48.dp)
+                            .clip(CircleShape)
+                            // Usa un color del tema para el fondo del círculo
+                            .background(MaterialTheme.colorScheme.secondaryContainer),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(48.dp)
-                                .clip(CircleShape)
-                                .background(AccentBlue.copy(alpha = 0.2f)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                "⇅",
-                                style = MaterialTheme.typography.headlineLarge.copy(
-                                    color = DarkBlue // Usa tu DarkBlue
-                                )
+                        Text(
+                            "⇅",
+                            style = MaterialTheme.typography.headlineLarge.copy(
+                                // Usa un color del tema que contraste con secondaryContainer
+                                color = MaterialTheme.colorScheme.onSecondaryContainer
                             )
-                        }
+                        )
                     }
 
-                    Spacer(modifier = Modifier.height(16.dp))
+                    // No necesitas este Spacer
 
                     // Campo de libras
                     OutlinedTextField(
@@ -196,8 +214,7 @@ fun UnitConverterScreen(navController: NavController) {
                         },
                         label = {
                             Text(
-                                "Libras",
-                                style = MaterialTheme.typography.bodyMedium
+                                "Libras"
                             )
                         },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -209,18 +226,25 @@ fun UnitConverterScreen(navController: NavController) {
                                 "LBS",
                                 style = MaterialTheme.typography.bodyMedium.copy(
                                     fontWeight = FontWeight.Bold,
-                                    color = DarkBlue // Usa tu DarkBlue
+                                    color = MaterialTheme.colorScheme.primary
                                 ),
-                                modifier = Modifier.padding(start = 8.dp, end = 4.dp)
+                                modifier = Modifier.padding(start = 12.dp, end = 4.dp)
                             )
                         },
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = MediumBlue,
-                            unfocusedBorderColor = MaterialTheme.colorScheme.outline
+                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            focusedLabelColor = MaterialTheme.colorScheme.primary,
+                            unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                            cursorColor = MaterialTheme.colorScheme.primary,
+                            focusedLeadingIconColor = MaterialTheme.colorScheme.primary,
+                            unfocusedLeadingIconColor = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     )
 
-                    Spacer(modifier = Modifier.height(24.dp))
+                    // No necesitas este Spacer
 
                     // Botón de limpiar
                     Button(
@@ -233,8 +257,9 @@ fun UnitConverterScreen(navController: NavController) {
                             .height(50.dp),
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = AccentBlue,
-                            contentColor = Color.White
+                            // Usa colores del tema para el botón
+                            containerColor = MaterialTheme.colorScheme.secondary,
+                            contentColor = MaterialTheme.colorScheme.onSecondary
                         )
                     ) {
                         Text(

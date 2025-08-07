@@ -13,9 +13,9 @@
     </style>
     
     <!-- Tema para Splash Screen -->
-    <style name="Theme.App.Starting" parent="Theme.SplashScreen">
+    //<style name="Theme.App.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/white</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/training</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/training1</item>
         <item name="postSplashScreenTheme">@style/Theme.GymProgress</item>
         <item name="windowSplashScreenAnimationDuration">200</item>
         
