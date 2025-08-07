@@ -33,6 +33,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarColors
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -76,7 +77,7 @@ fun NewSessionScreen(
         modifier = Modifier
             .fillMaxSize()
             //.navigationBarsPadding()
-            .background(LightBlue),
+            .background(MaterialTheme.colorScheme.background),
         topBar = {
             TopAppBar(
 
@@ -84,20 +85,22 @@ fun NewSessionScreen(
                     Text(
                         "Nueva Sesión",
                         style = MaterialTheme.typography.titleLarge.copy(
-                            color = Color.White
+                            color = MaterialTheme.colorScheme.onBackground
                         )
                     )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MediumBlue,
-                    titleContentColor = Color.White
+                    containerColor = MaterialTheme.colorScheme.background,
+                    titleContentColor = MaterialTheme.colorScheme.onBackground,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onBackground,
+                    actionIconContentColor = MaterialTheme.colorScheme.onBackground
                 ),
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Volver",
-                            tint = Color.White
+
                         )
                     }
                 },
@@ -110,22 +113,16 @@ fun NewSessionScreen(
                         if (uiState.isLoading) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(24.dp),
-                                color = Color.White
+                                color = MaterialTheme.colorScheme.onBackground
                             )
                         } else {
                             Icon(
                                 Icons.Default.Save,
                                 contentDescription = "Guardar Sesión",
-                                tint = Color.White
+
                             )
 
                         }
-                    }
-                    if (uiState.isLoading) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(24.dp),
-                            color = Color.White
-                        )
                     }
                 }
             )

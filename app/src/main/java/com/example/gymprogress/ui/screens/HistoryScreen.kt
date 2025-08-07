@@ -58,27 +58,30 @@ fun HistoryScreen(
     val uiState = viewModel.uiState.collectAsState()
 
     Scaffold(
-        modifier = Modifier.background(LightBlue),
+        modifier = Modifier
+        .background(MaterialTheme.colorScheme.background),
         topBar = {
             TopAppBar(
                 title = {
                     Text(
                         "Historial",
                         style = MaterialTheme.typography.titleLarge.copy(
-                            color = Color.White
+
                         )
                     )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MediumBlue,
-                    titleContentColor = Color.White
+                    containerColor = MaterialTheme.colorScheme.background,
+                    titleContentColor = MaterialTheme.colorScheme.onBackground,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onBackground,
+                    actionIconContentColor = MaterialTheme.colorScheme.onBackground
                 ),
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             "Volver",
-                            tint = Color.White
+                            tint = MaterialTheme.colorScheme.onBackground
                         )
                     }
                 }
@@ -89,7 +92,7 @@ fun HistoryScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .background(LightBlue)
+                .background(MaterialTheme.colorScheme.background)
                 .padding(16.dp)
         ) {
             // Filtros
@@ -102,6 +105,7 @@ fun HistoryScreen(
             ) {
                 Row(
                     modifier = Modifier
+                        .background(MaterialTheme.colorScheme.background)
                         .fillMaxWidth()
                         .padding(12.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)

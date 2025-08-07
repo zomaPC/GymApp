@@ -78,21 +78,33 @@ fun DashboardScreen(
     }
 
     Scaffold(
-        containerColor = LightBlue,
+        modifier = Modifier
+            .fillMaxSize()
+            //.navigationBarsPadding()
+            .background(MaterialTheme.colorScheme.background),
+
         topBar = {
-            TopAppBar(modifier = Modifier.fillMaxHeight(fraction = 0.1f),
-                title = { Text("Mi Progreso", color = Color.White) },
+            TopAppBar(
+
+                title = {
+                    Text("Mi Progreso",
+                            color = MaterialTheme.colorScheme.onBackground
+                    )
+
+                        },
+
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MediumBlue,
-                    titleContentColor = Color.White,
+                    containerColor = MaterialTheme.colorScheme.background,
+                    titleContentColor = MaterialTheme.colorScheme.onBackground,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onBackground,
+                    actionIconContentColor = MaterialTheme.colorScheme.onBackground
                 ),
                 actions = {
                     IconButton(onClick = {navController.navigate(Screen.UnitConverterTool.route)}) {
                         Icon(
                             imageVector = Icons.Filled.SyncAlt,
                             contentDescription = "Conversor de Unidades",
-                            tint = Color.White
-                        )
+                            )
                     }
 
                     IconButton(onClick = { navController.navigate(Screen.Profile.route) }) {
@@ -102,7 +114,8 @@ fun DashboardScreen(
                         Box(
                             modifier = Modifier
                                 .size(32.dp)
-                                .clip(CircleShape),
+                                .clip(CircleShape)
+                            .border(1.dp, MaterialTheme.colorScheme.onPrimary, CircleShape),
                             contentAlignment = Alignment.Center
                         ){
                             if (showImage) {
@@ -140,7 +153,7 @@ fun DashboardScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .background(LightBlue)
+                .background(MaterialTheme.colorScheme.background)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
@@ -163,7 +176,7 @@ fun DashboardScreen(
 
                 LazyColumn(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.weight(1f)
+
                 ) {
                     items(uiState.recentSessions, key = { it.id }) { sessionData ->
                         DetailedSessionCard(
