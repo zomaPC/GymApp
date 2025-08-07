@@ -50,13 +50,13 @@ fun ReadOnlyExerciseItem(
                     color = accentColor,
                     fontWeight = FontWeight.Bold
                 ),
-                modifier = Modifier.weight(1f) // Ocupa el espacio disponible
+                modifier = Modifier.weight(1f)
             )
-            Spacer(modifier = Modifier.width(8.dp)) // Espacio entre nombre y volumen
+            Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = "Vol: ${exercise.volume} kg", // Asumiendo que 'kg' es tu unidad por defecto
-                style = MaterialTheme.typography.titleSmall.copy( // Un poco más pequeño que el título
-                    color = MaterialTheme.colorScheme.secondary, // Un color diferente para destacarlo
+                text = "Vol: ${exercise.volume} kg",
+                style = MaterialTheme.typography.titleSmall.copy(
+                    color = MaterialTheme.colorScheme.secondary,
                     fontWeight = FontWeight.SemiBold
                 )
             )

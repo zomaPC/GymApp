@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -85,23 +84,23 @@ fun ExerciseEditCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(
-                        min = 40.dp, // Altura mínima cuando no hay foto (ajusta según necesites)
-                max = 100.dp  // Altura máxima (o deseada) cuando sí hay foto
+                        min = 40.dp,
+                max = 100.dp
             )
                     .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .clickable(enabled = !isLoading) { imagePickerLauncher.launch("image/*") }, // Habilitar click
+                    .clickable(enabled = !isLoading) { imagePickerLauncher.launch("image/*") },
                 contentAlignment = Alignment.Center
             ) {
                 if (exercise.equipmentPhoto == null) {
                     Row( // <-- CAMBIAR A ROW
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp), // Ajustar padding
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center // O Arrangement.Start si prefieres alineado a la izquierda
+                        horizontalArrangement = Arrangement.Center
                     ) {
                         Icon(
                             Icons.Filled.AddAPhoto,
                             "Añadir foto del equipo",
-                            modifier = Modifier.size(24.dp) // Puedes hacerlo aún más pequeño en una Row
+                            modifier = Modifier.size(24.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(

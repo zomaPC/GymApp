@@ -1,18 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
-
-    <style name="Theme.GymProgress" parent="android:Theme.Material.Light.NoActionBar" >
-        <!-- Atributos de tu tema principal si los tienes -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Tema base para actividades -->
+    <style name="Theme.GymProgress" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Colores para modo claro -->
+        <item name="colorPrimary">@color/blue_primary</item>
+        <item name="colorPrimaryVariant">@color/blue_medium</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/blue_accent</item>
+        <item name="colorOnSecondary">@color/black</item>
+        <item name="android:windowBackground">@color/background_light</item>
+        <item name="android:statusBarColor">?attr/colorPrimaryVariant</item>
     </style>
-
-    <!-- Tema para la Splash Screen -->
+    
+    <!-- Tema para Splash Screen -->
     <style name="Theme.App.Starting" parent="Theme.SplashScreen">
-
-        <item name="windowSplashScreenBackground">@color/splash_background_color</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/training</item>
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
         <item name="postSplashScreenTheme">@style/Theme.GymProgress</item>
-        <item name="windowSplashScreenAnimationDuration">0</item>
-        -->
+        <item name="windowSplashScreenAnimationDuration">200</item>
     </style>
-
 </resources>

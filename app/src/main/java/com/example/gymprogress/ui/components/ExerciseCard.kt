@@ -44,7 +44,7 @@ fun ExerciseCard
             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
         ){
            Text(
-                text = exercise.name.uppercase(), // Como lo tenías en formatSessionDetailsAsText
+                text = exercise.name.uppercase(),
                 style = MaterialTheme.typography.titleMedium.copy(
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -74,7 +74,7 @@ fun ExerciseCard
             SpacerHorizontal(12.dp)
             val imageModifier = Modifier
                 .fillMaxWidth()
-                .then( // Usamos .then para aplicar modificadores condicionales limpiamente
+                .then(
                     if (isImageExpanded) {
                         Modifier.height(160.dp)
                     } else {
@@ -93,26 +93,26 @@ fun ExerciseCard
 
         // Series del Ejercicio
         if (exercise.sets.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(12.dp)) // Corregido: Spacer con height
+            Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = "Series:",
-                style = MaterialTheme.typography.labelMedium.copy( // Considera añadir fontWeight si quieres
+                style = MaterialTheme.typography.labelMedium.copy(
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold
                 )
             )
-            exercise.sets.forEachIndexed { index, currentSet -> // 'currentSet' es la variable correcta aquí
+            exercise.sets.forEachIndexed { index, currentSet ->
                 Text(
                     // Corregida la construcción del texto de la serie
                     text = "- Set ${index + 1}: ${currentSet.reps} reps" +
                             if (currentSet.weight > 0) " con ${currentSet.weight} kg" else "" +
                                     (currentSet.restTime?.let { " (Descanso: ${it}s)" } ?: ""),
                     style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(start = 8.dp, top = 4.dp, bottom = 4.dp) // Añadido padding
+                    modifier = Modifier.padding(start = 8.dp, top = 4.dp, bottom = 4.dp)
                 )
             }
-        } else { // 'else' para cuando exercise.sets está vacío
-            Spacer(modifier = Modifier.height(8.dp)) // Espacio antes del mensaje
+        } else {
+            Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = "No hay series registradas para este ejercicio.",
                 style = MaterialTheme.typography.bodySmall,

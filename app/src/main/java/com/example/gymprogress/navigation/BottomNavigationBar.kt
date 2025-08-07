@@ -23,7 +23,7 @@ val bottomNavItemsList = listOf(
         label = "Progreso",
         icon = Icons.AutoMirrored.Filled.TrendingUp,
         screenRoute = Screen.Progress.route,
-        isEnabled = false // Esto ocultará el ítem
+        isEnabled = false
     )
 
 )

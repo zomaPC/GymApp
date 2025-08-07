@@ -69,12 +69,12 @@ fun WeeklyProgressCard(
                 )
             }
 
-            Spacer(Modifier.height(16.dp)) // Usar el Spacer de Compose directamente
+            Spacer(Modifier.height(16.dp))
 
 
             Text(
                 text = "$currentWeekVolume kg",
-                style = MaterialTheme.typography.displaySmall.copy( // Hice el texto más grande
+                style = MaterialTheme.typography.displaySmall.copy(
                     fontWeight = FontWeight.ExtraBold,
                     color = MediumBlue
                 )
