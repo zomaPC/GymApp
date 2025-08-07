@@ -74,7 +74,7 @@ fun ExerciseEditCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(exercise.name, style = MaterialTheme.typography.titleLarge)
+                Text(exercise.name, style = MaterialTheme.typography.titleSmall)
                 IconButton(onClick = onRemoveExercise, enabled = !isLoading) {
                     Icon(Icons.Default.Delete, contentDescription = "Eliminar ejercicio")
                 }
@@ -84,7 +84,7 @@ fun ExerciseEditCard(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn( // <-- CAMBIO AQUÍ
+                    .heightIn(
                         min = 40.dp, // Altura mínima cuando no hay foto (ajusta según necesites)
                 max = 100.dp  // Altura máxima (o deseada) cuando sí hay foto
             )
@@ -93,15 +93,24 @@ fun ExerciseEditCard(
                 contentAlignment = Alignment.Center
             ) {
                 if (exercise.equipmentPhoto == null) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                        Icon(Icons.Filled.AddAPhoto, "Añadir foto del equipo", modifier = Modifier.size(48.dp))
-                        Text("Añadir foto (Opcional)", style = MaterialTheme.typography.bodyMedium)
+                    Row( // <-- CAMBIAR A ROW
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp), // Ajustar padding
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center // O Arrangement.Start si prefieres alineado a la izquierda
+                    ) {
+                        Icon(
+                            Icons.Filled.AddAPhoto,
+                            "Añadir foto del equipo",
+                            modifier = Modifier.size(24.dp) // Puedes hacerlo aún más pequeño en una Row
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            "Añadir foto (Opcional)",
+                            style = MaterialTheme.typography.bodySmall
+                        )
                     }
                 } else {
                     AsyncImage(
-
                         model = exercise.equipmentPhoto,
                         contentDescription = "Foto del equipo",
                         modifier = Modifier.fillMaxSize(),
@@ -149,7 +158,7 @@ fun ExerciseEditCard(
                 }
             }
             Button(
-                onClick = { 
+                onClick = {
                     onAddSet()
                 },
                 enabled = !isLoading,
