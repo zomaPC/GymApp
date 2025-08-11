@@ -95,17 +95,17 @@ fun ReadOnlyExerciseItem(
                         .clip(RoundedCornerShape(8.dp)),
                     contentScale = ContentScale.Crop,
                     onSuccess = {
-                        Log.d("ImageLoad_Exercise", "Imagen de equipo cargada: ${exercise.equipmentPhoto}")
+
                     },
                     onError = { errorResult ->
-                        Log.e("ImageLoad_Exercise", "Error al cargar imagen de equipo", errorResult.result.throwable)
+
                     }
                 )
             }
             Spacer(modifier = Modifier.height(8.dp))
         }
 
-        // Series del Ejercicio
+
         if (exercise.sets.isNotEmpty()) {
             Spacer(modifier = Modifier.height(12.dp))
             Text(

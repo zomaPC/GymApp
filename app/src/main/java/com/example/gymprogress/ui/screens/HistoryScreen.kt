@@ -201,8 +201,8 @@ fun HistoryScreen(
                         SessionHistoryCard(
                             session = session,
                             onClick = {
-                                Log.d("HISTORY_NAV", "Navegando a SessionReadOnlyDetail con ID: ${session.id}")
-                                Log.d("HISTORY_NAV", "Ruta generada: ${Screen.SessionReadOnlyDetail.createRoute(session.id)}")
+
+
                                 navController.navigate(Screen.SessionReadOnlyDetail.createRoute(session.id))
                             },
 onDelete = {

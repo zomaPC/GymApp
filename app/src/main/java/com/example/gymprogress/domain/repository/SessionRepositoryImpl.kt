@@ -40,7 +40,7 @@ class SessionRepositoryImpl @Inject constructor(
                 try {
                     pojo.toDomainModel()
                 } catch (e: Exception) {
-                    Log.e("SessionRepo", "Error mapeando SessionWithExercisesAndSets a Session en getSessionsForWeek para pojo: ${pojo.session.id}", e)
+
                     null // O manejar el error de otra forma
                 }
             }.filterNotNull()
@@ -54,7 +54,7 @@ class SessionRepositoryImpl @Inject constructor(
                     try {
                         pojo.toDomainModel()
                     } catch (e: Exception) {
-                        Log.e("HistoryStreamMap", "Error al mapear POJO a Session: ${pojo.session.id}", e)
+
                         null
                     }
                 }
@@ -67,7 +67,7 @@ class SessionRepositoryImpl @Inject constructor(
                 try {
                     pojo.toDomainModel()
                 } catch (e: Exception) {
-                    Log.e("SessionRepo", "Error mapeando SessionWithExercisesAndSets a Session en getRecentSessions para pojo: ${pojo.session.id}", e)
+
                     null
                 }
             }
@@ -84,7 +84,7 @@ class SessionRepositoryImpl @Inject constructor(
                     try {
                         pojo.toDomainModel()
                     } catch (e: Exception) {
-                        Log.e("SessionRepo", "Error mapeando SessionWithExercisesAndSets a Session en getSessionsBetweenDates para pojo: ${pojo.session.id}", e)
+
                         null
                     }
                 }
@@ -93,14 +93,14 @@ class SessionRepositoryImpl @Inject constructor(
 
 
     override fun getSessionById(sessionId: String): Flow<Session?> { // <--- CAMBIO AQUÍ
-        Log.d("SessionRepo", "getSessionById FLOW para sessionId: $sessionId")
+
         return sessionDao.getSessionWithExercisesAndSetsByIdStream(sessionId)
             .map { sessionPojo ->
-                Log.d("SessionRepo", "FLOW EMITTED from DAO for getSessionById. SessionPojo ID: ${sessionPojo?.session?.id}, ImagePath: ${sessionPojo?.session?.sessionImageFilePath}")
+
                 try {
                     sessionPojo?.toDomainModel()
                 } catch (e: Exception) {
-                    Log.e("SessionRepo", "Error mapeando SessionWithExercisesAndSets a Session en getSessionById para pojo: ${sessionPojo?.session?.id}", e)
+
                     null
                 }
             }
@@ -108,9 +108,9 @@ class SessionRepositoryImpl @Inject constructor(
 
     @RequiresApi(Build.VERSION_CODES.O)
     override suspend fun updateSession(session: Session) {
-        Log.d("SessionRepo", "updateSession - Recibido: id=${session.id}, imagePath='${session.sessionImageFilePath}'")
+
         val sessionEntity = session.toSessionEntity()
-        Log.d("SessionRepo", "Entidad preparada para update: id=${sessionEntity.id}, imagePath='${sessionEntity.sessionImageFilePath}'")
+
 
         val newExerciseEntities = mutableListOf<com.data.entities.ExerciseEntity>()
         val newExerciseSetEntities = mutableListOf<com.data.entities.ExerciseSetEntity>()
@@ -126,37 +126,37 @@ class SessionRepositoryImpl @Inject constructor(
 
         try {
             appDatabase.withTransaction {
-                Log.d("SessionRepo", "Transacción update: ACTUALIZANDO SessionEntity.")
+
                 sessionDao.updateSession(sessionEntity)
 
-                Log.d("SessionRepo", "Transacción update: BORRANDO ejercicios antiguos para la sesión ${sessionEntity.id}.")
+
                 exerciseDao.deleteExercisesForSession(sessionEntity.id)
 
                 if (newExerciseEntities.isNotEmpty()) {
-                    Log.d("SessionRepo", "Transacción update: INSERTANDO ${newExerciseEntities.size} nuevos ejercicios.")
+
                     exerciseDao.insertAllExercises(newExerciseEntities)
                 }
                 if (newExerciseSetEntities.isNotEmpty()) {
-                    Log.d("SessionRepo", "Transacción update: INSERTANDO ${newExerciseSetEntities.size} nuevas series.")
+
                     exerciseDao.insertAllExerciseSets(newExerciseSetEntities)
                 }
-                Log.d("SessionRepo", "Transacción update: Operaciones completadas.")
+
             }
-            Log.d("SessionRepo", "Transacción de actualización completada con éxito para session ID: ${session.id}.")
+
         } catch (e: Exception) {
-            Log.e("SessionRepo", "¡¡ERROR DURANTE LA TRANSACCIÓN DE ACTUALIZACIÓN para session ID: ${session.id}!!", e)
+
             throw e
         }
     }
 
     override suspend fun deleteSessionById(sessionId: String) {
-        Log.d("SessionRepo", "Intentando borrar sesión con ID: $sessionId")
+
         try{
 
             sessionDao.deleteSessionById(sessionId)
-            Log.d("SessionRepo", "Sesión con ID: $sessionId borrada exitosamente (o intento enviado al DAO).")
+
         } catch (e: Exception) {
-            Log.e("SessionRepo", "¡¡ERROR DURANTE LA ELIMINACIÓN para session ID: $sessionId!!", e)
+
             throw e
         }
     }
@@ -164,10 +164,7 @@ class SessionRepositoryImpl @Inject constructor(
     @RequiresApi(Build.VERSION_CODES.O)
     override suspend fun insertSession(session: Session) {
         val sessionEntity = session.toSessionEntity()
-        Log.d(
-            "SessionRepo",
-            "insertSession - Entidad preparada: id=${sessionEntity.id}, imagePath='${sessionEntity.sessionImageFilePath}'"
-        )
+
         val exerciseEntitiesToInsert = mutableListOf<com.data.entities.ExerciseEntity>()
         val exerciseSetEntitiesToInsert = mutableListOf<com.data.entities.ExerciseSetEntity>()
 
@@ -185,9 +182,9 @@ class SessionRepositoryImpl @Inject constructor(
                 exerciseEntitiesToInsert,
                 exerciseSetEntitiesToInsert
             )
-            Log.d("SessionRepo", "insertSessionWithExercisesAndSets completado para session ID: ${session.id}")
+
         } catch (e: Exception) {
-            Log.e("SessionRepo", "¡¡ERROR DURANTE insertSessionWithExercisesAndSets para session ID: ${session.id}!!", e)
+
             throw e
         }
     }

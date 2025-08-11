@@ -59,7 +59,7 @@ class NewSessionViewModel @Inject constructor(
             is NewSessionEvent.OnSessionNotesChanged -> updateSessionNotes(event.notes)
 
             is NewSessionEvent.OnExercisePhotoAdded -> {
-                Log.d("ImageDebug", "OnExercisePhotoAdded - URI: ${event.uri}, ExerciseID: ${event.exerciseId}")
+
                 if (event.uri.isNotBlank()) { // Comprobar que la URI no esté vacía
                     val imageUri = Uri.parse(event.uri) // Convertir String URI a objeto Uri
 
@@ -70,16 +70,16 @@ class NewSessionViewModel @Inject constructor(
                     val filePath = FileUtils.copyUriToInternalStorage(applicationContext, imageUri, desiredFileName)
 
                     if (filePath != null) {
-                        Log.d("ImageDebug", "Archivo copiado exitosamente a: $filePath")
+
                         updateExercisePhotoFilePath(event.exerciseId, filePath)
                     } else {
-                        Log.e("ImageDebug", "Error al copiar la imagen para el ejercicio ${event.exerciseId}. FilePath es null.")
+
                         _uiState.update { currentState ->
                             currentState.copy(errorMessage = "Error al guardar la imagen del ejercicio.")
                         }
                     }
                 } else {
-                    Log.w("ImageDebug", "URI de imagen vacía recibida para el ejercicio ${event.exerciseId}")
+
                     _uiState.update { currentState ->
                         currentState.copy(errorMessage = "No se seleccionó ninguna imagen.")
                     }
@@ -97,11 +97,11 @@ class NewSessionViewModel @Inject constructor(
 
     }
 
-    // Corregido el orden de los parámetros para coincidir con el evento
+
     private fun updateExerciseNotes(exerciseId: String, notes: String) {
         _uiState.update { currentState ->
             val updatedExercises = currentState.exercises.map { exercise ->
-                Log.d("ViewModelDebug", "Actualizando notas para Ejercicio ID ${exercise.id}: '$notes'")
+
                 if (exercise.id == exerciseId) {
                     exercise.copy(notes = notes)
                 } else {
@@ -112,22 +112,20 @@ class NewSessionViewModel @Inject constructor(
         }
     }
 
-    // Esta es la ÚNICA función para actualizar la foto del ejercicio, esperando la RUTA DEL ARCHIVO.
-    // La función que causaba ambigüedad ha sido eliminada.
     private fun updateExercisePhotoFilePath(exerciseId: String, photoFilePath: String) {
         _uiState.update { currentState ->
             val updatedExercises = currentState.exercises.map { exercise ->
                 if (exercise.id == exerciseId) {
-                    Log.d("ImageDebug", "Actualizando UiState: Exercise ID ${exercise.id} con equipmentPhoto = $photoFilePath")
+
                     exercise.copy(equipmentPhoto = photoFilePath)
                 } else {
                     exercise
                 }
             }
             currentState.copy(exercises = updatedExercises).also { newState ->
-                // Log para verificar el estado inmediatamente después de la actualización
+
                 val updatedExercise = newState.exercises.find { it.id == exerciseId }
-                Log.d("ImageDebug", "UiState después de update. Ejercicio ${updatedExercise?.id} tiene photo: ${updatedExercise?.equipmentPhoto}")
+
             }
         }
     }
@@ -155,7 +153,7 @@ class NewSessionViewModel @Inject constructor(
                     sets = emptyList(),
                     notes = null,
 
-                    equipmentPhoto = null // Nueva ejercicio inicialmente sin foto
+                    equipmentPhoto = null
                 )
                 currentState.copy(
                     exercises = (currentState.exercises + newExercise),
@@ -165,7 +163,7 @@ class NewSessionViewModel @Inject constructor(
         }
     }
 
-    // El bloque comentado de la función duplicada "updateExercisePhoto" ha sido eliminado completamente.
+
 
     private fun removeExercise(exerciseId: String) {
         _uiState.update { currentState ->
@@ -176,10 +174,10 @@ class NewSessionViewModel @Inject constructor(
     }
 
 
-    fun addSetToExercise(exerciseId: String) { // Es mejor usar el ID del ejercicio que el índice
+    fun addSetToExercise(exerciseId: String) {
         val currentSessionId = _uiState.value
         if (currentSessionId == null) {
-            Log.e("ViewModel", "No se puede añadir serie, sessionId es null en UiState.")
+
             _uiState.update { it.copy(errorMessage = "No se puede añadir serie: ID de sesión no disponible.") }
             return
         }
@@ -190,7 +188,7 @@ class NewSessionViewModel @Inject constructor(
                     val newSet = ExerciseSet(
                         weight = 0,
                         reps = 0,
-                        sessionId = currentSessionId.toString() // La nueva serie pertenece a la sesión actual
+                        sessionId = currentSessionId.toString()
                     )
                     existingExercise.copy(sets = existingExercise.sets + newSet)
                 } else {
@@ -245,7 +243,7 @@ class NewSessionViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true, saveSuccess = false, errorMessage = null) }
             val currentState = _uiState.value
 
-            // ... (validaciones) ...
+
             if (currentState.selectedDay.isBlank()) {
                 _uiState.update {
                     it.copy(
@@ -263,9 +261,9 @@ class NewSessionViewModel @Inject constructor(
                 return@launch
             }
 
-            // Log antes de guardar
+
             currentState.exercises.forEach { ex ->
-                Log.d("ImageDebug", "Antes de guardar - Ejercicio ID: ${ex.id}, Nombre: ${ex.name}, EquipmentPhoto: ${ex.equipmentPhoto}")
+
             }
 
 
@@ -273,26 +271,26 @@ class NewSessionViewModel @Inject constructor(
                 id = UUID.randomUUID().toString(),
                 day = currentState.selectedDay,
                 date = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE),
-                exercises = currentState.exercises, // Aquí los ejercicios ya deberían tener la ruta de la foto
+                exercises = currentState.exercises,
                 notes = currentState.sessionNotes,
-                sessionImageFilePath = "" // O maneja la imagen de sesión si es necesario
+                sessionImageFilePath = ""
             )
 
             try {
                 sessionRepository.insertSession(sessionToSave)
-                Log.d("ImageDebug", "Sesión guardada exitosamente.")
+
                 _uiState.update {
                     it.copy(
                         isLoading = false,
                         saveSuccess = true,
                         newExerciseName = "",
                         exercises = emptyList(),
-                        selectedDay = "Lunes", // O el valor por defecto que prefieras
+                        selectedDay = "Lunes",
                         sessionNotes = ""
                     )
                 }
             } catch (e: Exception) {
-                Log.e("NewSessionViewModel", "Error al guardar sesión", e)
+
                 _uiState.update {
                     it.copy(
                         isLoading = false,

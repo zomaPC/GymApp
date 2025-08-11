@@ -32,7 +32,7 @@ fun ExerciseItemView(
 ) {
     if (showPhoto) {
         val photoPath = exercise.equipmentPhoto
-        Log.d("ImageDebug", "En Composable para Ejercicio ID: ${exercise.id}, Path: $photoPath")
+
 
         if (photoPath != null && photoPath.isNotBlank()) {
             AsyncImage(
@@ -43,17 +43,10 @@ fun ExerciseItemView(
                     .padding(top = 8.dp),
                 contentScale = ContentScale.Crop,
                 onSuccess = { successState ->
-                    Log.d(
-                        "ImageDebug",
-                        "Coil Success: Imagen cargada para ${exercise.name} desde ${successState.result.dataSource}"
-                    )
+
                 },
                 onError = { errorState ->
-                    Log.e(
-                        "ImageDebug",
-                        "Coil Error para ${exercise.name}: ${errorState.result.throwable.localizedMessage}",
-                        errorState.result.throwable
-                    )
+
 
                 }
             )
@@ -76,8 +69,8 @@ fun ExerciseItemView(
             }
         }
     } else {
-        // Log  para cuando no se muestra la foto
-        Log.d("ImageDebug", "ExerciseItemView - showPhoto: false, Ejercicio ID: ${exercise.id}. No se muestra la sección de foto.")
+
+
     }
     Column(modifier = modifier) {
         Text(
@@ -101,7 +94,6 @@ fun ExerciseItemView(
                 SetItemView(set = set)
             }
         }
-    //Mostrar volumen total por ejercicio
         Text(
              "Volumen del ejercicio: ${exercise.totalVolumeForExercise} kg",
              style = MaterialTheme.typography.labelSmall

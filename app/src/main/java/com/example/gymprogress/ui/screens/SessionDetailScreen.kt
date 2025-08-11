@@ -70,8 +70,6 @@ fun SessionDetailScreen(
     val imagePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
         onResult = { uri: Uri? ->
-
-            Log.d("SessionDetailScreen", "Picker result URI: $uri")
             viewModel.onSessionImageSelected(uri)
         }
     )
@@ -183,7 +181,7 @@ fun SessionDetailScreen(
                                 if (imageFile.exists()) {
                                     displayContentDescription = "Foto de sesión actual"
                                 } else {
-                                    Log.w("SessionDetailScreen", "El archivo de imagen no se encontró: $imageToShow. Mostrando placeholder.")
+
                                     imageModel = ""
                                 }
                             }
@@ -195,7 +193,7 @@ fun SessionDetailScreen(
                                     modifier = Modifier.fillMaxSize(),
                                     contentScale = ContentScale.Crop,
                                     onError = { error ->
-                                        Log.e("SessionDetailScreen", "Error al cargar imagen AsyncImage: $error. Modelo: $imageModel")
+
 
                                     }
                                 )

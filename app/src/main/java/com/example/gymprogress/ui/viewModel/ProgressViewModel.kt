@@ -47,9 +47,9 @@ class ProgressViewModel  @Inject constructor(
                 .collect {
                     sessions ->
                     val weeklyVolume = calculateWeeklyVolume(sessions)
-Log.d("ProgressViewModel", "Weekly Volume: $weeklyVolume")
+
                     if (weeklyVolume.isNotEmpty() && weeklyVolume.first() !is Pair<*, *>) {
-                        Log.e("ProgressViewModel", "ERROR: weeklyVolume no contiene Pairs!")
+
 
                         _uiState.update {
                         it.copy(

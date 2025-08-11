@@ -34,7 +34,7 @@ fun AppBottomNavigationBar(
         Column(modifier = modifier.fillMaxWidth()) {
             HorizontalDivider(
                 thickness = 1.dp,
-                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f) // Un color sutil
+                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
 
             )
             NavigationBar(

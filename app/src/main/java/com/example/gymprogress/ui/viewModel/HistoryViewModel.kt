@@ -89,11 +89,11 @@ class HistoryViewModel @Inject constructor(
             is HistoryEvent.DeleteSession ->{
                 viewModelScope.launch {
                     try {
-                        Log.d("HistoryViewModel", "Intentando borrar sesión con ID: ${event.sessionId}")
+
                         sessionRepository.deleteSessionById(event.sessionId)
-                        Log.d("HistoryViewModel", "Sesión ${event.sessionId} borrada (o intento enviado). El stream debería actualizar.")
+
                     } catch (e: Exception) {
-                        Log.e("HistoryViewModel", "Error al borrar sesión ${event.sessionId}: ${e.localizedMessage}", e)
+
                         _uiState.update {
                             it.copy(errorMesaage = "Error al borrar sesión: ${e.localizedMessage}")
                         }
