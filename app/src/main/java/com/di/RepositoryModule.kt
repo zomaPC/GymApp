@@ -1,5 +1,7 @@
 package com.di
 
+import com.example.gymprogress.domain.repository.GoalRepository
+import com.example.gymprogress.domain.repository.GoalRepositoryImpl
 import com.example.gymprogress.domain.repository.SessionRepository
 import com.example.gymprogress.domain.repository.SessionRepositoryImpl
 import dagger.Binds
@@ -18,5 +20,9 @@ abstract class RepositoryModule {
         sessionRepositoryImpl: SessionRepositoryImpl
     ): SessionRepository
 
-
+@Binds
+@Singleton
+abstract fun bindGoalRepository(
+    goalRepositoryImpl: GoalRepositoryImpl
+): GoalRepository
 }

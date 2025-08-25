@@ -4,7 +4,10 @@ import android.content.Context
 import androidx.room.Room
 import com.data.AppDatabase
 import com.data.dao.ExerciseDao
+import com.data.dao.GoalDao
 import com.data.dao.SessionDao
+import com.example.gymprogress.domain.repository.GoalRepository
+import com.example.gymprogress.domain.repository.GoalRepositoryImpl
 import com.example.gymprogress.domain.repository.UserPreferencesRepository
 import dagger.Module
 import dagger.Provides
@@ -50,6 +53,10 @@ object DatabaseModule {
 fun provideUserPreferencesRepository(@ApplicationContext context: Context): UserPreferencesRepository {
     return UserPreferencesRepository(context)
 }
-
+    @Provides
+    @Singleton
+    fun provideGoalDao(appDatabase: AppDatabase): GoalDao {
+        return appDatabase.goalDao()
+    }
 }
 

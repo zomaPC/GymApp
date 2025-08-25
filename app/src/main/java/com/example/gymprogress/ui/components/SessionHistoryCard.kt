@@ -51,7 +51,9 @@ fun SessionHistoryCard(
         androidx.compose.material.AlertDialog(
             onDismissRequest = { showDeleteConfirmation = false },
             title = { Text("Eliminar Sesión") },
-            text = { Text("¿Estás seguro de que deseas eliminar esta sesión? ${parsedDate?.format(dateFormatter)} ? Esta accion no se puede deshacer.") },
+            text = { Text("¿Estás seguro de que deseas eliminar esta sesión? ${parsedDate?.format(dateFormatter)} ? Esta accion no se puede deshacer.",
+                color = MaterialTheme.colorScheme.onPrimary
+                ) },
 
             confirmButton = {
                 TextButton(

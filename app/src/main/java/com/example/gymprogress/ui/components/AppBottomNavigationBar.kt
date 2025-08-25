@@ -19,6 +19,8 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.gymprogress.navigation.bottomNavItemsList
+import com.example.gymprogress.navigation.Screen // Importa tu Screen
+import com.example.gymprogress.navigation.bottomNavItemsList
 
 @Composable
 fun AppBottomNavigationBar(
