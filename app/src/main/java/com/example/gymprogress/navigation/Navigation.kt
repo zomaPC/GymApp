@@ -2,8 +2,11 @@ package com.example.gymprogress.navigation
 
 import android.os.Build
 import androidx.annotation.RequiresApi
+<<<<<<< Updated upstream
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
+=======
+>>>>>>> Stashed changes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -24,9 +27,13 @@ import com.example.gymprogress.ui.screens.ProfileScreen
 import com.example.gymprogress.ui.screens.ProgressScreen
 import com.example.gymprogress.ui.screens.SessionDetailScreen
 import com.example.gymprogress.ui.screens.SessionReadOnlyDetailScreen
+<<<<<<< Updated upstream
 import com.example.gymprogress.ui.screens.SplashScreen
 import com.example.gymprogress.ui.screens.AddEditGoalScreen
 import com.example.gymprogress.ui.screens.GoalsScreen
+=======
+import com.example.gymprogress.ui.screens.StepsScreen
+>>>>>>> Stashed changes
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -121,6 +128,28 @@ fun Navigation() {
                 AddEditGoalScreen(navController = navController)
             }
         }
+<<<<<<< Updated upstream
+=======
+
+
+        composable(
+            route = Screen.SessionReadOnlyDetail.route,
+            arguments = listOf(navArgument(Screen.SessionReadOnlyDetail.SESSION_ID_ARG) {
+                type = NavType.StringType
+            })
+        ){
+
+            SessionReadOnlyDetailScreen(navController = navController )
+        }
+        composable(route = Screen.Profile.route){
+            ProfileScreen(navController = navController)
+        }
+        composable(route = Screen.StepsScreen.route){
+            StepsScreen(navController = navController)
+        }
+
+    }
+>>>>>>> Stashed changes
     }
 }
 
