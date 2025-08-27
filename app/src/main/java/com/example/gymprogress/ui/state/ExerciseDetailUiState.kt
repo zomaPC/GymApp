@@ -9,10 +9,10 @@ data class ExerciseDetailUiState(
     val currentWeightInput: String = "",
     val currentRepsInput: String = "",
     val notes: String = "",
-    val equipmentPhotoUri: String? = null, // URI como String para la foto
+    val equipmentPhotoUri: String? = null,
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
     val saveSuccess: Boolean = false,
-    val currentEquipmentPhotoPath: String? = null, // Para la ruta del archivo ya guardado
-    val tempSelectedPhotoUri: String? = null, // Para la URI recién seleccionada de l
+    val currentEquipmentPhotoPath: String? = null,
+    val tempSelectedPhotoUri: String? = null,
 )

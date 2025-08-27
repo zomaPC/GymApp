@@ -32,7 +32,7 @@ fun ExpandableImageCard(
 ) {
     Card(
         modifier = modifier,
-        shape = RoundedCornerShape(if (isExpanded) 0.dp else 16.dp),  // Esquinas rectas al expandir
+        shape = RoundedCornerShape(if (isExpanded) 0.dp else 16.dp),
         onClick = { onExpandChange(!isExpanded) }
     ) {
         AsyncImage(

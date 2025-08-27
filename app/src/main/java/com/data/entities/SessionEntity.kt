@@ -21,7 +21,7 @@ data class SessionEntity (
 
 @RequiresApi(Build.VERSION_CODES.O)
 fun Session.toSessionEntity(): SessionEntity {
-    Log.d("Mapping", "toSessionEntity - Session ID: ${this.id}, ImagePath being mapped: ${this.sessionImageFilePath}")
+
     return SessionEntity(
         id = this.id,
         day = this.day,

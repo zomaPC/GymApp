@@ -24,11 +24,11 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun StatCard(title: String, value: String, change: String, isPositive: Boolean, modifier: Modifier = Modifier) {
-    ElevatedCard(modifier = modifier) { // Usamos ElevatedCard para un poco más de énfasis
+    ElevatedCard(modifier = modifier) {
         Column(
             modifier = Modifier
                 .padding(16.dp)
-                .fillMaxWidth(), // Para que las cards tengan el mismo tamaño
+                .fillMaxWidth(),
             horizontalAlignment = Alignment.Start
         ) {
             Text(title, style = MaterialTheme.typography.labelLarge)
@@ -40,7 +40,7 @@ fun StatCard(title: String, value: String, change: String, isPositive: Boolean, 
                     Icon(
                         imageVector = if (isPositive) Icons.Filled.ArrowUpward else Icons.Filled.ArrowDownward,
                         contentDescription = "Tendencia",
-                        tint = if (isPositive) Color(0xFF4CAF50) else Color(0xFFF44336), // Colores más estándar
+                        tint = if (isPositive) Color(0xFF4CAF50) else Color(0xFFF44336),
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(4.dp))

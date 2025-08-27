@@ -32,29 +32,22 @@ fun ExerciseItemView(
 ) {
     if (showPhoto) {
         val photoPath = exercise.equipmentPhoto
-        Log.d("ImageDebug", "En Composable para Ejercicio ID: ${exercise.id}, Path: $photoPath")
 
-        if (photoPath != null && photoPath.isNotBlank()) { // Verifica también que no esté en blanco
+
+        if (photoPath != null && photoPath.isNotBlank()) {
             AsyncImage(
-                model = File(photoPath), // IMPORTANTE: Crea un objeto File desde la ruta
+                model = File(photoPath),
                 contentDescription = "Foto del equipamiento para ${exercise.name}",
                 modifier = Modifier
                     .size(50.dp)
                     .padding(top = 8.dp),
-                contentScale = ContentScale.Crop, // O ContentScale.Fit, según prefieras
+                contentScale = ContentScale.Crop,
                 onSuccess = { successState ->
-                    Log.d(
-                        "ImageDebug",
-                        "Coil Success: Imagen cargada para ${exercise.name} desde ${successState.result.dataSource}"
-                    )
+
                 },
                 onError = { errorState ->
-                    Log.e(
-                        "ImageDebug",
-                        "Coil Error para ${exercise.name}: ${errorState.result.throwable.localizedMessage}",
-                        errorState.result.throwable
-                    )
-                    // Aquí podrías querer mostrar un mensaje de error más visible en la UI si es necesario
+
+
                 }
             )
         } else {
@@ -76,8 +69,8 @@ fun ExerciseItemView(
             }
         }
     } else {
-        // Log opcional para cuando no se muestra la foto
-        Log.d("ImageDebug", "ExerciseItemView - showPhoto: false, Ejercicio ID: ${exercise.id}. No se muestra la sección de foto.")
+
+
     }
     Column(modifier = modifier) {
         Text(
@@ -101,7 +94,6 @@ fun ExerciseItemView(
                 SetItemView(set = set)
             }
         }
-        // Opcional: Mostrar volumen total por ejercicio
         Text(
              "Volumen del ejercicio: ${exercise.totalVolumeForExercise} kg",
              style = MaterialTheme.typography.labelSmall

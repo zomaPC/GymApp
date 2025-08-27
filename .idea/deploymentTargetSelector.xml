@@ -2,12 +2,12 @@
 <project version="4">
   <component name="deploymentTargetSelector">
     <selectionStates>
-      <SelectionState runConfigName="app">
+      <SelectionState runConfigName="Gym Progress">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2025-07-18T03:29:59.016686900Z">
+        <DropdownSelection timestamp="2025-08-25T22:25:45.634123800Z">
           <Target type="DEFAULT_BOOT">
             <handle>
-              <DeviceId pluginId="PhysicalDevice" identifier="serial=c86db0be" />
+              <DeviceId pluginId="Default" identifier="serial=192.168.68.124:5555;connection=830b2bce" />
             </handle>
           </Target>
         </DropdownSelection>

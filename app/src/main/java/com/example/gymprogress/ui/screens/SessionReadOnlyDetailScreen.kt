@@ -1,36 +1,27 @@
 package com.example.gymprogress.ui.screens
 
+
+import android.content.Intent
 import android.os.Build
+
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager // Para copiar al portapapeles
+import androidx.compose.ui.platform.LocalContext // Para obtener el Context
+import androidx.compose.ui.text.AnnotatedString // Para copiar al portapapeles
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
@@ -40,9 +31,57 @@ import com.example.gymprogress.ui.components.ExerciseCard
 import com.example.gymprogress.ui.components.ExpandableImageCard
 import com.example.gymprogress.ui.components.SectionCard
 import com.example.gymprogress.ui.viewModel.SessionReadOnlyDetailViewModel
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+
+
+
+@RequiresApi(Build.VERSION_CODES.O)
+private fun formatSessionDetailsAsText(session: Session, defaultWeightUnit: String = "kg"): String {
+    val builder = StringBuilder()
+    val dateFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)
+
+    builder.append("Detalles de la Sesión:\n")
+    builder.append("----------------------\n")
+    builder.append("Fecha: ${LocalDate.parse(session.date).format(dateFormatter)}\n")
+    builder.append("Día: ${session.day}\n")
+
+    if (!session.notes.isNullOrBlank()) {
+        builder.append("\nNotas de la Sesión:\n")
+        builder.append("${session.notes}\n")
+    }
+
+    if (session.exercises.isNotEmpty()) {
+        builder.append("\nEjercicios Realizados:\n")
+        builder.append("----------------------\n")
+        session.exercises.forEachIndexed { exerciseIndex, exercise ->
+            builder.append("\n${exerciseIndex + 1}. ${exercise.name.uppercase()}:\n")
+            if (!exercise.notes.isNullOrBlank()) {
+                builder.append("   Notas del Ejercicio: ${exercise.notes}\n")
+            }
+
+            exercise.sets.forEachIndexed { setIndex, currentSet ->
+                builder.append("   - Set ${setIndex + 1}: ")
+                builder.append("${currentSet.reps} reps")
+
+                if (currentSet.weight > 0) {
+                    builder.append(" con ${currentSet.weight} $defaultWeightUnit")
+                }
+
+                if (currentSet.restTime != null) {
+                    builder.append(" (Descanso: ${currentSet.restTime}s)")
+                }
+                builder.append("\n")
+            }
+        }
+    } else {
+        builder.append("\nNo se registraron ejercicios para esta sesión.\n")
+    }
+    builder.append("\n--- Fin de la Sesión ---")
+    return builder.toString()
+}
 
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -55,30 +94,77 @@ fun SessionReadOnlyDetailScreen(
     val uiState by viewModel.uiState.collectAsState()
     var isImageExpanded by remember { mutableStateOf(false) }
 
+    val context = LocalContext.current
+    val clipboardManager = LocalClipboardManager.current
+    val snackbarHostState = remember { SnackbarHostState() }
+    val coroutineScope = rememberCoroutineScope()
+
 
     Scaffold(
+        modifier = Modifier
+        .background(MaterialTheme.colorScheme.background),
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text("Detalles de la Sesión", style = MaterialTheme.typography.titleLarge) },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    containerColor = MaterialTheme.colorScheme.background,
+                    titleContentColor = MaterialTheme.colorScheme.onBackground,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onBackground,
+                    actionIconContentColor = MaterialTheme.colorScheme.onBackground
                 ),
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
                     }
+                },
+                actions = {
+
+                    if (uiState.session != null) {
+                        val sessionText = remember(uiState.session) {
+                            formatSessionDetailsAsText(uiState.session!!)
+                        }
+
+
+                        IconButton(onClick = {
+                            clipboardManager.setText(AnnotatedString(sessionText))
+
+                            coroutineScope.launch {
+                                snackbarHostState.showSnackbar(
+                                    message = "Detalles copiados al portapapeles",
+                                    duration = SnackbarDuration.Short
+                                )
+                            }
+                        }) {
+                            Icon(Icons.Filled.ContentCopy, contentDescription = "Copiar Detalles")
+                        }
+
+                        // Botón Compartir
+                        IconButton(onClick = {
+                            val sendIntent: Intent = Intent().apply {
+                                action = Intent.ACTION_SEND
+                                putExtra(Intent.EXTRA_TEXT, sessionText)
+                                putExtra(Intent.EXTRA_SUBJECT, "Detalles de mi Sesión de Gimnasio")
+                                type = "text/plain"
+                            }
+                            val shareIntent = Intent.createChooser(sendIntent, "Compartir Sesión Vía")
+                            context.startActivity(shareIntent)
+                        }) {
+                            Icon(Icons.Filled.Share, contentDescription = "Compartir Detalles")
+                        }
+                    }
                 }
             )
         },
-        modifier = Modifier.fillMaxSize()
+
     ) { paddingValues ->
-        Box(modifier = Modifier
-            .fillMaxSize()
-            .padding(
-                top = if (isImageExpanded) 0.dp else paddingValues.calculateTopPadding(),
-                bottom = paddingValues.calculateBottomPadding()
-            )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(
+                    top = if (isImageExpanded) 0.dp else paddingValues.calculateTopPadding(),
+                    bottom = paddingValues.calculateBottomPadding()
+                )
         ) {
             when {
                 uiState.isLoading -> CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
@@ -92,8 +178,7 @@ fun SessionReadOnlyDetailScreen(
             }
         }
     }
-        }
-
+}
 
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -101,16 +186,18 @@ fun SessionReadOnlyDetailScreen(
 private fun SessionContent(
     session: Session,
     isImageExpanded: Boolean,
-    onImageExpandChange: (Boolean) -> Unit) {
+    onImageExpandChange: (Boolean) -> Unit
+) {
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .padding(horizontal = 16.dp),
+        contentPadding = PaddingValues(bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
 
-        // Hero Image (Sesión)
+
         item {
             if (!session.sessionImageFilePath.isNullOrBlank()) {
                 ExpandableImageCard(
@@ -120,7 +207,13 @@ private fun SessionContent(
                     onExpandChange = onImageExpandChange,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(280.dp)
+                        .then(
+                            if (isImageExpanded) {
+                                Modifier.fillMaxHeight()
+                            } else {
+                                Modifier.height(160.dp)
+                            }
+                        )
                 )
             }
         }
@@ -146,11 +239,11 @@ private fun SessionContent(
         }
 
         // Notas de la Sesión
-        if (session.notes != null) {
+        if (!session.notes.isNullOrBlank()) {
             item {
                 SectionCard(title = "Notas de la Sesión") {
                     Text(
-                        text = session.notes,
+                        text = session.notes!!,
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -165,15 +258,17 @@ private fun SessionContent(
                     text = "Ejercicios",
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onBackground,
-                    modifier = Modifier.padding(top = 8.dp)
+                    modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
                 )
             }
 
             items(session.exercises) { exercise ->
+
                 ExerciseCard(
                     exercise = exercise,
-                    isImageExpanded = isImageExpanded,  // Estado compartido
-                    onImageExpandChange = onImageExpandChange  // Callback
+
+                    isImageExpanded = isImageExpanded,
+                    onImageExpandChange = onImageExpandChange
                 )
             }
         }

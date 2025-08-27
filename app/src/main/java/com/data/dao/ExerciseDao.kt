@@ -31,7 +31,7 @@ interface ExerciseDao {
 
 @Transaction
     @Query("SELECT * FROM exercises WHERE sessionId = :sessionId ORDER BY name ASC")
-    fun getExercisesWithSetsForSession(sessionId: String): Flow<List<ExerciseWithSets>> // Ejemplo con Flow
+    fun getExercisesWithSetsForSession(sessionId: String): Flow<List<ExerciseWithSets>>
 
     @Transaction
     @Query("SELECT * FROM exercises WHERE id = :exerciseId ")

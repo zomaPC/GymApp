@@ -39,7 +39,7 @@ fun SessionWithExercisesAndSets.toDomainModel(): Session {
     return Session(
         id = this.session.id,
         day = this.session.day,
-        date = this.session.date.toString(), // Convierte LocalDate a String para tu modelo de dominio Session
+        date = this.session.date.toString(),
         exercises = this.exercisesWithSets.map { it.toDomainModel() },
         notes = this.session.notes ?: "",
 sessionImageFilePath = this.session.sessionImageFilePath

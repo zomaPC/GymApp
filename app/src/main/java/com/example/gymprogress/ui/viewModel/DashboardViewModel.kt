@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.gymprogress.domain.model.Session
 import com.example.gymprogress.domain.repository.SessionRepository
+import com.example.gymprogress.domain.repository.ProfileRepository
 import com.example.gymprogress.domain.repository.UserPreferencesRepository
 import com.example.gymprogress.ui.modelsUi.DetailedSessionViewData
 import com.example.gymprogress.ui.modelsUi.ExerciseViewData
@@ -29,43 +30,38 @@ import javax.inject.Inject
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
     private val sessionRepository: SessionRepository,
-    private val userPreferencesRepository: UserPreferencesRepository
+
+    private val profileRepository: ProfileRepository
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(DashboardUiState())
     val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
 
     init {
-        observeUserName()
-        observeProfileImageUri()
+        observeProfileData()
+
         observeRecentSessions()
         loadWeeklyProgressData()
     }
-    private fun observeProfileImageUri() {
-        viewModelScope.launch {
-            userPreferencesRepository.profileImageUriFlow
-                .catch { e ->
-                    _uiState.update { it.copy(errorMessage = (it.errorMessage ?: "") + "\nError URI imagen: ${e.message}") }
-                }
-                .collect { uriString ->
-                    _uiState.update { it.copy(profileImageUri = uriString) }
-                }
-        }
-    }
 
-
-    private fun observeUserName() {
+    private fun observeProfileData() {
         viewModelScope.launch {
-            userPreferencesRepository.userNameFlow
+            profileRepository.profileFlow
                 .catch { e ->
-                    _uiState.update { it.copy(errorMessage = (it.errorMessage ?: "") + "\nError nombre: ${e.message}") }
+                    _uiState.update {
+                        it.copy(errorMessage = (it.errorMessage ?: "") + "\nError al cargar datos del perfil: ${e.message}")
+                    }
                 }
-                .collect { newUserName ->
+                .collect { profileEntity ->
                     _uiState.update { currentState ->
-                        currentState.copy(userName = newUserName)
+                        currentState.copy(
+                            userName = profileEntity.userName,
+                            profileImageUri = profileEntity.profileImagePath
+                        )
                     }
                 }
         }
     }
+
 
     private fun observeRecentSessions() {
         viewModelScope.launch {

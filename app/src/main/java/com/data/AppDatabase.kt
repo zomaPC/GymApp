@@ -11,16 +11,29 @@ import com.data.entities.ExerciseEntity
 import com.data.entities.ExerciseSetEntity
 import com.data.entities.SessionEntity
 import com.data.Converters
+import com.data.dao.GoalDao
+import com.data.dao.ProfileDao
+import com.data.entities.Goal
+import com.data.entities.ProfileEntity
 
 @Database(
-    entities = [SessionEntity::class, ExerciseEntity::class, ExerciseSetEntity::class],
-    version = 4,
+    entities = [
+        SessionEntity::class,
+        ExerciseEntity::class,
+        ExerciseSetEntity::class,
+        ProfileEntity::class,
+        Goal::class,
+               ],
+    version = 7,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
 abstract class AppDatabase: RoomDatabase(){
     abstract fun sessionDao(): SessionDao
     abstract fun exerciseDao(): ExerciseDao
+    abstract fun profileDao(): ProfileDao
+    abstract fun goalDao(): GoalDao
+
 
     companion object{
         private var INSTANCE: AppDatabase? = null

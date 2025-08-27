@@ -18,8 +18,8 @@ interface SessionRepository {
     @RequiresApi(Build.VERSION_CODES.O)
     suspend fun getSessionsForWeek(dateInWeek: LocalDate): Flow<List<Session>>
 
-    // Cambiamos el suspend fun por un Flow para reactividad
-    fun getSessionById(sessionId: String): Flow<Session?> // <--- CAMBIO AQUÍ
+
+    fun getSessionById(sessionId: String): Flow<Session?>
 
     @RequiresApi(Build.VERSION_CODES.O)
     suspend fun insertSession(session: Session)

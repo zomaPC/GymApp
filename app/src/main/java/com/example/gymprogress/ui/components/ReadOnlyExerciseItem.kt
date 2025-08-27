@@ -2,16 +2,19 @@ package com.example.gymprogress.ui.components
 
 import android.util.Log
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -27,20 +30,38 @@ import java.io.File
 fun ReadOnlyExerciseItem(
     exercise: Exercise,
     containerColor: Color = Color.White,
-    accentColor: Color = MaterialTheme.colorScheme.primary
+    accentColor: Color = MaterialTheme.colorScheme.primary,
+
 ) {
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(16.dp)
     ) {
-        Text(
-            exercise.name,
-            style = MaterialTheme.typography.titleMedium.copy(
-                color = accentColor,
-                fontWeight = FontWeight.Bold
+        Row(
+            modifier = Modifier
+                .fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+        ){
+            Text(
+                text = exercise.name,
+                style = MaterialTheme.typography.titleMedium.copy(
+                    color = accentColor,
+                    fontWeight = FontWeight.Bold
+                ),
+                modifier = Modifier.weight(1f)
             )
-        )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = "Vol: ${exercise.volume} kg",
+                style = MaterialTheme.typography.titleSmall.copy(
+                    color = MaterialTheme.colorScheme.secondary,
+                    fontWeight = FontWeight.SemiBold
+                )
+            )
+    }
+
 
         if (exercise.notes != null && exercise.notes.isNotBlank()) {
             Spacer(modifier = Modifier.height(8.dp))
@@ -74,17 +95,17 @@ fun ReadOnlyExerciseItem(
                         .clip(RoundedCornerShape(8.dp)),
                     contentScale = ContentScale.Crop,
                     onSuccess = {
-                        Log.d("ImageLoad_Exercise", "Imagen de equipo cargada: ${exercise.equipmentPhoto}")
+
                     },
                     onError = { errorResult ->
-                        Log.e("ImageLoad_Exercise", "Error al cargar imagen de equipo", errorResult.result.throwable)
+
                     }
                 )
             }
             Spacer(modifier = Modifier.height(8.dp))
         }
 
-        // Series del Ejercicio
+
         if (exercise.sets.isNotEmpty()) {
             Spacer(modifier = Modifier.height(12.dp))
             Text(

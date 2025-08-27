@@ -25,7 +25,7 @@ import com.example.gymprogress.domain.model.ExerciseSet
 @Composable
 fun SetItemRowForEditing(
     set: ExerciseSet,
-    setIndex: Int, // Necesario para actualizar/eliminar
+    setIndex: Int,
     onUpdateSet: (ExerciseSet) -> Unit,
     onRemoveSet: () -> Unit,
     enabled: Boolean

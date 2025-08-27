@@ -1,71 +1,152 @@
 package com.example.gymprogress.ui.viewModel
 
+import android.net.Uri
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.gymprogress.domain.repository.UserPreferencesRepository
+import com.example.gymprogress.domain.repository.ProfileRepository
 import com.example.gymprogress.ui.state.ProfileUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+
+
+@RequiresApi(Build.VERSION_CODES.O)
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
-    private val userPreferencesRepository: UserPreferencesRepository
+    private val profileRepository: ProfileRepository
 ): ViewModel() {
     private val _uiState = MutableStateFlow(ProfileUiState())
     val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
 
+
+
     init {
         viewModelScope.launch {
-            userPreferencesRepository.userNameFlow
-                .catch { e->
-                    _uiState.update{it.copy(errorMessage = (it.errorMessage?: "Error al cargar el nombre de usuario ${e.message}"))}
+            profileRepository.ensureProfileExists()
+            profileRepository.profileFlow.collect { profile ->
+                _uiState.update {
+                    it.copy(
+                        currentUserName = profile.userName,
+                        profileImageUri = profile.profileImagePath,
+                        weight = profile.weight,
+                        height = profile.height,
+                        age = profile.age,
+                        gender = profile.gender,
+                        isLoading = false
+                    )
                 }
-                .collect { userName ->
-                    _uiState.update { it.copy(currentUserName = userName) }
-                }
-        }
-        viewModelScope.launch {
-            userPreferencesRepository.profileImageUriFlow
-                .catch { e->
-                    _uiState.update{it.copy(errorMessage = (it.errorMessage?: "Error al cargar la imagen de perfil ${e.message}"))}
-                }
-                .collect { profileImageUri ->
-                    _uiState.update { it.copy(profileImageUri = profileImageUri, isLoading = false) }
-                }
-        }
-    }
-    fun updateUserName(newName: String){
-        viewModelScope.launch {
-        _uiState.update { it.copy(isLoading = true, saveSuccess = false, errorMessage = null) }
-            try {
-                userPreferencesRepository.updateUserName(newName)
-                _uiState.update { it.copy(currentUserName = newName, isLoading = false, saveSuccess = true) }
-            } catch (e: Exception) {
-                _uiState.update { it.copy(isLoading = false, errorMessage = (it.errorMessage?: "Error al actualizar el nombre de usuario ${e.message}")) }
             }
         }
     }
-    fun updateProfileImageUri(uriString: String?){
+
+    fun updateUserName(newName: String) {
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, saveSuccess = false, errorMessage = null) }
-    try{
-            userPreferencesRepository.updateProfileImageUri(uriString)
-        _uiState.update { it.copy(profileImageUri = uriString, isLoading = false, saveSuccess = true) }
-        }catch (e: Exception){
-            _uiState.update { it.copy(isLoading = false, errorMessage = (it.errorMessage?: "Error al actualizar la imagen de perfil ${e.message}")) }
+            _uiState.update {
+                it.copy(
+                    isLoading = true,
+                    saveSuccess = false,
+                    errorMessage = null
+                )
+            }
+            try {
+                profileRepository.updateUserName(newName)
+                _uiState.update { it.copy(isLoading = false, saveSuccess = true) }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        errorMessage = "Error al actualizar el nombre: ${e.message}"
+                    )
+                }
+            }
         }
     }
+
+    fun handleSelectedImage(uri: Uri) { // O renombrar a updateProfileImage(uri: Uri)
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, saveSuccess = false, errorMessage = null) }
+            try {
+                val imagePath = profileRepository.handleSelectedImage(uri) // Esta función ya guarda y devuelve el path
+                _uiState.update {
+                    it.copy(isLoading = false, saveSuccess = true, profileImageUri = imagePath)
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(isLoading = false, errorMessage = "Error al guardar la imagen: ${e.message}")
+                }
+            }
+        }
     }
-    fun resetSaveSuccess(){
+
+    /**
+     * Calculates the BMI based on weight (kg) and height (cm or m).
+     * Automatically detects if height is in meters (if < 3.0) or centimeters.
+     */
+    fun calculateBmi(weight: Double?, height: Double?): String? {
+        return if (weight != null && height != null && weight > 0 && height > 0) {
+            val heightInMeters = if (height < 3.0) {
+                // Assume height is in meters if the value is less than 3.0
+                height
+            } else {
+                // Assume height is in centimeters and convert to meters
+                height / 100.0
+            }
+            val bmiValue = weight / (heightInMeters * heightInMeters)
+            String.format("%.1f", bmiValue)
+        } else {
+            null
+        }
+    }
+
+    fun resetErrorMessage() {
+        _uiState.update { it.copy(errorMessage = null) }
+    }
+
+    fun resetSaveSuccess() {
         _uiState.update { it.copy(saveSuccess = false, errorMessage = null) }
+    }
+
+    fun updateProfileDetails(
+        weight: Double?,
+        height: Double?,
+        age: Int?,
+        gender: String?
+    ) {
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    isLoading = true,
+                    saveSuccess = false,
+                    errorMessage = null
+                )
+            }
+            try {
+                profileRepository.updateProfileDetails(weight, height, age, gender)
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        saveSuccess = true,
+                        weight = weight,
+                        height = height,
+                        age = age,
+                        gender = gender
+                    )
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        errorMessage = "Error al actualizar los detalles del perfil: ${e.message}"
+                    )
+                }
+            }
+        }
     }
 }

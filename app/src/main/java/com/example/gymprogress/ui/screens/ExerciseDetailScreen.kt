@@ -187,19 +187,19 @@ fun ExerciseDetailScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         OutlinedTextField(
-                            value = uiState.currentWeightInput,
-                            onValueChange = { viewModel.onEvent(ExerciseDetailEvent.OnWeightChanged(it)) },
-                            label = { Text("Peso (kg)") },
+                            value = uiState.currentRepsInput,
+                            onValueChange = { viewModel.onEvent(ExerciseDetailEvent.OnWeightChanged(  it)) },
+                            label = { Text("Reps (kg)") },
                             modifier = Modifier.weight(1f),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             enabled = !uiState.isLoading,
-                            shape = RoundedCornerShape(8.dp)
+                            shape = RoundedCornerShape(8.dp)//it
                         )
 
                         OutlinedTextField(
-                            value = uiState.currentRepsInput,
-                            onValueChange = { viewModel.onEvent(ExerciseDetailEvent.OnRepsChanged(it)) },
-                            label = { Text("Reps") },
+                            value = uiState.currentWeightInput,
+                            onValueChange = { viewModel.onEvent(ExerciseDetailEvent.OnRepsChanged(it)) },//onValueChange = { viewModel.onEvent(ExerciseDetailEvent.OnRepsChanged(it)) },
+                            label = { Text("Peso") },
                             modifier = Modifier.weight(1f),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             enabled = !uiState.isLoading,

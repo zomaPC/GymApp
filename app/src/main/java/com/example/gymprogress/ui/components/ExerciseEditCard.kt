@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -73,7 +73,7 @@ fun ExerciseEditCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(exercise.name, style = MaterialTheme.typography.titleLarge)
+                Text(exercise.name, style = MaterialTheme.typography.titleSmall)
                 IconButton(onClick = onRemoveExercise, enabled = !isLoading) {
                     Icon(Icons.Default.Delete, contentDescription = "Eliminar ejercicio")
                 }
@@ -83,19 +83,34 @@ fun ExerciseEditCard(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(180.dp)
+                    .heightIn(
+                        min = 40.dp,
+                max = 100.dp
+            )
                     .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .clickable(enabled = !isLoading) { imagePickerLauncher.launch("image/*") }, // Habilitar click
+                    .clickable(enabled = !isLoading) { imagePickerLauncher.launch("image/*") },
                 contentAlignment = Alignment.Center
             ) {
                 if (exercise.equipmentPhoto == null) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                        Icon(Icons.Filled.AddAPhoto, "Añadir foto del equipo", modifier = Modifier.size(48.dp))
-                        Text("Añadir foto", style = MaterialTheme.typography.bodyMedium)
+                    Row( // <-- CAMBIAR A ROW
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        Icon(
+                            Icons.Filled.AddAPhoto,
+                            "Añadir foto del equipo",
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            "Añadir foto (Opcional)",
+                            style = MaterialTheme.typography.bodySmall
+                        )
                     }
                 } else {
                     AsyncImage(
-                        model = exercise.equipmentPhoto, // Usa la URI de la foto del ejercicio
+                        model = exercise.equipmentPhoto,
                         contentDescription = "Foto del equipo",
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop
@@ -141,10 +156,8 @@ fun ExerciseEditCard(
                     }
                 }
             }
-
-
             Button(
-                onClick = { 
+                onClick = {
                     onAddSet()
                 },
                 enabled = !isLoading,

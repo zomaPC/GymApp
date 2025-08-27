@@ -8,31 +8,25 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material.icons.filled.SyncAlt
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -56,12 +50,11 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.example.gymprogress.navigation.Screen
 import com.example.gymprogress.ui.components.DetailedSessionCard
+import com.example.gymprogress.ui.components.WeeklyProgressCard
 import com.example.gymprogress.ui.theme.DarkBlue
 import com.example.gymprogress.ui.theme.LightBlue
 import com.example.gymprogress.ui.theme.MediumBlue
 import com.example.gymprogress.ui.viewModel.DashboardViewModel
-import kotlin.math.abs
-
 
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -70,9 +63,10 @@ import kotlin.math.abs
 fun DashboardScreen(
     navController: NavController,
     viewModel: DashboardViewModel = hiltViewModel()
+
 ) {
     val uiState = viewModel.uiState.collectAsState().value
-    val progressPercentage = uiState.progressPercentage
+
 
 
 
@@ -84,21 +78,44 @@ fun DashboardScreen(
     }
 
     Scaffold(
+        modifier = Modifier
+            .fillMaxSize()
+            //.navigationBarsPadding()
+            .background(MaterialTheme.colorScheme.background),
+
         topBar = {
             TopAppBar(
-                title = { Text("Mi Progreso", color = Color.White) },
+
+                title = {
+                    Text("Mi Progreso",
+                            color = MaterialTheme.colorScheme.onBackground
+                    )
+
+                        },
+
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MediumBlue,
-                    titleContentColor = Color.White
+                    containerColor = MaterialTheme.colorScheme.background,
+                    titleContentColor = MaterialTheme.colorScheme.onBackground,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onBackground,
+                    actionIconContentColor = MaterialTheme.colorScheme.onBackground
                 ),
                 actions = {
+                    IconButton(onClick = {navController.navigate(Screen.UnitConverterTool.route)}) {
+                        Icon(
+                            imageVector = Icons.Filled.SyncAlt,
+                            contentDescription = "Conversor de Unidades",
+                            )
+                    }
+
                     IconButton(onClick = { navController.navigate(Screen.Profile.route) }) {
                         val imageUriString = uiState.profileImageUri
                         val showImage = imageUriString != null
+
                         Box(
                             modifier = Modifier
-                                .size(36.dp)
-                                .clip(CircleShape),
+                                .size(32.dp)
+                                .clip(CircleShape)
+                            .border(1.dp, MaterialTheme.colorScheme.onPrimary, CircleShape),
                             contentAlignment = Alignment.Center
                         ){
                             if (showImage) {
@@ -130,102 +147,22 @@ fun DashboardScreen(
                 }
             )
         },
-        floatingActionButton = {
-            Row(
-                modifier = Modifier.padding(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                ExtendedFloatingActionButton(
-                    onClick = { navController.navigate(Screen.NewSession.route) },
-                    containerColor = Color(DarkBlue.value),
-                    contentColor = Color.White,
-                    icon = { Icon(Icons.Default.Add, "Nueva sesión") },
-                    text = { Text("Nueva sesión") }
-                )
 
-                ExtendedFloatingActionButton(
-                    onClick = { navController.navigate(Screen.History.route) },
-                    containerColor = DarkBlue,
-                    contentColor = Color.White,
-                    icon = { Icon(Icons.Default.DateRange, "Historial") },
-                    text = { Text("Historial") }
-                )
-            }
-        }
     ) { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .background(LightBlue)
+                .background(MaterialTheme.colorScheme.background)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Tarjeta de progreso semanal
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                elevation = CardDefaults.cardElevation(8.dp),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            "Esta semana",
-                            style = MaterialTheme.typography.titleLarge.copy(
-                                color = DarkBlue,
-                                fontWeight = FontWeight.Bold
-                            )
-                        )
-
-                        Text(
-                            "Hola, ${uiState.userName}",
-                            style = MaterialTheme.typography.bodyMedium.copy(
-                                color = Color.Gray
-                            )
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    Text(
-                        "${uiState.currentWeekVolume} kg",
-                        style = MaterialTheme.typography.displaySmall.copy(
-                            color = MediumBlue,
-                            fontWeight = FontWeight.Bold
-                        )
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        val progressPercentage = uiState.progressPercentage
-                        Icon(
-                            if (progressPercentage > 0) Icons.Default.KeyboardArrowUp else Icons.Default.ArrowDropDown,
-                            contentDescription = "Tendencia",
-                            tint = if (progressPercentage > 0) Color.Green else Color.Red,
-                            modifier = Modifier.size(24.dp)
-                        )
-
-                        Spacer(modifier = Modifier.width(4.dp))
-
-                        Text(
-                            "${abs(progressPercentage)}% vs semana pasada",
-                            style = MaterialTheme.typography.bodyMedium.copy(
-                                color = Color.Gray
-                            )
-                        )
-                    }
-                }
-            }
+       WeeklyProgressCard(
+           userName = uiState.userName,
+           currentWeekVolume = uiState.currentWeekVolume,
+           lastWeekVolume = uiState.lastWeekVolume,
+           progressPercentage = uiState.progressPercentage
+       )
 
             // Sección de últimas sesiones
             if (uiState.recentSessions.isNotEmpty()) {
@@ -239,7 +176,7 @@ fun DashboardScreen(
 
                 LazyColumn(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.weight(1f)
+
                 ) {
                     items(uiState.recentSessions, key = { it.id }) { sessionData ->
                         DetailedSessionCard(
