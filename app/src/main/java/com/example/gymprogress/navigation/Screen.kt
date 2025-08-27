@@ -26,7 +26,7 @@ sealed class Screen (val route: String){
         fun createRoute(sessionId: String) = "session_read_only_detail_screen/$sessionId"
     }
     object Profile : Screen("profile_screen")
-<<<<<<< Updated upstream
+
     object Splash : Screen("splash_screen")
     object Login : Screen("login_screen")
     object UnitConverterTool : Screen("unit_converter_screen")
@@ -36,10 +36,10 @@ sealed class Screen (val route: String){
         const val GOAL_ID_ARG = "goalId"
         fun createRoute(goalId: Long?) = "add_edit_goal_screen/${goalId?: -1L}"
     }
-
-
-}
-=======
     object StepsScreen : Screen("steps_screen")
+
 }
->>>>>>> Stashed changes
+
+
+
+

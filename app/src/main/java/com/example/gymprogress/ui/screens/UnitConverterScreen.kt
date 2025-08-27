@@ -1,4 +1,4 @@
-package com.example.gymprogress.ui.screens // Asegúrate que el package sea correcto
+package com.example.gymprogress.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -14,17 +14,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.data.utils.UnitConverter
-import com.example.gymprogress.ui.theme.AccentBlue
-import com.example.gymprogress.ui.theme.DarkBlue
-import com.example.gymprogress.ui.theme.LightBlue
-import com.example.gymprogress.ui.theme.MediumBlue
 import java.text.DecimalFormat
 import kotlin.text.format
 
@@ -35,11 +30,10 @@ fun UnitConverterScreen(navController: NavController) {
     var lbsValue by remember { mutableStateOf("") }
     val decimalFormat = remember { DecimalFormat("#.##") }
 
-    // Usamos las funciones de  UnitConverter.kt
     fun updateKgFromLbs() {
         val lbs = lbsValue.toDoubleOrNull()
         if (lbs != null) {
-            kgValue = decimalFormat.format(UnitConverter.lbsToKg(lbs)) // Desde  Utils
+            kgValue = decimalFormat.format(UnitConverter.lbsToKg(lbs))
         } else if (lbsValue.isEmpty()) {
             kgValue = ""
         }
@@ -48,7 +42,7 @@ fun UnitConverterScreen(navController: NavController) {
     fun updateLbsFromKg() {
         val kg = kgValue.toDoubleOrNull()
         if (kg != null) {
-            lbsValue = decimalFormat.format(UnitConverter.kgToLbs(kg)) // Desde  Utils
+            lbsValue = decimalFormat.format(UnitConverter.kgToLbs(kg))
         } else if (kgValue.isEmpty()) {
             lbsValue = ""
         }
@@ -57,7 +51,6 @@ fun UnitConverterScreen(navController: NavController) {
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
-            //.navigationBarsPadding()
             .background(MaterialTheme.colorScheme.background),
         topBar = {
             TopAppBar(
@@ -78,62 +71,47 @@ fun UnitConverterScreen(navController: NavController) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Volver",
-                            // El tint se tomará de navigationIconContentColor
                         )
                     }
                 }
             )
         },
-        // Usa un color del tema para el fondo del Scaffold
         containerColor = MaterialTheme.colorScheme.background
     ) { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .padding(16.dp), // Reducido un poco el padding general
+                .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp) // Reducido el espaciado
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
-                // Card usará por defecto MaterialTheme.colorScheme.surface como fondo
-                // y MaterialTheme.colorScheme.onSurface para el contenido.
-                // Si quieres un fondo explícito, usa un color del tema:
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
             ) {
                 Column(
                     modifier = Modifier
-                        .padding(16.dp) // Reducido padding interno de la Card
+                        .padding(16.dp)
                         .fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(16.dp) // Espaciado interno
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     Text(
                         "Conversión de Pesos",
                         style = MaterialTheme.typography.titleLarge.copy(
-                            // Usa un color del tema que contraste con surfaceVariant
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontWeight = FontWeight.Bold
                         ),
                         textAlign = TextAlign.Center
                     )
-
-                    // No necesitas este Spacer si usas Arrangement.spacedBy en la Column
-
                     Text(
                         "Introduce un valor en KG o Libras para convertir",
                         style = MaterialTheme.typography.bodyMedium,
-                        // Usa un color del tema que contraste con surfaceVariant
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center
                     )
-
-                    // No necesitas este Spacer
-
-                    // Campo de kilogramos
                     OutlinedTextField(
                         value = kgValue,
                         onValueChange = {
@@ -143,10 +121,7 @@ fun UnitConverterScreen(navController: NavController) {
                             }
                         },
                         label = {
-                            Text(
-                                "Kilogramos"
-                                // El estilo y color del label se tomarán del tema
-                            )
+                            Text("Kilogramos")
                         },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
@@ -157,53 +132,37 @@ fun UnitConverterScreen(navController: NavController) {
                                 "KG",
                                 style = MaterialTheme.typography.bodyMedium.copy(
                                     fontWeight = FontWeight.Bold,
-                                    // Usa un color del tema para el ícono
                                     color = MaterialTheme.colorScheme.primary
                                 ),
-                                modifier = Modifier.padding(start = 12.dp, end = 4.dp) // Ajustado padding
+                                modifier = Modifier.padding(start = 12.dp, end = 4.dp)
                             )
                         },
                         colors = OutlinedTextFieldDefaults.colors(
-                            // Color del texto que el usuario escribe
                             focusedTextColor = MaterialTheme.colorScheme.onSurface,
                             unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-                            // Color del label
                             focusedLabelColor = MaterialTheme.colorScheme.primary,
                             unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            // Color del borde
                             focusedBorderColor = MaterialTheme.colorScheme.primary,
                             unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                            // Color del cursor
                             cursorColor = MaterialTheme.colorScheme.primary,
-                            // Color del leading icon
                             focusedLeadingIconColor = MaterialTheme.colorScheme.primary,
                             unfocusedLeadingIconColor = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     )
-
-                    // No necesitas este Spacer
-
-                    // Flecha decorativa
-                    Box( // Cambiado Row a Box para simplificar si solo es un elemento centrado
+                    Box(
                         modifier = Modifier
                             .size(48.dp)
                             .clip(CircleShape)
-                            // Usa un color del tema para el fondo del círculo
-                            .background(MaterialTheme.colorScheme.secondaryContainer),
+                            .background(MaterialTheme.colorScheme.secondary),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             "⇅",
                             style = MaterialTheme.typography.headlineLarge.copy(
-                                // Usa un color del tema que contraste con secondaryContainer
-                                color = MaterialTheme.colorScheme.onSecondaryContainer
+                                color = MaterialTheme.colorScheme.onSecondary
                             )
                         )
                     }
-
-                    // No necesitas este Spacer
-
-                    // Campo de libras
                     OutlinedTextField(
                         value = lbsValue,
                         onValueChange = {
@@ -213,9 +172,7 @@ fun UnitConverterScreen(navController: NavController) {
                             }
                         },
                         label = {
-                            Text(
-                                "Libras"
-                            )
+                            Text("Libras")
                         },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
@@ -243,10 +200,6 @@ fun UnitConverterScreen(navController: NavController) {
                             unfocusedLeadingIconColor = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     )
-
-                    // No necesitas este Spacer
-
-                    // Botón de limpiar
                     Button(
                         onClick = {
                             kgValue = ""
@@ -257,9 +210,8 @@ fun UnitConverterScreen(navController: NavController) {
                             .height(50.dp),
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(
-                            // Usa colores del tema para el botón
-                            containerColor = MaterialTheme.colorScheme.secondary,
-                            contentColor = MaterialTheme.colorScheme.onSecondary
+                            containerColor = MaterialTheme.colorScheme.tertiary,
+                            contentColor = MaterialTheme.colorScheme.onTertiary
                         )
                     ) {
                         Text(
@@ -271,41 +223,6 @@ fun UnitConverterScreen(navController: NavController) {
                     }
                 }
             }
-
-
-           /* Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White)
-            ) {
-                Column(
-                    modifier = Modifier
-                        .padding(16.dp)
-                        .fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                 /*   Text(
-                        "Fórmulas de Conversión Usadas:",
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            color = DarkBlue, // Usa tu DarkBlue
-                            fontWeight = FontWeight.Bold
-                        )
-                    )*/
-
-
-              /*      Text(
-                        "• Kilogramos a Libras: lbs = kg × ${UnitConverter.kgToLbs(1.0).let { decimalFormat.format(it) }}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )*/
-
-               /*     Text(
-                        "• Libras a Kilogramos: kg = lbs × ${UnitConverter.lbsToKg(1.0).let { decimalFormat.format(it) }}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )*/
-                }
-            }*/
         }
     }
 }

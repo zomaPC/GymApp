@@ -13,6 +13,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -51,16 +52,14 @@ fun AddEditGoalScreen(
     viewModel: GoalViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.addEditGoalUiState.collectAsStateWithLifecycle()
-
-    // Para manejar el estado de expansión del Dropdown
     var expandedTypeDropdown by remember { mutableStateOf(false) }
+
     LaunchedEffect(uiState.saveSuccess) {
         if (uiState.saveSuccess) {
             navController.popBackStack()
             viewModel.resetSaveSuccess()
         }
     }
-
 
     Scaffold(
         topBar = {
@@ -75,8 +74,10 @@ fun AddEditGoalScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    containerColor = MaterialTheme.colorScheme.background,
+                    titleContentColor = MaterialTheme.colorScheme.onBackground,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onBackground,
+                    actionIconContentColor = MaterialTheme.colorScheme.onBackground
                 )
             )
         }
@@ -97,7 +98,7 @@ fun AddEditGoalScreen(
                     .fillMaxSize()
                     .padding(innerPadding)
                     .padding(16.dp)
-                    .verticalScroll(rememberScrollState()), // Para que el contenido sea scrollable
+                    .verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -109,20 +110,19 @@ fun AddEditGoalScreen(
                     singleLine = true
                 )
 
-                // Dropdown para seleccionar el tipo de meta
                 ExposedDropdownMenuBox(
                     expanded = expandedTypeDropdown,
                     onExpandedChange = { expandedTypeDropdown = !expandedTypeDropdown },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    TextField( // OutlinedTextField puede no funcionar bien dentro de ExposedDropdownMenuBox sin `readOnly = true` y `modifier.menuAnchor()`
-                        value = uiState.targetType.name, // Muestra el nombre del tipo seleccionado
-                        onValueChange = {}, // No se cambia directamente aquí
+                    TextField(
+                        value = uiState.targetType.displayname,
+                        onValueChange = {},
                         readOnly = true,
                         label = { Text("Tipo de Meta") },
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedTypeDropdown) },
                         modifier = Modifier
-                            .menuAnchor() // Importante para que el menú se ancle correctamente
+                            .menuAnchor()
                             .fillMaxWidth()
                     )
                     ExposedDropdownMenu(
@@ -142,7 +142,6 @@ fun AddEditGoalScreen(
                     }
                 }
 
-                // Campos condicionales basados en el tipo de meta
                 when (uiState.targetType) {
                     GoalTargetType.STRENGTH_EXERCISE_WEIGHT -> {
                         OutlinedTextField(
@@ -156,7 +155,7 @@ fun AddEditGoalScreen(
                             value = uiState.targetValue,
                             onValueChange = { viewModel.onTargetValueChange(it) },
                             label = { Text("Peso Objetivo (${uiState.unit})") },
-                            placeholder = {Text("0.0")},
+                            placeholder = { Text("0.0") },
                             modifier = Modifier.fillMaxWidth(),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             singleLine = true
@@ -181,18 +180,15 @@ fun AddEditGoalScreen(
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             singleLine = true
                         )
-                        // Aquí podrías añadir un selector para 'period' (semana/mes) si lo implementas
                     }
-                    // Añadir más casos para otros GoalTargetType si los tienes
                 }
 
-                // Campo para valor inicial (opcional, podría ser pre-llenado)
                 OutlinedTextField(
                     value = uiState.initialValue,
                     onValueChange = { viewModel.onInitialValueChange(it) },
                     label = { Text("Valor Inicial (${uiState.unit}) (Opcional)") },
                     modifier = Modifier.fillMaxWidth(),
-                    placeholder = {Text("0.0")},
+                    placeholder = { Text("0.0") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true
                 )
@@ -210,10 +206,17 @@ fun AddEditGoalScreen(
                 Button(
                     onClick = { viewModel.saveGoal() },
                     modifier = Modifier.fillMaxWidth(),
-                    enabled = !uiState.isSaving // Deshabilitar mientras se guarda
+                    enabled = !uiState.isSaving,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.tertiary,
+                        contentColor = MaterialTheme.colorScheme.onTertiary
+                    )
                 ) {
                     if (uiState.isSaving) {
-                        CircularProgressIndicator(modifier = Modifier.height(24.dp))
+                        CircularProgressIndicator(
+                            modifier = Modifier.height(24.dp),
+                            color = MaterialTheme.colorScheme.onTertiary
+                        )
                     } else {
                         Text(if (uiState.goalId == null) "Crear Meta" else "Actualizar Meta")
                     }
@@ -222,7 +225,3 @@ fun AddEditGoalScreen(
         }
     }
 }
-
-// Función helper para capitalizar palabras para el dropdown (puedes ponerla en un archivo de Utils)
-fun String.capitalizeWords(): String = split(" ").joinToString(" ") { it.lowercase().replaceFirstChar(Char::titlecase) }
-

@@ -1,4 +1,4 @@
-package com.example.gymprogress.ui.screens // O tu paquete
+package com.example.gymprogress.ui.screens
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -8,8 +8,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -21,52 +19,46 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.example.gymprogress.ui.viewmodels.StepsViewModel
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StepsScreen(
-    navController: NavController, // Si la necesitas para algo más
-    viewModel: StepsViewModel = hiltViewModel()
+    navController: NavController,
 ) {
+    val viewModel: StepsViewModel = hiltViewModel()
     val currentSessionSteps by viewModel.currentSessionSteps.collectAsStateWithLifecycle()
     val sensorAvailable by viewModel.sensorAvailable.collectAsStateWithLifecycle()
     val context = LocalContext.current
-
-    // Estado para saber si ya hemos solicitado el permiso
     var permissionRequested by remember { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { isGranted: Boolean ->
         if (isGranted) {
-            // Permiso concedido, intenta iniciar el sensor de nuevo (el ViewModel lo reevaluará)
-            viewModel.startStepCountingSession() // O una función que reintente la inicialización del sensor
-        } else {
-            // Permiso denegado. Muestra un mensaje al usuario.
-            // Puedes usar un Snackbar o un Text en la pantalla.
+            viewModel.startStepCountingSession()
         }
-        permissionRequested = true // Marcar que ya se intentó
+        permissionRequested = true
     }
 
-    // Efecto para iniciar y detener el conteo cuando la pantalla entra/sale de la composición
-    LaunchedEffect(Unit) { // Se ejecuta una vez cuando el Composable entra en la composición
+    DisposableEffect(Unit) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
             ContextCompat.checkSelfPermission(
                 context,
                 Manifest.permission.ACTIVITY_RECOGNITION
             ) != PackageManager.PERMISSION_GRANTED
         ) {
-            if (!permissionRequested) { // Solo pedir una vez automáticamente al entrar
+            if (!permissionRequested) {
                 permissionLauncher.launch(Manifest.permission.ACTIVITY_RECOGNITION)
             }
         } else {
-            // Permiso ya concedido o no necesario (versión < Q)
             viewModel.startStepCountingSession()
         }
-
-     //   onDispose { // Se ejecuta cuando el Composable sale de la composición
+        onDispose {
             viewModel.stopStepCountingSession()
-     //   }
+        }
     }
 
     Scaffold(
@@ -74,11 +66,14 @@ fun StepsScreen(
             TopAppBar(
                 title = { Text("Contador de Pasos") },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    containerColor = MaterialTheme.colorScheme.background,
+                    titleContentColor = MaterialTheme.colorScheme.onBackground,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onBackground,
+                    actionIconContentColor = MaterialTheme.colorScheme.onBackground
                 )
             )
-        }
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { paddingValues ->
         Column(
             modifier = Modifier
@@ -108,7 +103,8 @@ fun StepsScreen(
             } else {
                 Text(
                     text = "Pasos en esta sesión:",
-                    style = MaterialTheme.typography.headlineMedium
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.onBackground
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
@@ -118,9 +114,19 @@ fun StepsScreen(
                     color = MaterialTheme.colorScheme.primary
                 )
                 Spacer(modifier = Modifier.height(32.dp))
+                Button(onClick = {
+                    viewModel.startStepCountingSession()
+                    scope.launch {
+                        snackbarHostState.showSnackbar("Conteo reiniciado")
+                    }
+                }) {
+                    Text("Reiniciar Conteo")
+                }
+                Spacer(modifier = Modifier.height(32.dp))
                 Text(
                     text = "El conteo se reinicia cada vez que entras a esta pantalla y solo cuenta mientras la app está abierta en esta sección.",
-                    style = MaterialTheme.typography.bodySmall
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onBackground
                 )
             }
         }

@@ -2,11 +2,8 @@ package com.example.gymprogress.navigation
 
 import android.os.Build
 import androidx.annotation.RequiresApi
-<<<<<<< Updated upstream
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-=======
->>>>>>> Stashed changes
+import androidx.compose.foundation.layout.padding // Conservar esta importación
+import androidx.compose.material3.Scaffold // Conservar esta importación
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -16,26 +13,24 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.example.gymprogress.ui.components.AppBottomNavigationBar
-import com.example.gymprogress.ui.screens.UnitConverterScreen
+
+// Importaciones de pantallas
 import com.example.gymprogress.ui.screens.DashboardScreen
-import com.example.gymprogress.ui.screens.ExerciseDetailScreen
-import com.example.gymprogress.ui.screens.ExportScreen
-import com.example.gymprogress.ui.screens.HistoryScreen
 import com.example.gymprogress.ui.screens.NewSessionScreen
-import com.example.gymprogress.ui.screens.ProfileScreen
+import com.example.gymprogress.ui.screens.ExerciseDetailScreen
+import com.example.gymprogress.ui.screens.HistoryScreen
 import com.example.gymprogress.ui.screens.ProgressScreen
+import com.example.gymprogress.ui.screens.ExportScreen
 import com.example.gymprogress.ui.screens.SessionDetailScreen
 import com.example.gymprogress.ui.screens.SessionReadOnlyDetailScreen
-<<<<<<< Updated upstream
-import com.example.gymprogress.ui.screens.SplashScreen
-import com.example.gymprogress.ui.screens.AddEditGoalScreen
-import com.example.gymprogress.ui.screens.GoalsScreen
-=======
-import com.example.gymprogress.ui.screens.StepsScreen
->>>>>>> Stashed changes
+import com.example.gymprogress.ui.screens.ProfileScreen
+import com.example.gymprogress.ui.screens.UnitConverterScreen
+import com.example.gymprogress.ui.screens.GoalsScreen // Para Metas
+import com.example.gymprogress.ui.screens.AddEditGoalScreen // Para Añadir/Editar Metas
+import com.example.gymprogress.ui.screens.StepsScreen // Para Pasos
+// import com.example.gymprogress.ui.screens.SplashScreen // Si la usas, descomenta
 
-@RequiresApi(Build.VERSION_CODES.O)
+@RequiresApi(Build.VERSION_CODES.O) // Considera si es necesaria en toda la función o en partes específicas
 @Composable
 fun Navigation() {
     val navController = rememberNavController()
@@ -45,8 +40,9 @@ fun Navigation() {
         Screen.Dashboard.route,
         Screen.NewSession.route,
         Screen.History.route,
-        Screen.GoalsScreen.route, // Añadido GoalsScreen
-        Screen.Progress.route    // Si ProgressScreen también usa BottomNav
+        Screen.GoalsScreen.route,
+        Screen.StepsScreen.route // Añadir StepsScreen aquí si quieres la BottomBar
+        // Screen.Progress.route // Si también quieres la BottomBar en Progreso
     )
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -54,7 +50,6 @@ fun Navigation() {
 
     Scaffold(
         bottomBar = {
-            // Mostrar la barra de navegación inferior solo en las pantallas especificadas
             if (currentRoute != null && currentRoute in screensWithBottomNav) {
                 AppBottomNavigationBar(navController = navController)
             }
@@ -62,7 +57,7 @@ fun Navigation() {
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = Screen.Dashboard.route, // O tu pantalla de inicio deseada
+            startDestination = Screen.Dashboard.route,
             modifier = Modifier.padding(innerPadding)
         ) {
             // Rutas existentes
@@ -96,60 +91,42 @@ fun Navigation() {
             ) {
                 SessionDetailScreen(navController = navController)
             }
+            // Solo una definición para SessionReadOnlyDetail
             composable(
                 route = Screen.SessionReadOnlyDetail.route,
                 arguments = listOf(navArgument(Screen.SessionReadOnlyDetail.SESSION_ID_ARG) { type = NavType.StringType })
             ) {
                 SessionReadOnlyDetailScreen(navController = navController)
             }
+            // Solo una definición para Profile
             composable(route = Screen.Profile.route) {
                 ProfileScreen(navController = navController)
             }
             composable(route = Screen.UnitConverterTool.route) {
                 UnitConverterScreen(navController = navController)
             }
-            // composable(route = Screen.Splash.route) { SplashScreen(navController = navController) } // Si tienes SplashScreen
+            // composable(route = Screen.Splash.route) { SplashScreen(navController = navController) }
 
-            // --- Nuevas Rutas para Metas ---
+            // --- Rutas para Metas ---
             composable(route = Screen.GoalsScreen.route) {
                 GoalsScreen(navController = navController)
             }
             composable(
-                route = Screen.AddEditGoalScreen.route, // Usa la ruta del objeto Screen: "add_edit_goal_screen/{goalId}"
+                route = Screen.AddEditGoalScreen.route,
                 arguments = listOf(
-                    navArgument(Screen.AddEditGoalScreen.GOAL_ID_ARG) { // Usa la constante del objeto Screen
-                        type = NavType.LongType // El tipo del argumento debe ser Long
-                        defaultValue = -1L      // Valor por defecto para indicar una nueva meta
+                    navArgument(Screen.AddEditGoalScreen.GOAL_ID_ARG) {
+                        type = NavType.LongType
+                        defaultValue = -1L
                     }
                 )
             ) {
-                // El ViewModel (GoalViewModel) obtendrá el goalId usando SavedStateHandle,
-                // por lo que no necesitamos pasar `backStackEntry` o el ID explícitamente aquí.
                 AddEditGoalScreen(navController = navController)
             }
-        }
-<<<<<<< Updated upstream
-=======
 
-
-        composable(
-            route = Screen.SessionReadOnlyDetail.route,
-            arguments = listOf(navArgument(Screen.SessionReadOnlyDetail.SESSION_ID_ARG) {
-                type = NavType.StringType
-            })
-        ){
-
-            SessionReadOnlyDetailScreen(navController = navController )
+            // --- Ruta para Pasos ---
+            composable(route = Screen.StepsScreen.route) {
+                StepsScreen(navController = navController)
+            }
         }
-        composable(route = Screen.Profile.route){
-            ProfileScreen(navController = navController)
-        }
-        composable(route = Screen.StepsScreen.route){
-            StepsScreen(navController = navController)
-        }
-
-    }
->>>>>>> Stashed changes
     }
 }
-
