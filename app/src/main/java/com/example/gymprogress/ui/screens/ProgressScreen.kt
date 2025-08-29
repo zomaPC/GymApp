@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.example.gymprogress.ui.components.StatCard
+import com.example.gymprogress.ui.components.VolumeComparisonBars
 import com.example.gymprogress.ui.viewModel.ProgressViewModel
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -75,23 +76,23 @@ fun ProgressScreen(
                 }
             } else {
                 // Gráfico de progreso
-                Text("Gráfico de Progreso", style = MaterialTheme.typography.titleMedium)
+                Text("Volumen Semanal", style = MaterialTheme.typography.titleMedium)
                 Spacer(modifier = Modifier.height(8.dp))
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(200.dp)
-                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text("Gráfico (Volumen Semanal)", style = MaterialTheme.typography.bodyMedium)
-                }
+
+                // Extraemos los datos para las barras
+                val currentWeekVolume = uiState.weeklyVolumeData.lastOrNull()?.second ?: 0
+                val previousWeekVolume = uiState.weeklyVolumeData.dropLast(1).lastOrNull()?.second ?: 0
+
+                // Usamos el componente de barras para una comparación visual
+                VolumeComparisonBars(
+                    currentVolume = currentWeekVolume,
+                    lastVolume = previousWeekVolume,
+                    modifier = Modifier.fillMaxWidth().height(120.dp)
+                )
 
                 Spacer(modifier = Modifier.height(24.dp))
 
                 // Estadísticas
-                val currentWeekVolume = uiState.weeklyVolumeData.lastOrNull()?.second ?: 0
-                val previousWeekVolume = uiState.weeklyVolumeData.dropLast(1).lastOrNull()?.second ?: 0
                 val volumeChangePercentage = if (previousWeekVolume > 0) {
                     ((currentWeekVolume.toDouble() - previousWeekVolume) / previousWeekVolume * 100)
                 } else if (currentWeekVolume > 0) {
@@ -131,7 +132,7 @@ fun ProgressScreen(
                 if (uiState.weeklyVolumeData.isNotEmpty()) {
                     val reversedData: List<Pair<String, Int>> = uiState.weeklyVolumeData.reversed()
                     LazyColumn(modifier = Modifier.weight(1f)) {
-
+                        // Aquí podrías mostrar el detalle semana por semana si lo deseas
                     }
                 } else {
                     Text("No hay historial semanal disponible.")
@@ -140,5 +141,3 @@ fun ProgressScreen(
         }
     }
 }
-
-

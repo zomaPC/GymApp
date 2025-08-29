@@ -51,6 +51,7 @@ import coil.request.ImageRequest
 import com.example.gymprogress.navigation.Screen
 import com.example.gymprogress.ui.components.DetailedSessionCard
 import com.example.gymprogress.ui.components.WeeklyProgressCard
+import com.example.gymprogress.ui.components.VolumeComparisonBars
 import com.example.gymprogress.ui.theme.DarkBlue
 import com.example.gymprogress.ui.theme.LightBlue
 import com.example.gymprogress.ui.theme.MediumBlue
@@ -88,10 +89,10 @@ fun DashboardScreen(
 
                 title = {
                     Text("Mi Progreso",
-                            color = MaterialTheme.colorScheme.onBackground
+                        color = MaterialTheme.colorScheme.onBackground
                     )
 
-                        },
+                },
 
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background,
@@ -104,7 +105,7 @@ fun DashboardScreen(
                         Icon(
                             imageVector = Icons.Filled.SyncAlt,
                             contentDescription = "Conversor de Unidades",
-                            )
+                        )
                     }
 
                     IconButton(onClick = { navController.navigate(Screen.Profile.route) }) {
@@ -115,7 +116,7 @@ fun DashboardScreen(
                             modifier = Modifier
                                 .size(32.dp)
                                 .clip(CircleShape)
-                            .border(1.dp, MaterialTheme.colorScheme.onPrimary, CircleShape),
+                                .border(1.dp, MaterialTheme.colorScheme.onPrimary, CircleShape),
                             contentAlignment = Alignment.Center
                         ){
                             if (showImage) {
@@ -148,7 +149,7 @@ fun DashboardScreen(
             )
         },
 
-    ) { paddingValues ->
+        ) { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -157,12 +158,19 @@ fun DashboardScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-       WeeklyProgressCard(
-           userName = uiState.userName,
-           currentWeekVolume = uiState.currentWeekVolume,
-           lastWeekVolume = uiState.lastWeekVolume,
-           progressPercentage = uiState.progressPercentage
-       )
+            WeeklyProgressCard(
+                userName = uiState.userName,
+                currentWeekVolume = uiState.currentWeekVolume,
+                lastWeekVolume = uiState.lastWeekVolume,
+                progressPercentage = uiState.progressPercentage
+            )
+            // Aquí agregamos las barras de comparación de volumen
+            Spacer(modifier = Modifier.height(8.dp))
+            VolumeComparisonBars(
+                currentVolume = uiState.currentWeekVolume,
+                lastVolume = uiState.lastWeekVolume,
+                modifier = Modifier.fillMaxWidth()
+            )
 
             // Sección de últimas sesiones
             if (uiState.recentSessions.isNotEmpty()) {
@@ -177,7 +185,7 @@ fun DashboardScreen(
                 LazyColumn(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
 
-                ) {
+                    ) {
                     items(uiState.recentSessions, key = { it.id }) { sessionData ->
                         DetailedSessionCard(
                             session = sessionData,

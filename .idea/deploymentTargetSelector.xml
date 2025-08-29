@@ -4,10 +4,10 @@
     <selectionStates>
       <SelectionState runConfigName="Gym Progress">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2025-08-25T22:25:45.634123800Z">
+        <DropdownSelection timestamp="2025-08-28T01:03:55.045708200Z">
           <Target type="DEFAULT_BOOT">
             <handle>
-              <DeviceId pluginId="Default" identifier="serial=192.168.68.124:5555;connection=830b2bce" />
+              <DeviceId pluginId="PhysicalDevice" identifier="serial=c86db0be" />
             </handle>
           </Target>
         </DropdownSelection>
