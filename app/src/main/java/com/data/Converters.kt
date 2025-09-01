@@ -30,10 +30,10 @@ class Converters{
         return date?.time
     }
 
-    // --- TypeConverter para GoalTargetType ---
+
     @TypeConverter
     fun fromGoalTargetType(type: GoalTargetType?): String? {
-        return type?.name // Guarda el nombre del enum como String (ej. "STRENGTH_EXERCISE_WEIGHT")
+        return type?.name
     }
 
     @TypeConverter
@@ -41,10 +41,10 @@ class Converters{
         return name?.let { GoalTargetType.valueOf(it) }
     }
 
-    // --- TypeConverter para GoalPeriod ---
+
     @TypeConverter
     fun fromGoalPeriod(period: GoalPeriod?): String? {
-        return period?.name // Guarda el nombre del enum como String (ej. "CURRENT_WEEK")
+        return period?.name
     }
 
     @TypeConverter

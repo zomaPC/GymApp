@@ -22,7 +22,7 @@ import javax.inject.Inject
 @HiltViewModel
 class SessionReadOnlyDetailViewModel @Inject constructor(
     private val sessionRepository: SessionRepository,
-    savedStateHandle: SavedStateHandle // Renombrado para evitar conflicto con la variable local
+    savedStateHandle: SavedStateHandle
 ): ViewModel() {
     private val _uiState = MutableStateFlow(SessionReadOnlyDetailUiState())
     val uiState: StateFlow<SessionReadOnlyDetailUiState> = _uiState.asStateFlow()
