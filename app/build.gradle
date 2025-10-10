@@ -85,6 +85,7 @@ dependencies {
     implementation libs.protolite.well.known.types
     implementation libs.androidx.adapters
     implementation libs.androidx.media3.common.ktx
+    implementation libs.androidx.compose.material3.material3
     kapt "com.google.dagger:hilt-compiler:$hilt_version"
     implementation 'androidx.hilt:hilt-navigation-compose:1.0.0'
 

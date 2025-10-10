@@ -15,6 +15,9 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
+import com.data.dao.BodyMeasurementDao
+import com.data.entities.BodyMeasurement
+import com.di.migration.MIGRATION_7_8
 
 
 @Module
@@ -28,7 +31,8 @@ object DatabaseModule {
             context.applicationContext,
             AppDatabase::class.java,
             "gym_progress_db"
-        ).fallbackToDestructiveMigration()
+        )
+            .addMigrations(MIGRATION_7_8)
             .build()
     }
     @Provides
@@ -53,6 +57,11 @@ object DatabaseModule {
 fun provideUserPreferencesRepository(@ApplicationContext context: Context): UserPreferencesRepository {
     return UserPreferencesRepository(context)
 }
+    @Provides
+    @Singleton
+    fun provideBodyMeasurementDao(appDatabase: AppDatabase): BodyMeasurementDao {
+        return appDatabase.bodyMeasurementDao()
+    }
     @Provides
     @Singleton
     fun provideGoalDao(appDatabase: AppDatabase): GoalDao {

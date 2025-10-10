@@ -1,0 +1,34 @@
+package com.di.migration
+
+// Puedes poner esto en tu DatabaseModule.kt o en un archivo dedicado a las migraciones.
+// Por ejemplo, en un archivo Migrations.kt dentro de tu paquete com.di o com.data
+
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
+
+
+val MIGRATION_7_8 = object : Migration(7, 8) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+
+        db.execSQL("""
+            CREATE TABLE IF NOT EXISTS `body_measurements` (
+                `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, 
+                `profileId` INTEGER NOT NULL, 
+                `date` INTEGER NOT NULL, 
+                `armCircumference` REAL, 
+                `chestCircumference` REAL, 
+                `waistCircumference` REAL, 
+                `hipCircumference` REAL, 
+                `thighCircumference` REAL, 
+                `calfCircumference` REAL, 
+                `bodyFatPercentage` REAL,
+                FOREIGN KEY(`profileId`) REFERENCES `profile`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+            )
+        """.trimIndent())
+
+
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_body_measurements_profileId_date` ON `body_measurements` (`profileId`, `date`)")
+    }
+}
+
+

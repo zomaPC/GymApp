@@ -11,8 +11,10 @@ import com.data.entities.ExerciseEntity
 import com.data.entities.ExerciseSetEntity
 import com.data.entities.SessionEntity
 import com.data.Converters
+import com.data.dao.BodyMeasurementDao
 import com.data.dao.GoalDao
 import com.data.dao.ProfileDao
+import com.data.entities.BodyMeasurement
 import com.data.entities.Goal
 import com.data.entities.ProfileEntity
 
@@ -23,8 +25,9 @@ import com.data.entities.ProfileEntity
         ExerciseSetEntity::class,
         ProfileEntity::class,
         Goal::class,
+    BodyMeasurement::class
                ],
-    version = 7,
+    version = 8, // antes era la 7
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -33,6 +36,8 @@ abstract class AppDatabase: RoomDatabase(){
     abstract fun exerciseDao(): ExerciseDao
     abstract fun profileDao(): ProfileDao
     abstract fun goalDao(): GoalDao
+    abstract fun bodyMeasurementDao(): BodyMeasurementDao
+
 
 
     companion object{

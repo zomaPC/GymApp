@@ -3,7 +3,6 @@ package com.example.gymprogress.ui.viewModel
 import android.content.Context
 import android.net.Uri
 import android.os.Build
-import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -13,7 +12,7 @@ import com.example.gymprogress.domain.model.Session
 import com.example.gymprogress.domain.repository.SessionRepository
 import com.example.gymprogress.ui.events.NewSessionEvent
 import com.example.gymprogress.ui.state.NewSessionUiState
-import com.example.gymprogress.ui.FileUtils // Asegúrate que la ruta de importación sea correcta
+import com.example.gymprogress.ui.utils.FileUtils // Asegúrate que la ruta de importación sea correcta
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
