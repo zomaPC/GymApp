@@ -12,6 +12,10 @@ data class Session(
     val sessionImageFilePath: String? = null
 ){
     // Cálculo del volumen total de la sesión
-    val totalVolume: Int
-        get() = exercises.sumOf { it.volume }
+    val totalVolume: Double
+        get() = exercises.sumOf { exercise ->
+            exercise.sets.sumOf { set ->
+                (set.weight.toDouble() * set.reps.toDouble()).coerceAtLeast(0.0)
+            }
+        }
 }

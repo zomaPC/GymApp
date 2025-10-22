@@ -11,4 +11,12 @@ data class ExerciseSet(
     val restTime: Int? = null,
     val notes: String? = null,
     var equipmentPhotoUri: String? = null
-    )
+    ){
+    val estimatedOneRepMax: Double?
+        get() {
+            if (reps <= 0 || weight <= 0) return null
+            if (reps == 1) return weight.toDouble()
+            return weight.toDouble() * (1 + (reps / 30.0))
+        }
+}
+

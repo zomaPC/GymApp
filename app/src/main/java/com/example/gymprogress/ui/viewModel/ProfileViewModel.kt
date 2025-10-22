@@ -1,16 +1,22 @@
 package com.example.gymprogress.ui.viewModel
 
+import android.content.ContentValues.TAG
 import android.net.Uri
 import android.os.Build
+import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.data.entities.BodyMeasurement
+import com.example.gymprogress.domain.repository.BodyMeasurementInput
 import com.example.gymprogress.domain.repository.ProfileRepository
 import com.example.gymprogress.ui.state.ProfileUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -24,6 +30,25 @@ class ProfileViewModel @Inject constructor(
 ): ViewModel() {
     private val _uiState = MutableStateFlow(ProfileUiState())
     val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
+
+
+
+    val latestBodyMeasurement: StateFlow<BodyMeasurement?> =
+        profileRepository.latestBodyMeasurement
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000L),
+                initialValue = null
+            )
+
+
+    val bodyMeasurementHistory: StateFlow<List<BodyMeasurement>> =
+        profileRepository.allBodyMeasurements
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000L),
+                initialValue = emptyList()
+            )
 
 
 
@@ -85,17 +110,14 @@ class ProfileViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Calculates the BMI based on weight (kg) and height (cm or m).
-     * Automatically detects if height is in meters (if < 3.0) or centimeters.
-     */
+
     fun calculateBmi(weight: Double?, height: Double?): String? {
         return if (weight != null && height != null && weight > 0 && height > 0) {
             val heightInMeters = if (height < 3.0) {
-                // Assume height is in meters if the value is less than 3.0
+
                 height
             } else {
-                // Assume height is in centimeters and convert to meters
+
                 height / 100.0
             }
             val bmiValue = weight / (heightInMeters * heightInMeters)
@@ -146,6 +168,41 @@ class ProfileViewModel @Inject constructor(
                         errorMessage = "Error al actualizar los detalles del perfil: ${e.message}"
                     )
                 }
+
+            }
+        }
+    }
+
+    // --- NUEVA FUNCIÓN PARA GUARDAR MEDICIONES ---
+    fun saveNewBodyMeasurement(
+        arm: String?,
+        chest: String?,
+        waist: String?,
+        hip: String?,
+        thigh: String?,
+        calf: String?,
+        bodyFat: String?
+    ) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null, saveSuccess = false) }
+            try {
+                val input = BodyMeasurementInput(
+
+                    arm = arm?.takeIf { it.isNotBlank() }?.toDoubleOrNull(),
+                    chest = chest?.takeIf { it.isNotBlank() }?.toDoubleOrNull(),
+                    waist = waist?.takeIf { it.isNotBlank() }?.toDoubleOrNull(),
+                    hip = hip?.takeIf { it.isNotBlank() }?.toDoubleOrNull(),
+                    thigh = thigh?.takeIf { it.isNotBlank() }?.toDoubleOrNull(),
+                    calf = calf?.takeIf { it.isNotBlank() }?.toDoubleOrNull(),
+                    bodyFat = bodyFat?.takeIf { it.isNotBlank() }?.toDoubleOrNull()
+                )
+                profileRepository.saveBodyMeasurement(input)
+                _uiState.update { it.copy(isLoading = false, saveSuccess = true) }
+                Log.d(TAG, "Body measurements saved successfully.")
+            } catch (e: Exception) {
+                val errorMsg = "Error al guardar las mediciones: ${e.message}"
+                _uiState.update { it.copy(isLoading = false, errorMessage = errorMsg) }
+                Log.e(TAG, errorMsg, e)
             }
         }
     }
