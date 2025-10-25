@@ -24,7 +24,10 @@ import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -33,19 +36,21 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarColors
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction.Companion.Done
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
@@ -53,8 +58,6 @@ import com.example.gymprogress.ui.components.DaySelector
 import com.example.gymprogress.ui.components.ExerciseEditCard
 import com.example.gymprogress.ui.events.NewSessionEvent
 import com.example.gymprogress.ui.theme.DarkBlue
-import com.example.gymprogress.ui.theme.LightBlue
-import com.example.gymprogress.ui.theme.MediumBlue
 import com.example.gymprogress.ui.viewModel.NewSessionViewModel
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -67,6 +70,21 @@ fun NewSessionScreen(
     val uiState by viewModel.uiState.collectAsState()
     val keyboardController = LocalSoftwareKeyboardController.current
 
+    val strengthExercises = listOf(
+        "Press Banca Plano", "Press Banca Inclinado", "Sentadilla Libre",
+        "Sentadilla Hack", "Peso Muerto", "Dominadas", "Press Militar", "Hip Thrust", "Curl Barra"
+    ).sorted()
+
+    var exerciseDropdownExpanded by remember { mutableStateOf(false) }
+
+    val filteredExercises = if (uiState.newExerciseName.isBlank()) {
+        emptyList()
+    } else {
+        strengthExercises.filter {
+            it.contains(uiState.newExerciseName, ignoreCase = true)
+        }
+    }
+
     LaunchedEffect(uiState.saveSuccess) {
         if (uiState.saveSuccess) {
             navController.popBackStack()
@@ -76,11 +94,9 @@ fun NewSessionScreen(
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
-            //.navigationBarsPadding()
             .background(MaterialTheme.colorScheme.background),
         topBar = {
             TopAppBar(
-
                 title = {
                     Text(
                         "Nueva Sesión",
@@ -100,7 +116,6 @@ fun NewSessionScreen(
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Volver",
-
                         )
                     }
                 },
@@ -108,8 +123,7 @@ fun NewSessionScreen(
                     IconButton(
                         onClick = { viewModel.onEvent(NewSessionEvent.OnSaveSession) },
                         enabled = uiState.exercises.isNotEmpty() && !uiState.isLoading,
-
-                        ) {
+                    ) {
                         if (uiState.isLoading) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(24.dp),
@@ -119,9 +133,7 @@ fun NewSessionScreen(
                             Icon(
                                 Icons.Default.Save,
                                 contentDescription = "Guardar Sesión",
-
                             )
-
                         }
                     }
                 }
@@ -138,13 +150,11 @@ fun NewSessionScreen(
 
             }
         }
-    )
-    { innerPadding ->
+    ) { innerPadding ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-
         ) {
             Column(
                 modifier = Modifier
@@ -197,24 +207,48 @@ fun NewSessionScreen(
                         modifier = Modifier.padding(2.dp),
                         verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
-                        OutlinedTextField(
-                            value = uiState.newExerciseName,
-                            onValueChange = { name ->
-                                viewModel.onEvent(NewSessionEvent.OnExerciseNameChanged(name))
-                            },
-                            label = { Text("Nombre del Ejercicio") },
-                            modifier = Modifier.fillMaxWidth(),
-                            keyboardOptions = KeyboardOptions(imeAction = Done),
-                            keyboardActions = KeyboardActions(
-                                onDone = {
-                                    keyboardController?.hide()
-                                    if (uiState.newExerciseName.isNotBlank()) {
-                                        viewModel.onEvent(NewSessionEvent.OnAddExercise)
+                        ExposedDropdownMenuBox(
+                            expanded = exerciseDropdownExpanded && filteredExercises.isNotEmpty(),
+                            onExpandedChange = { exerciseDropdownExpanded = !exerciseDropdownExpanded },
+                        ) {
+                            OutlinedTextField(
+                                value = uiState.newExerciseName,
+                                onValueChange = {
+                                    viewModel.onEvent(NewSessionEvent.OnExerciseNameChanged(it))
+                                    exerciseDropdownExpanded = true
+                                },
+                                label = { Text("Nombre del Ejercicio") },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .menuAnchor(),
+                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                                keyboardActions = KeyboardActions(
+                                    onDone = {
+                                        keyboardController?.hide()
+                                        if (uiState.newExerciseName.isNotBlank()) {
+                                            viewModel.onEvent(NewSessionEvent.OnAddExercise)
+                                        }
                                     }
+                                ),
+                                shape = MaterialTheme.shapes.medium,
+                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = exerciseDropdownExpanded) }
+                            )
+
+                            ExposedDropdownMenu(
+                                expanded = exerciseDropdownExpanded && filteredExercises.isNotEmpty(),
+                                onDismissRequest = { exerciseDropdownExpanded = false }
+                            ) {
+                                filteredExercises.forEach { exerciseName ->
+                                    DropdownMenuItem(
+                                        text = { Text(exerciseName) },
+                                        onClick = {
+                                            viewModel.onEvent(NewSessionEvent.OnExerciseNameChanged(exerciseName))
+                                            exerciseDropdownExpanded = false
+                                        }
+                                    )
                                 }
-                            ),
-                            shape = MaterialTheme.shapes.medium
-                        )
+                            }
+                        }
 
                         Button(
                             onClick = {
@@ -242,25 +276,18 @@ fun NewSessionScreen(
                     )
 
                     LazyColumn(
-
                         modifier = Modifier
-
                             .fillMaxWidth()
                             .weight(1f)
                             .padding(horizontal = 6.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
-
-
                     ) {
                         items(
                             items = uiState.exercises,
                             key = { exercise -> exercise.id }
                         ) { exercise ->
-
-
                             ExerciseEditCard(
                                 exercise = exercise,
-
                                 onNotesChanged = { notes ->
                                     viewModel.onEvent(
                                         NewSessionEvent.OnExerciseNotesChanged(
@@ -322,4 +349,4 @@ fun NewSessionScreen(
             }
         }
     }
- }
+}

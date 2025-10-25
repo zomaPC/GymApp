@@ -30,4 +30,7 @@ interface GoalDao {
 
     @Query("SELECT * FROM goals WHERE isAchieved = 1 ORDER BY achievedDate DESC, startDate DESC")
     fun getAchievedGoals(): Flow<List<Goal>>
+
+    @Query("SELECT * FROM goals WHERE exerciseName = :exerciseName AND isAchieved = 0")
+    fun getActiveGoalsByExerciseName(exerciseName: String): Flow<List<Goal>>
 }

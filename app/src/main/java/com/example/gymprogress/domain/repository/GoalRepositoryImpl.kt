@@ -38,4 +38,8 @@ class GoalRepositoryImpl @Inject constructor(
     override fun getAchievedGoals(): Flow<List<Goal>> {
         return goalDao.getAchievedGoals()
     }
+
+    override fun getActiveGoalsByExerciseName(exerciseName: String): Flow<List<Goal>> {
+        return goalDao.getActiveGoalsByExerciseName(exerciseName)
+    }
 }
