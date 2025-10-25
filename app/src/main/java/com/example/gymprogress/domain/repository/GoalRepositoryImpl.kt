@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import javax.inject.Singleton
 
-@Singleton // O el scope que uses para repositorios
+@Singleton
 class GoalRepositoryImpl @Inject constructor(
     private val goalDao: GoalDao
 ) : GoalRepository {
@@ -37,5 +37,9 @@ class GoalRepositoryImpl @Inject constructor(
 
     override fun getAchievedGoals(): Flow<List<Goal>> {
         return goalDao.getAchievedGoals()
+    }
+
+    override fun getActiveGoalsByExerciseName(exerciseName: String): Flow<List<Goal>> {
+        return goalDao.getActiveGoalsByExerciseName(exerciseName)
     }
 }

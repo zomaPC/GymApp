@@ -9,7 +9,7 @@ import com.data.utils.DateConverter
 import java.util.Date
 
 @Entity(tableName = "goals")
-@TypeConverters(DateConverter::class) // Asegúrate de que apunte a tu clase de Converters unificada
+@TypeConverters(DateConverter::class)
 data class Goal(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
@@ -21,15 +21,15 @@ data class Goal(
     val targetValue: Double,
     val unit: String,
 
-    val initialValue: Double = 0.0,  // <--- CORREGIDO (si quieres consistencia con ViewModel)
+    val initialValue: Double = 0.0,
     var currentValue: Double = 0.0,
 
     val startDate: Date,
-    val targetDate: Date? = null,     // <--- CORREGIDO
+    val targetDate: Date? = null,
     var period: GoalPeriod? = null,
 
-    var isAchieved: Boolean = false,  // <--- CORREGIDO
-    var achievedDate: Date? = null,   // <--- CORREGIDO
+    var isAchieved: Boolean = false,
+    var achievedDate: Date? = null,
 
     val notes: String? = null
 )

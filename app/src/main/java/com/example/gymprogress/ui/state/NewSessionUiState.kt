@@ -1,10 +1,10 @@
 package com.example.gymprogress.ui.state
 
 import com.example.gymprogress.domain.model.Exercise
-
-// Estados de la UI
+import java.util.UUID
 
 data class NewSessionUiState(
+    val id: String = UUID.randomUUID().toString(),
     val selectedDay: String = "Lunes",
     val sessionNotes: String = "",
     val newExerciseName: String = "",

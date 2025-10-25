@@ -11,4 +11,5 @@ interface GoalRepository {
     fun getAllGoals(): Flow<List<Goal>>
     fun getActiveGoals(): Flow<List<Goal>>
     fun getAchievedGoals(): Flow<List<Goal>>
+    fun getActiveGoalsByExerciseName(exerciseName: String): Flow<List<Goal>>
 }

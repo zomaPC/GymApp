@@ -6,9 +6,9 @@ sealed class Screen (val route: String){
     object Dashboard : Screen("dashboard_screen")
     object NewSession : Screen("new_session_screen")
 
-    object ExerciseDetail : Screen("exercise_detail_screen/{sessionId}/{exerciseId}") { // Corregido el formato
+    object ExerciseDetail : Screen("exercise_detail_screen/{sessionId}/{exerciseId}") {
         const val SESSION_ID_ARG =
-            "sessionId" // Por convención, nombres de args en minúscula camelCase
+            "sessionId"
         const val EXERCISE_ID_ARG = "exerciseId"
         fun createRoute(sessionId: String, exerciseId: String) =
             "exercise_detail_screen/$sessionId/$exerciseId"

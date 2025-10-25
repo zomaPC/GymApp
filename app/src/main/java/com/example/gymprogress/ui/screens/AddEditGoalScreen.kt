@@ -53,6 +53,11 @@ fun AddEditGoalScreen(
 ) {
     val uiState by viewModel.addEditGoalUiState.collectAsStateWithLifecycle()
     var expandedTypeDropdown by remember { mutableStateOf(false) }
+    val strengthExercises = listOf(
+        "Press Banca Plano", "Press Banca Inclinado", "Sentadilla Libre",
+        "Sentadilla Hack", "Peso Muerto", "Dominadas", "Press Militar", "Hip Thrust", "Curl Barra"
+    ).sorted()
+
 
     LaunchedEffect(uiState.saveSuccess) {
         if (uiState.saveSuccess) {
@@ -144,13 +149,40 @@ fun AddEditGoalScreen(
 
                 when (uiState.targetType) {
                     GoalTargetType.STRENGTH_EXERCISE_WEIGHT -> {
-                        OutlinedTextField(
-                            value = uiState.exerciseName,
-                            onValueChange = { viewModel.onExerciseNameChange(it) },
-                            label = { Text("Nombre del Ejercicio") },
-                            modifier = Modifier.fillMaxWidth(),
-                            singleLine = true
-                        )
+                        var strengthExerciseDropdownExpanded by remember { mutableStateOf(false) }
+
+                        ExposedDropdownMenuBox(
+                            expanded = strengthExerciseDropdownExpanded,
+                            onExpandedChange = { strengthExerciseDropdownExpanded = !strengthExerciseDropdownExpanded },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            TextField(
+                                value = uiState.exerciseName,
+                                onValueChange = {},
+                                readOnly = true,
+                                label = { Text("Nombre del Ejercicio") },
+                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = strengthExerciseDropdownExpanded) },
+                                modifier = Modifier
+                                    .menuAnchor()
+                                    .fillMaxWidth()
+                            )
+                            ExposedDropdownMenu(
+                                expanded = strengthExerciseDropdownExpanded,
+                                onDismissRequest = { strengthExerciseDropdownExpanded = false },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                strengthExercises.forEach { exerciseName ->
+                                    DropdownMenuItem(
+                                        text = { Text(exerciseName) },
+                                        onClick = {
+                                            viewModel.onExerciseNameChange(exerciseName)
+                                            strengthExerciseDropdownExpanded = false
+                                        }
+                                    )
+                                }
+                            }
+                        }
+
                         OutlinedTextField(
                             value = uiState.targetValue,
                             onValueChange = { viewModel.onTargetValueChange(it) },
