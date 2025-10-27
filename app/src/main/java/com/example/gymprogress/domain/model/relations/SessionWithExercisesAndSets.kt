@@ -2,9 +2,9 @@ package com.example.gymprogress.domain.model.relations
 
 import androidx.room.Embedded
 import androidx.room.Relation
-import com.data.entities.ExerciseEntity
-import com.data.entities.ExerciseSetEntity
-import com.data.entities.SessionEntity
+import com.example.gymprogress.data.entities.ExerciseEntity
+import com.example.gymprogress.data.entities.ExerciseSetEntity
+import com.example.gymprogress.data.entities.SessionEntity
 import com.example.gymprogress.domain.model.Exercise
 import com.example.gymprogress.domain.model.ExerciseSet
 import com.example.gymprogress.domain.model.Session

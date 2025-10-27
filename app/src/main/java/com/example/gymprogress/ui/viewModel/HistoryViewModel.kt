@@ -1,9 +1,7 @@
 package com.example.gymprogress.ui.viewModel
 
-// import com.example.gymprogress.domain.model.Exercise // Ya no es necesario si Session contiene Exercises
-// import com.example.gymprogress.domain.model.ExerciseSet // Ya no es necesario
+
 import android.os.Build
-import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -28,10 +26,10 @@ import java.time.format.DateTimeParseException
 import java.time.temporal.TemporalAdjusters
 import javax.inject.Inject
 
-@RequiresApi(Build.VERSION_CODES.O) // Si usas LocalDate extensivamente en el ViewModel
+@RequiresApi(Build.VERSION_CODES.O)
 @HiltViewModel
 class HistoryViewModel @Inject constructor(
-    private val sessionRepository: SessionRepository // <-- Inyecta el Repositorio
+    private val sessionRepository: SessionRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HistoryUiState())

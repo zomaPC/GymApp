@@ -1,22 +1,22 @@
-package com.data
+package com.example.gymprogress.data
 
 import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
-import com.data.dao.ExerciseDao
-import com.data.dao.SessionDao
-import com.data.entities.ExerciseEntity
-import com.data.entities.ExerciseSetEntity
-import com.data.entities.SessionEntity
-import com.data.Converters
-import com.data.dao.BodyMeasurementDao
-import com.data.dao.GoalDao
-import com.data.dao.ProfileDao
-import com.data.entities.BodyMeasurement
-import com.data.entities.Goal
-import com.data.entities.ProfileEntity
+
+import com.example.gymprogress.data.dao.BodyMeasurementDao
+import com.example.gymprogress.data.dao.ExerciseDao
+import com.example.gymprogress.data.dao.GoalDao
+import com.example.gymprogress.data.dao.ProfileDao
+import com.example.gymprogress.data.dao.SessionDao
+import com.example.gymprogress.data.entities.BodyMeasurement
+import com.example.gymprogress.data.entities.ExerciseEntity
+import com.example.gymprogress.data.entities.ExerciseSetEntity
+import com.example.gymprogress.data.entities.Goal
+import com.example.gymprogress.data.entities.ProfileEntity
+import com.example.gymprogress.data.entities.SessionEntity
 
 @Database(
     entities = [

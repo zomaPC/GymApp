@@ -3,8 +3,8 @@ package com.example.gymprogress.ui.state
 import android.os.Build
 import androidx.annotation.RequiresApi
 import com.example.gymprogress.domain.model.Exercise
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
+import org.threeten.bp.LocalDate
+import org.threeten.bp.format.DateTimeFormatter
 
 data class SessionDetailUiState @RequiresApi(Build.VERSION_CODES.O) constructor(
     val sessionId: String? = null,

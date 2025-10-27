@@ -2,7 +2,6 @@ package com.example.gymprogress.ui.screens
 
 import android.net.Uri
 import android.os.Build
-import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -53,7 +52,6 @@ import coil.compose.AsyncImage
 import com.example.gymprogress.ui.components.ExerciseItem
 import com.example.gymprogress.ui.viewModel.SessionDetailViewModel
 import java.io.File
-
 
 
 @RequiresApi(Build.VERSION_CODES.O)

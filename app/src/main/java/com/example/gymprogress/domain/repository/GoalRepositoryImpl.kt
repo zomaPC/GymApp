@@ -1,7 +1,7 @@
 package com.example.gymprogress.domain.repository
 
-import com.data.dao.GoalDao
-import com.data.entities.Goal
+import com.example.gymprogress.data.dao.GoalDao
+import com.example.gymprogress.data.entities.Goal
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import javax.inject.Singleton

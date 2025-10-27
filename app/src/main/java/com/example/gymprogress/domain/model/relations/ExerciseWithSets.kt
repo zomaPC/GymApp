@@ -2,8 +2,8 @@ package com.example.gymprogress.domain.model.relations
 
 import androidx.room.Embedded
 import androidx.room.Relation
-import com.data.entities.ExerciseEntity
-import com.data.entities.ExerciseSetEntity
+import com.example.gymprogress.data.entities.ExerciseEntity
+import com.example.gymprogress.data.entities.ExerciseSetEntity
 
 data class ExerciseWithSets(
     @Embedded val exercise: ExerciseEntity,

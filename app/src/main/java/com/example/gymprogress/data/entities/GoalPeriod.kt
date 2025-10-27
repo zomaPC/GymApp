@@ -1,4 +1,4 @@
-package com.data.entities
+package com.example.gymprogress.data.entities
 
 enum class GoalPeriod {
     CURRENT_WEEK,

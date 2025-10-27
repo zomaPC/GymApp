@@ -7,7 +7,7 @@ import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.data.entities.BodyMeasurement
+import com.example.gymprogress.data.entities.BodyMeasurement
 import com.example.gymprogress.domain.repository.BodyMeasurementInput
 import com.example.gymprogress.domain.repository.ProfileRepository
 import com.example.gymprogress.ui.state.ProfileUiState
@@ -20,7 +20,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-
 
 
 @RequiresApi(Build.VERSION_CODES.O)

@@ -26,8 +26,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.data.entities.Goal
-import com.data.entities.GoalTargetType
+import com.example.gymprogress.data.entities.Goal
+import com.example.gymprogress.data.entities.GoalTargetType
 
 @OptIn(ExperimentalMaterial3Api::class) // Para Card
 @Composable

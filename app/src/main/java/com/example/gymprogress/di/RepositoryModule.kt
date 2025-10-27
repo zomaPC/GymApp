@@ -1,4 +1,4 @@
-package com.di
+package com.example.gymprogress.di
 
 import com.example.gymprogress.domain.repository.GoalRepository
 import com.example.gymprogress.domain.repository.GoalRepositoryImpl

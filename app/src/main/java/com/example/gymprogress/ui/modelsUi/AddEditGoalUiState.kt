@@ -1,7 +1,6 @@
 package com.example.gymprogress.ui.modelsUi
 
-import com.data.entities.GoalTargetType
-import com.data.utils.WeightUnit
+import com.example.gymprogress.data.entities.GoalTargetType
 
 data class AddEditGoalUiState(
     val goalId: Long? = null,

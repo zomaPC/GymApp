@@ -1,4 +1,4 @@
-package com.data.utils
+package com.example.gymprogress.data.utils
 
 object UnitConverter {
     private const val  KG_TO_LBS_FACTOR = 2.20468

@@ -1,4 +1,4 @@
-package com.data.entities
+package com.example.gymprogress.data.entities
 
 import android.os.Build
 import android.util.Log

@@ -1,6 +1,6 @@
 package com.example.gymprogress.ui.state
 
-import com.data.entities.Goal
+import com.example.gymprogress.data.entities.Goal
 
 data class GoalsUiState(
     val activeGoals: List<Goal> = emptyList(),

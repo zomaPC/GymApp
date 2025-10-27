@@ -9,7 +9,7 @@
 
 	<application
 		android:enableOnBackInvokedCallback="true"
-		android:name="com.App"
+		android:name="com.example.gymprogress.App"
 		android:allowBackup="true"
 		android:screenOrientation="portrait"
 		android:dataExtractionRules="@xml/data_extraction_rules"

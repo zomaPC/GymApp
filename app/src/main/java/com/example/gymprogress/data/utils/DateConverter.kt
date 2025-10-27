@@ -1,4 +1,4 @@
-package com.data.utils
+package com.example.gymprogress.data.utils
 
 import android.os.Build
 import androidx.annotation.RequiresApi

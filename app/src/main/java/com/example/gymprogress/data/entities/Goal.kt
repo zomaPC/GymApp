@@ -1,11 +1,10 @@
-package com.data.entities
+package com.example.gymprogress.data.entities
 
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import androidx.room.TypeConverter
 import androidx.room.TypeConverters
-import com.data.utils.DateConverter
+import com.example.gymprogress.data.utils.DateConverter
 import java.util.Date
 
 @Entity(tableName = "goals")

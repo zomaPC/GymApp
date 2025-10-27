@@ -1,13 +1,14 @@
-package com.di
+package com.example.gymprogress.di
 
 import android.content.Context
 import androidx.room.Room
-import com.data.AppDatabase
-import com.data.dao.ExerciseDao
-import com.data.dao.GoalDao
-import com.data.dao.SessionDao
-import com.example.gymprogress.domain.repository.GoalRepository
-import com.example.gymprogress.domain.repository.GoalRepositoryImpl
+import com.example.gymprogress.data.AppDatabase
+import com.example.gymprogress.data.dao.BodyMeasurementDao
+import com.example.gymprogress.data.dao.ExerciseDao
+import com.example.gymprogress.data.dao.GoalDao
+import com.example.gymprogress.data.dao.ProfileDao
+import com.example.gymprogress.data.dao.SessionDao
+
 import com.example.gymprogress.domain.repository.UserPreferencesRepository
 import dagger.Module
 import dagger.Provides
@@ -15,9 +16,8 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
-import com.data.dao.BodyMeasurementDao
-import com.data.entities.BodyMeasurement
-import com.di.migration.MIGRATION_7_8
+
+import com.example.gymprogress.di.migration.MIGRATION_7_8
 
 
 @Module
@@ -37,7 +37,7 @@ object DatabaseModule {
     }
     @Provides
     @Singleton
-    fun provideProfileDao(appDatabase: AppDatabase): com.data.dao.ProfileDao {
+    fun provideProfileDao(appDatabase: AppDatabase): ProfileDao {
         return appDatabase.profileDao()
     }
 

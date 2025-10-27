@@ -1,11 +1,11 @@
-package com.data.dao
+package com.example.gymprogress.data.dao
 
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
-import com.data.entities.Goal
+import com.example.gymprogress.data.entities.Goal
 import kotlinx.coroutines.flow.Flow
 
 @Dao

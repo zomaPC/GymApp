@@ -7,10 +7,10 @@ import androidx.annotation.OptIn
 import androidx.annotation.RequiresApi
 import androidx.media3.common.util.Log
 import androidx.media3.common.util.UnstableApi
-import com.data.dao.BodyMeasurementDao
-import com.data.dao.ProfileDao
-import com.data.entities.BodyMeasurement
-import com.data.entities.ProfileEntity
+import com.example.gymprogress.data.dao.BodyMeasurementDao
+import com.example.gymprogress.data.dao.ProfileDao
+import com.example.gymprogress.data.entities.BodyMeasurement
+import com.example.gymprogress.data.entities.ProfileEntity
 import com.example.gymprogress.ui.utils.FileUtils
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow

@@ -1,6 +1,5 @@
 package com.example.gymprogress.ui.screens
 
-import android.R
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
@@ -9,7 +8,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -22,7 +20,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.SyncAlt
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -57,13 +54,15 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.example.gymprogress.navigation.Screen
 import com.example.gymprogress.ui.components.DetailedSessionCard
-import com.example.gymprogress.ui.components.WeeklyProgressCard
 import com.example.gymprogress.ui.components.VolumeComparisonBars
+import com.example.gymprogress.ui.components.WeeklyProgressCard
 import com.example.gymprogress.ui.theme.DarkBlue
-import com.example.gymprogress.ui.theme.LightBlue
 import com.example.gymprogress.ui.theme.MediumBlue
 import com.example.gymprogress.ui.viewModel.DashboardViewModel
 import kotlinx.coroutines.launch
+import com.example.gymprogress.R
+
+
 
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -73,7 +72,9 @@ fun DashboardScreen(
     navController: NavController,
     viewModel: DashboardViewModel = hiltViewModel()
 
+
 ) {
+
     val uiState = viewModel.uiState.collectAsState().value
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
@@ -162,8 +163,8 @@ fun DashboardScreen(
                                         model = ImageRequest.Builder(LocalContext.current)
                                             .data(imageUriString)
                                             .crossfade(true)
-                                            .placeholder(drawableResId = R.drawable.ic_menu_camera)
-                                            .error(drawableResId = R.drawable.ic_menu_camera)
+                                            .placeholder(drawableResId = android.R.drawable.ic_menu_camera)
+                                            .error(drawableResId = android.R.drawable.ic_menu_camera)
                                             .build(),
                                         contentDescription = "Perfil",
                                         modifier = Modifier

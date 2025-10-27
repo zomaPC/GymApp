@@ -1,4 +1,4 @@
-package com.di.migration
+package com.example.gymprogress.di.migration
 
 // Puedes poner esto en tu DatabaseModule.kt o en un archivo dedicado a las migraciones.
 // Por ejemplo, en un archivo Migrations.kt dentro de tu paquete com.di o com.data

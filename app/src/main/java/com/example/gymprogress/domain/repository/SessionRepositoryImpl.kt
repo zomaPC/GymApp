@@ -1,15 +1,16 @@
 package com.example.gymprogress.domain.repository
 
 import android.os.Build
-import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.room.withTransaction
-import com.data.AppDatabase
-import com.data.dao.ExerciseDao
-import com.data.dao.SessionDao
-import com.data.entities.toExerciseEntity
-import com.data.entities.toExerciseSetEntity
-import com.data.entities.toSessionEntity
+import com.example.gymprogress.data.AppDatabase
+import com.example.gymprogress.data.dao.ExerciseDao
+import com.example.gymprogress.data.dao.SessionDao
+import com.example.gymprogress.data.entities.ExerciseEntity
+import com.example.gymprogress.data.entities.ExerciseSetEntity
+import com.example.gymprogress.data.entities.toExerciseEntity
+import com.example.gymprogress.data.entities.toExerciseSetEntity
+import com.example.gymprogress.data.entities.toSessionEntity
 import com.example.gymprogress.domain.model.Session
 import com.example.gymprogress.domain.model.relations.toDomainModel
 import kotlinx.coroutines.flow.Flow
@@ -23,7 +24,7 @@ class SessionRepositoryImpl @Inject constructor(
     private val sessionDao: SessionDao,
     private val exerciseDao: ExerciseDao,
 
-) : SessionRepository {
+    ) : SessionRepository {
 
     @RequiresApi(Build.VERSION_CODES.O)
     override suspend fun getSessionsForWeek(dateInWeek: LocalDate): Flow<List<Session>> {
@@ -112,8 +113,8 @@ class SessionRepositoryImpl @Inject constructor(
         val sessionEntity = session.toSessionEntity()
 
 
-        val newExerciseEntities = mutableListOf<com.data.entities.ExerciseEntity>()
-        val newExerciseSetEntities = mutableListOf<com.data.entities.ExerciseSetEntity>()
+        val newExerciseEntities = mutableListOf<ExerciseEntity>()
+        val newExerciseSetEntities = mutableListOf<ExerciseSetEntity>()
 
         session.exercises.forEach { domainExercise ->
             val exerciseEntity = domainExercise.toExerciseEntity(sessionEntity.id)
@@ -165,8 +166,8 @@ class SessionRepositoryImpl @Inject constructor(
     override suspend fun insertSession(session: Session) {
         val sessionEntity = session.toSessionEntity()
 
-        val exerciseEntitiesToInsert = mutableListOf<com.data.entities.ExerciseEntity>()
-        val exerciseSetEntitiesToInsert = mutableListOf<com.data.entities.ExerciseSetEntity>()
+        val exerciseEntitiesToInsert = mutableListOf<ExerciseEntity>()
+        val exerciseSetEntitiesToInsert = mutableListOf<ExerciseSetEntity>()
 
         session.exercises.forEach { domainExercise ->
             val exerciseEntity = domainExercise.toExerciseEntity(sessionEntity.id)

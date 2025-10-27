@@ -1,4 +1,4 @@
-package com.data.dao
+package com.example.gymprogress.data.dao
 
 import androidx.room.Dao
 import androidx.room.Insert
@@ -6,9 +6,9 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
-import com.data.entities.ExerciseEntity
-import com.data.entities.ExerciseSetEntity
-import com.data.entities.SessionEntity
+import com.example.gymprogress.data.entities.ExerciseEntity
+import com.example.gymprogress.data.entities.ExerciseSetEntity
+import com.example.gymprogress.data.entities.SessionEntity
 import com.example.gymprogress.domain.model.relations.SessionWithExercisesAndSets
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate

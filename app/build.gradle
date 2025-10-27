@@ -8,17 +8,17 @@ plugins {
 }
 
 android {
-    namespace 'com.example.practicaapipulpi'
+    namespace 'com.example.gymprogress'
     compileSdk 35
 
     defaultConfig {
-        applicationId "com.example.practicaapipulpi"
+        applicationId "com.example.gymprogress"
         minSdk 24
         targetSdk 35
         versionCode 1
         versionName "1.0"
 
-        testInstrumentationRunner "com.example.practicaapipulpi.InstrumentationTestRunner"
+        testInstrumentationRunner "com.example.gymprogress.InstrumentationTestRunner"
     }
 
     buildTypes {
@@ -30,6 +30,7 @@ android {
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_11
         targetCompatibility JavaVersion.VERSION_11
+
     }
     kotlinOptions {
         jvmTarget = '11'
@@ -86,6 +87,7 @@ dependencies {
     implementation libs.androidx.adapters
     implementation libs.androidx.media3.common.ktx
     implementation libs.androidx.compose.material3.material3
+    implementation libs.play.services.fitness
     kapt "com.google.dagger:hilt-compiler:$hilt_version"
     implementation 'androidx.hilt:hilt-navigation-compose:1.0.0'
 
@@ -108,10 +110,9 @@ dependencies {
     testImplementation "app.cash.turbine:turbine:1.2.0"
     //truth
     testImplementation "com.google.truth:truth:1.4.4"
-    // Versiones (actualízalas según necesites)
+
     //extencion de Incons
-    implementation("androidx.compose.material:material-icons-core:1.6.0") // O la versión más reciente
-    implementation("androidx.compose.material:material-icons-extended:1.6.0") // O la ve
+    implementation("androidx.compose.material:material-icons-extended:1.7.8") // O la ve
 
 //Room
     def room_version = "2.6.0"
@@ -131,6 +132,10 @@ dependencies {
     kspAndroidTest "com.google.dagger:hilt-android-compiler:2.56.2"
 
     implementation("androidx.datastore:datastore-preferences:1.1.1")
+
+    //Java Time
+    implementation "com.jakewharton.threetenabp:threetenabp:1.4.6"
+
 
 }
 

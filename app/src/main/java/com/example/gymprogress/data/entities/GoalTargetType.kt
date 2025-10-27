@@ -1,4 +1,4 @@
-package com.data.entities
+package com.example.gymprogress.data.entities
 
 enum class GoalTargetType(val displayname: String) {
     STRENGTH_EXERCISE_WEIGHT("Fuerza - peso en Ejercicio"),

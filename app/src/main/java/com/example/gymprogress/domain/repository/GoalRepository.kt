@@ -1,6 +1,6 @@
 package com.example.gymprogress.domain.repository
 
-import com.data.entities.Goal
+import com.example.gymprogress.data.entities.Goal
 import kotlinx.coroutines.flow.Flow
 
 interface GoalRepository {

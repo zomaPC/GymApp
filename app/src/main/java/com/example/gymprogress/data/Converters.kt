@@ -1,10 +1,10 @@
-package com.data
+package com.example.gymprogress.data
 
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.room.TypeConverter
-import com.data.entities.GoalPeriod
-import com.data.entities.GoalTargetType
+import com.example.gymprogress.data.entities.GoalPeriod
+import com.example.gymprogress.data.entities.GoalTargetType
 import java.time.LocalDate
 import java.util.Date
 

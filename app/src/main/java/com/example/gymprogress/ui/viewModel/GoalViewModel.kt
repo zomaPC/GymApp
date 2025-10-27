@@ -1,11 +1,8 @@
 package com.example.gymprogress.ui.viewModel
 
-import androidx.activity.result.launch
-import androidx.compose.animation.core.copy
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.data.entities.Goal
-import com.data.entities.GoalTargetType
+import com.example.gymprogress.data.entities.GoalTargetType
 import com.example.gymprogress.domain.repository.GoalRepository
 import com.example.gymprogress.ui.modelsUi.AddEditGoalUiState
 import com.example.gymprogress.ui.state.GoalsUiState
@@ -28,13 +25,13 @@ private val goalRepository: GoalRepository): ViewModel() {
     private val _isLoading = MutableStateFlow(true)
 
 
-    val activeGoals: StateFlow<List<Goal>> = goalRepository.getActiveGoals()
+    val activeGoals: StateFlow<List<com.example.gymprogress.data.entities.Goal>> = goalRepository.getActiveGoals()
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
         )
-    val achievedGoals: StateFlow<List<Goal>> = goalRepository.getAchievedGoals()
+    val achievedGoals: StateFlow<List<com.example.gymprogress.data.entities.Goal>> = goalRepository.getAchievedGoals()
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
@@ -137,7 +134,7 @@ private val goalRepository: GoalRepository): ViewModel() {
 
         _addEditGoalUiState.value = currentState.copy(isSaving = true, saveSuccess = false)
 
-        val goalToSave = Goal(
+        val goalToSave = com.example.gymprogress.data.entities.Goal(
             id = currentState.goalId ?: 0L,
             description = currentState.description,
             targetType = currentState.targetType,

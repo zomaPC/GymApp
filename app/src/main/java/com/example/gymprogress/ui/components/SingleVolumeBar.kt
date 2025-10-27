@@ -1,6 +1,6 @@
 package com.example.gymprogress.ui.components
 
-import android.R
+
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
