@@ -93,12 +93,12 @@ fun DashboardScreen(
             ModalDrawerSheet {
                 Spacer(modifier = Modifier.height(12.dp))
                 NavigationDrawerItem(
-                    label = { Text("Item 1") },
+                    label = { Text("1 RM") },
                     selected = false,
-                    onClick = { /*TODO*/ }
+                    onClick = { navController.navigate(Screen.RMScreen.route) }
                 )
                 NavigationDrawerItem(
-                    label = { Text("Item 2") },
+                    label = { Text("PR") },
                     selected = false,
                     onClick = { /*TODO*/ }
                 )

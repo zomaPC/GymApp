@@ -37,6 +37,8 @@ sealed class Screen (val route: String){
         fun createRoute(goalId: Long?) = "add_edit_goal_screen/${goalId?: -1L}"
     }
     object StepsScreen : Screen("steps_screen")
+    object RMScreen : Screen("rms_screen")
+
 
 }
 

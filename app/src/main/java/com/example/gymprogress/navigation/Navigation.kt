@@ -27,7 +27,7 @@ import com.example.gymprogress.ui.screens.SessionDetailScreen
 import com.example.gymprogress.ui.screens.SessionReadOnlyDetailScreen
 import com.example.gymprogress.ui.screens.StepsScreen
 import com.example.gymprogress.ui.screens.UnitConverterScreen
-
+import com.example.gymprogress.ui.screens.RmScreen
 
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -123,6 +123,9 @@ fun Navigation() {
 
             composable(route = Screen.StepsScreen.route) {
                 StepsScreen(navController = navController)
+            }
+            composable(route = Screen.RMScreen.route) {
+                RmScreen(navController = navController)
             }
         }
     }
