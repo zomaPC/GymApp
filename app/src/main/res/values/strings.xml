@@ -1,3 +1,12 @@
 <resources>
     <string name="app_name">GymProgress</string>
+    <string name="rm_calculation_screen_title">Cálculo de 1Rm</string>
+    <string name="rm_calculation_screen_header">Protocolo de Calentamiento para tu 1RM de %s Kg </string>
+    <array name="rm_calculation_screen_table_headers">
+        <item>Serie</item>
+        <item>Peso (kg)</item>
+        <item>Reps</item>
+        <item>Descanso</item>
+        <item>Notas</item>
+    </array>
 </resources>

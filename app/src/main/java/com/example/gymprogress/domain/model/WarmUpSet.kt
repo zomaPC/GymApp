@@ -1,4 +1,4 @@
-package com.example.gymprogress.ui.modelsUi
+package com.example.gymprogress.domain.model
 
 data class WarmUpSet(
     val series: String,
