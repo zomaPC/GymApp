@@ -1,18 +1,21 @@
 package com.example.gymprogress.di
 
+import com.example.gymprogress.domain.usecase.CalculateOneRmUseCase
 import com.example.gymprogress.domain.usecase.RmCalculationUseCase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
-import dagger.hilt.components.SingletonComponent
+import dagger.hilt.android.components.ViewModelComponent
 import javax.inject.Singleton
 
 @Module
-@InstallIn(SingletonComponent::class)
-object SingletonScopedModule {
+@InstallIn(ViewModelComponent::class)
+object ViewModelScopedModule {
 
     @Provides
-    @Singleton
     fun provideRmCalculationUseCase(): RmCalculationUseCase = RmCalculationUseCase()
+
+    @Provides
+    fun provideCalculateOneRmUseCase(): CalculateOneRmUseCase = CalculateOneRmUseCase()
 
 }

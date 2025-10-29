@@ -2,6 +2,7 @@ package com.example.gymprogress.ui.viewModel.rmcalculation
 
 import androidx.annotation.ArrayRes
 import androidx.annotation.StringRes
+import com.example.gymprogress.domain.model.OneRmResult
 import com.example.gymprogress.domain.model.WarmUpSet
 
 data class RmCalculationScreenState(
@@ -9,12 +10,26 @@ data class RmCalculationScreenState(
     @StringRes val header: Int,
     @ArrayRes val tableHeaders: Int,
     val tableRows: List<WarmUpSet>,
-    val state: State
+    val state: State,
+
+    val weightInput: String = "0",
+    val repsInput: String = "0",
+
+    val oneRmResult: OneRmResult = OneRmResult(),
+    val hasCalculated: Boolean = false
 )
 
 sealed class State() {
     object Loading : State()
     object Idle : State()
-    class Error(val message: String) : State()
+    class Error(
+        val message: String? = null ,
+        @StringRes val messageId: Int? = null
+    ) : State()
     object Success : State()
+}
+sealed class RmCalculationScreenEvent{
+    data class OnWeightChange(val weight: String) : RmCalculationScreenEvent()
+    data class OnRepsChange(val reps: String) : RmCalculationScreenEvent()
+    object OnCalculateClick : RmCalculationScreenEvent()
 }

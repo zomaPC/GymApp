@@ -3,6 +3,7 @@ package com.example.gymprogress.ui.viewModel.rmcalculation
 import androidx.lifecycle.viewModelScope
 import com.example.gymprogress.ui.viewModel.StateMachineViewModel
 import com.example.gymprogress.R
+import com.example.gymprogress.domain.usecase.CalculateOneRmUseCase
 import com.example.gymprogress.domain.usecase.RmCalculationUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
@@ -10,15 +11,15 @@ import javax.inject.Inject
 
 @HiltViewModel
 class RmCalculationViewModel @Inject constructor(
-    private val rmCalculationUseCase: RmCalculationUseCase
+    private val rmCalculationUseCase: RmCalculationUseCase,
+    private val calculationUseCase: CalculateOneRmUseCase
 ) : StateMachineViewModel<RmCalculationScreenState>(
     initialState = RmCalculationScreenState(
         screenTitle = R.string.rm_calculation_screen_title,
         header = R.string.rm_calculation_screen_header,
         tableHeaders = R.array.rm_calculation_screen_table_headers,
         tableRows = emptyList(),
-        state = State.Idle
-
+        state = State.Idle,
     )
 ) {
     init {
@@ -34,4 +35,52 @@ class RmCalculationViewModel @Inject constructor(
             }
         }
     }
+
+    fun onEven(event: RmCalculationScreenEvent) {
+        when (event) {
+            is RmCalculationScreenEvent.OnCalculateClick -> onCalculateClick()
+            is RmCalculationScreenEvent.OnRepsChange -> onRepsChange(event.reps)
+            is RmCalculationScreenEvent.OnWeightChange -> onWeightChange(event.weight)
+        }
+    }
+
+    fun onWeightChange(weight: String) {
+        setState(
+            state.value.copy(
+                weightInput = weight
+            )
+        )
+    }
+
+    fun onRepsChange(reps: String) {
+        setState(
+            state.value.copy(
+                repsInput = reps
+            )
+        )
+    }
+    fun onCalculateClick(){
+        viewModelScope.launch {
+            calculationUseCase(
+                state.value.weightInput.toInt() to state.value.repsInput.toInt()
+            ).onSuccess { result ->
+                setState(
+                    state.value.copy(
+                        state = State.Success,
+                        oneRmResult = result,
+
+                    )
+                )
+            }
+                .onFailure {
+                    setState(
+                        state.value.copy(
+                            state = State.Error(messageId = R.string.rm_calculation_screen_one_error_text)
+                        )
+                    )
+
+                }
+        }
+    }
+
 }

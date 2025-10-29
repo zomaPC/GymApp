@@ -9,4 +9,5 @@
         <item>Descanso</item>
         <item>Notas</item>
     </array>
+    <string name="rm_calculation_screen_one_error_text">Error al calcular Rm</string>
 </resources>

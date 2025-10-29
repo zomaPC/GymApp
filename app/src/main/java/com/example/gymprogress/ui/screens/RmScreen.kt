@@ -2,13 +2,18 @@ package com.example.gymprogress.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -24,6 +29,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.example.gymprogress.ui.components.WarmUpProtocolTable
 import com.example.gymprogress.domain.model.WarmUpSet
+import com.example.gymprogress.ui.viewModel.rmcalculation.RmCalculationScreenEvent
 import com.example.gymprogress.ui.viewModel.rmcalculation.RmCalculationViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -74,11 +80,42 @@ fun RmScreen(
             Column(
                 modifier = Modifier.padding(16.dp)
             ) {
+
+                OutlinedTextField(
+                    value = state.weightInput,
+                    onValueChange = {
+                        rmCalculationViewModel.onEven(RmCalculationScreenEvent.OnWeightChange(it))
+                    },
+                    label = { Text("Peso levantado (kg)") },
+
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+
+                OutlinedTextField(
+                    value = state.repsInput,
+                    onValueChange = { rmCalculationViewModel.onEven(RmCalculationScreenEvent.OnRepsChange(it)) },
+                    label = { Text("Repeticiones realizadas") },
+
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+                Button(
+                    onClick = {
+                        rmCalculationViewModel.onEven(RmCalculationScreenEvent.OnCalculateClick)
+                    },
+
+                ) {
+                  Text("Calcular 1RM")
+                }
+                Spacer(modifier = Modifier.height(24.dp))
+
+
+
                 Text(
                     text = stringResource(state.header,"80"),
                     style = MaterialTheme.typography.headlineMedium,
                     modifier = Modifier.padding(bottom = 16.dp)
                 )
+
                 WarmUpProtocolTable(
                     warmUpSets = state.tableRows,
                     headers = context.resources.getStringArray(state.tableHeaders).toList()
