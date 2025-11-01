@@ -28,7 +28,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.example.gymprogress.ui.components.WarmUpProtocolTable
-import com.example.gymprogress.domain.model.WarmUpSet
 import com.example.gymprogress.ui.viewModel.rmcalculation.RmCalculationScreenEvent
 import com.example.gymprogress.ui.viewModel.rmcalculation.RmCalculationViewModel
 
@@ -88,7 +87,7 @@ fun RmScreen(
                     },
                     label = { Text("Peso levantado (kg)") },
 
-                )
+                    )
                 Spacer(modifier = Modifier.height(16.dp))
 
                 OutlinedTextField(
@@ -96,22 +95,32 @@ fun RmScreen(
                     onValueChange = { rmCalculationViewModel.onEven(RmCalculationScreenEvent.OnRepsChange(it)) },
                     label = { Text("Repeticiones realizadas") },
 
-                )
+                    )
                 Spacer(modifier = Modifier.height(16.dp))
                 Button(
                     onClick = {
                         rmCalculationViewModel.onEven(RmCalculationScreenEvent.OnCalculateClick)
                     },
 
-                ) {
-                  Text("Calcular 1RM")
+                    ) {
+                    Text("Calcular 1RM")
                 }
+                Spacer(modifier = Modifier.height(16.dp))
+
+                if (state.hasCalculated) {
+                    Text("Fórmula Brzycki: ${state.oneRmResult.brzycki} kg")
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text("Fórmula Epley: ${state.oneRmResult.epley} kg")
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text("Fórmula O'Conner: ${state.oneRmResult.oConner} kg")
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text("1RM Promedio Estimado: ${state.oneRmResult.average} kg", style = MaterialTheme.typography.titleMedium)
+                }
+
                 Spacer(modifier = Modifier.height(24.dp))
 
-
-
                 Text(
-                    text = stringResource(state.header,"80"),
+                    text = stringResource(state.header, state.oneRmResult.average),
                     style = MaterialTheme.typography.headlineMedium,
                     modifier = Modifier.padding(bottom = 16.dp)
                 )

@@ -68,7 +68,7 @@ class RmCalculationViewModel @Inject constructor(
                     state.value.copy(
                         state = State.Success,
                         oneRmResult = result,
-
+                        hasCalculated = true
                     )
                 )
             }
