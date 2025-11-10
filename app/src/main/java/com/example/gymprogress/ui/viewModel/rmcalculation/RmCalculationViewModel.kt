@@ -23,15 +23,10 @@ class RmCalculationViewModel @Inject constructor(
     )
 ) {
     init {
+
         viewModelScope.launch {
-            setState(state.value.copy(state = State.Loading))
             rmCalculationUseCase(70.0).onSuccess {
-                setState(
-                    state.value.copy(
-                        state = State.Success,
-                        tableRows = it
-                    )
-                )
+                setState(state.value.copy(tableRows = it))
             }
         }
     }
@@ -45,42 +40,36 @@ class RmCalculationViewModel @Inject constructor(
     }
 
     fun onWeightChange(weight: String) {
-        setState(
-            state.value.copy(
-                weightInput = weight
-            )
-        )
+        setState(state.value.copy(weightInput = weight))
     }
 
     fun onRepsChange(reps: String) {
-        setState(
-            state.value.copy(
-                repsInput = reps
-            )
-        )
+        setState(state.value.copy(repsInput = reps))
     }
-    fun onCalculateClick(){
+
+    fun onCalculateClick() {
         viewModelScope.launch {
             calculationUseCase(
                 state.value.weightInput.toInt() to state.value.repsInput.toInt()
             ).onSuccess { result ->
+
+                rmCalculationUseCase(result.average.toDouble()).onSuccess { newTableRows ->
+                    setState(
+                        state.value.copy(
+                            state = State.Success,
+                            oneRmResult = result,      // Actualizamos el resultado del 1RM
+                            tableRows = newTableRows,  // Actualizamos las filas de la tabla
+                            hasCalculated = true
+                        )
+                    )
+                }
+            }.onFailure {
                 setState(
                     state.value.copy(
-                        state = State.Success,
-                        oneRmResult = result,
-                        hasCalculated = true
+                        state = State.Error(messageId = R.string.rm_calculation_screen_one_error_text)
                     )
                 )
             }
-                .onFailure {
-                    setState(
-                        state.value.copy(
-                            state = State.Error(messageId = R.string.rm_calculation_screen_one_error_text)
-                        )
-                    )
-
-                }
         }
     }
-
 }

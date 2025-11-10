@@ -20,7 +20,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.SyncAlt
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -60,9 +59,6 @@ import com.example.gymprogress.ui.theme.DarkBlue
 import com.example.gymprogress.ui.theme.MediumBlue
 import com.example.gymprogress.ui.viewModel.DashboardViewModel
 import kotlinx.coroutines.launch
-import com.example.gymprogress.R
-
-
 
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -101,8 +97,19 @@ fun DashboardScreen(
                 NavigationDrawerItem(
                     label = { Text("PR") },
                     selected = false,
-                    onClick = { /*TODO*/ }
+                    onClick = { navController.navigate(Screen.PrScreen.route) }
                 )
+                NavigationDrawerItem(
+                    label = { Text("Conversor") },
+                    selected = false,
+                    onClick = { navController.navigate(Screen.UnitConverterTool.route) }
+                )
+                NavigationDrawerItem(
+                    label = { Text("Metas") },
+                    selected = false,
+                    onClick = { navController.navigate(Screen.GoalsScreen.route) }
+                )
+                ///BottomNavItem("Metas", Icons.Filled.Flag, Screen.GoalsScreen.route), // Ícono de Bandera para Metas
             }
         }
     ) {
@@ -115,7 +122,8 @@ fun DashboardScreen(
             topBar = {
                 TopAppBar(
                     title = {
-                        Text("Mi Progreso",
+                        Text(
+                            "Mi Progreso",
                             color = MaterialTheme.colorScheme.onBackground
                         )
                     },
@@ -140,24 +148,19 @@ fun DashboardScreen(
                         actionIconContentColor = MaterialTheme.colorScheme.onBackground
                     ),
                     actions = {
-                        IconButton(onClick = {navController.navigate(Screen.UnitConverterTool.route)}) {
-                            Icon(
-                                imageVector = Icons.Filled.SyncAlt,
-                                contentDescription = "Conversor de Unidades",
-                            )
-                        }
-
-                        IconButton(onClick = { navController.navigate(Screen.Profile.route) }) {
+                        IconButton(onClick = { navController.navigate(Screen.Profile.route) },
+                            modifier = Modifier.padding(end = 20.dp)
+                            ) {
                             val imageUriString = uiState.profileImageUri
                             val showImage = imageUriString != null
 
                             Box(
                                 modifier = Modifier
-                                    .size(32.dp)
+                                    .size(40.dp)
                                     .clip(CircleShape)
-                                    .border(1.dp, MaterialTheme.colorScheme.onPrimary, CircleShape),
+                                    .border(2.dp, MaterialTheme.colorScheme.onPrimary, CircleShape),
                                 contentAlignment = Alignment.Center
-                            ){
+                            ) {
                                 if (showImage) {
                                     AsyncImage(
                                         model = ImageRequest.Builder(LocalContext.current)
@@ -169,11 +172,11 @@ fun DashboardScreen(
                                         contentDescription = "Perfil",
                                         modifier = Modifier
                                             .fillMaxSize()
-                                            .border(1.dp, Color.White,CircleShape),
+                                            .border(1.dp, Color.White, CircleShape),
                                         contentScale = ContentScale.Crop
                                     )
 
-                                }else{
+                                } else {
                                     Icon(
                                         Icons.Filled.AccountCircle,
                                         contentDescription = "Perfil",
@@ -203,7 +206,7 @@ fun DashboardScreen(
                     lastWeekVolume = uiState.lastWeekVolume,
                     progressPercentage = uiState.progressPercentage
                 )
-                // Aquí agregamos las barras de comparación de volumen
+
                 Spacer(modifier = Modifier.height(8.dp))
                 VolumeComparisonBars(
                     currentVolume = uiState.currentWeekVolume,
@@ -211,7 +214,7 @@ fun DashboardScreen(
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                // Sección de últimas sesiones
+
                 if (uiState.recentSessions.isNotEmpty()) {
                     Text(
                         text = "Últimas sesiones",
@@ -229,7 +232,11 @@ fun DashboardScreen(
                             DetailedSessionCard(
                                 session = sessionData,
                                 onClick = {
-                                    navController.navigate(Screen.SessionDetail.createRoute(sessionData.id))
+                                    navController.navigate(
+                                        Screen.SessionDetail.createRoute(
+                                            sessionData.id
+                                        )
+                                    )
                                 },
                                 showExercisePhotos = false,
                                 showExerciseDetails = false

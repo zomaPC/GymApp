@@ -38,6 +38,7 @@ sealed class Screen (val route: String){
     }
     object StepsScreen : Screen("steps_screen")
     object RMScreen : Screen("rms_screen")
+    object PrScreen : Screen("pr_screen")
 
 
 }

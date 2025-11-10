@@ -1,22 +1,53 @@
 package com.example.gymprogress.domain.usecase
 
 import com.example.gymprogress.domain.model.WarmUpSet
+import kotlin.math.roundToInt
 
 class RmCalculationUseCase : UseCase<Double, List<WarmUpSet>>() {
+
+    private fun roundToNearestFive(number: Double): Int {
+        return (number / 5.0).roundToInt() * 5
+    }
+
     override suspend fun execute(input: Double): List<WarmUpSet> {
 
+        val barWeight = 20
         return listOf(
             WarmUpSet(
-                "1",
-                "${(input * 0.2).toInt()} (solo barra)",
-                "10-12",
-                "60 s",
-                "Calentamiento ligero"
+                series = "1",
+                weight = "$barWeight kg",
+                reps = "10-12",
+                rest = "60 s",
+                notes = "Solo la barra"
             ),
-            WarmUpSet("2", "${(input * 0.4).toInt()}", "8", "90 s", "Enfoque en la técnica"),
-            WarmUpSet("3", "${(input * 0.6).toInt()}", "5", "120 s", "Aumenta la intensidad"),
-            WarmUpSet("4", "${(input * 0.8).toInt()}", "3", "180 s", "Peso considerable"),
-            WarmUpSet("5", "${(input * 0.9).toInt()}", "1", "240 s", "Aproximación final")
+            WarmUpSet(
+                series = "2",
+                weight = "${roundToNearestFive(input * 0.5)} kg",
+                reps = "8",
+                rest = "90 s",
+                notes = "Primera serie con peso"
+            ),
+            WarmUpSet(
+                series = "3",
+                weight = "${roundToNearestFive(input * 0.65)} kg",
+                reps = "5",
+                rest = "120 s",
+                notes = "Aumentando la carga"
+            ),
+            WarmUpSet(
+                series = "4",
+                weight = "${roundToNearestFive(input * 0.8)} kg",
+                reps = "3",
+                rest = "180 s",
+                notes = "Serie pesada"
+            ),
+            WarmUpSet(
+                series = "5",
+                weight = "${roundToNearestFive(input * 0.9)} kg",
+                reps = "1",
+                rest = "240 s",
+                notes = "Aproximación al 1RM"
+            )
         )
     }
 }

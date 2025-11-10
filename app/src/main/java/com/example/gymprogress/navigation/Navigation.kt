@@ -23,6 +23,7 @@ import com.example.gymprogress.ui.screens.HistoryScreen
 import com.example.gymprogress.ui.screens.NewSessionScreen
 import com.example.gymprogress.ui.screens.ProfileScreen
 import com.example.gymprogress.ui.screens.ProgressScreen
+import com.example.gymprogress.ui.screens.PrScreen
 import com.example.gymprogress.ui.screens.SessionDetailScreen
 import com.example.gymprogress.ui.screens.SessionReadOnlyDetailScreen
 import com.example.gymprogress.ui.screens.StepsScreen
@@ -126,6 +127,9 @@ fun Navigation() {
             }
             composable(route = Screen.RMScreen.route) {
                 RmScreen(navController = navController)
+            }
+            composable(route = Screen.PrScreen.route) {
+                PrScreen(navController = navController)
             }
         }
     }

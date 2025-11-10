@@ -29,7 +29,6 @@ fun AppBottomNavigationBar(navController: NavController) {
         BottomNavItem("Home", Icons.Filled.Home, Screen.Dashboard.route), // Usando Dashboard como ícono para Home/Dashboard
         BottomNavItem("Sesión", Icons.Filled.FitnessCenter, Screen.NewSession.route),
         BottomNavItem("Historial", Icons.Filled.History, Screen.History.route),
-        BottomNavItem("Metas", Icons.Filled.Flag, Screen.GoalsScreen.route), // Ícono de Bandera para Metas
         BottomNavItem("Pasos", Icons.Filled.DirectionsWalk, Screen.StepsScreen.route) // Nuevo ítem de Pasos
 
     )

@@ -45,10 +45,9 @@ fun AppBottomNavigationBar(
 
     // Lista de ítems definida localmente
     val items = listOf(
-        BottomNavItem("Dashboard", Icons.Filled.Dashboard, Screen.Dashboard.route),
+        BottomNavItem("Home", Icons.Filled.Dashboard, Screen.Dashboard.route),
         BottomNavItem("Nueva Sesión", Icons.Filled.FitnessCenter, Screen.NewSession.route),
         BottomNavItem("Historial", Icons.Filled.History, Screen.History.route),
-        BottomNavItem("Metas", Icons.Filled.Flag, Screen.GoalsScreen.route),
         BottomNavItem("Pasos", Icons.Filled.DirectionsWalk, Screen.StepsScreen.route)
     )
 
