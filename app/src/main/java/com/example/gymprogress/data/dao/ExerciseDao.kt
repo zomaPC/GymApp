@@ -29,13 +29,13 @@ interface ExerciseDao {
     @Update
     suspend fun updateExercise(exercise: ExerciseEntity)
 
-@Transaction
+    @Transaction
     @Query("SELECT * FROM exercises WHERE sessionId = :sessionId ORDER BY name ASC")
     fun getExercisesWithSetsForSession(sessionId: String): Flow<List<ExerciseWithSets>>
 
     @Transaction
     @Query("SELECT * FROM exercises WHERE id = :exerciseId ")
-     fun getExerciseWithSetsById(exerciseId: String): Flow<ExerciseWithSets?>
+    fun getExerciseWithSetsById(exerciseId: String): Flow<ExerciseWithSets?>
 
 
     @Query("DELETE FROM exercises WHERE id = :exerciseId")

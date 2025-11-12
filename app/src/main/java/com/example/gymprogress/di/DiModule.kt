@@ -8,7 +8,8 @@ import com.example.gymprogress.data.dao.ExerciseDao
 import com.example.gymprogress.data.dao.GoalDao
 import com.example.gymprogress.data.dao.ProfileDao
 import com.example.gymprogress.data.dao.SessionDao
-
+import com.example.gymprogress.data.repository.ExerciseRepository
+import com.example.gymprogress.data.repository.ExerciseRepositoryImpl
 import com.example.gymprogress.domain.repository.UserPreferencesRepository
 import dagger.Module
 import dagger.Provides
@@ -52,11 +53,11 @@ object DatabaseModule {
     fun provideExerciseDao(appDatabase: AppDatabase): ExerciseDao {
         return appDatabase.exerciseDao()
     }
-@Singleton
-@Provides
-fun provideUserPreferencesRepository(@ApplicationContext context: Context): UserPreferencesRepository {
-    return UserPreferencesRepository(context)
-}
+    @Singleton
+    @Provides
+    fun provideUserPreferencesRepository(@ApplicationContext context: Context): UserPreferencesRepository {
+        return UserPreferencesRepository(context)
+    }
     @Provides
     @Singleton
     fun provideBodyMeasurementDao(appDatabase: AppDatabase): BodyMeasurementDao {
@@ -67,5 +68,9 @@ fun provideUserPreferencesRepository(@ApplicationContext context: Context): User
     fun provideGoalDao(appDatabase: AppDatabase): GoalDao {
         return appDatabase.goalDao()
     }
+    @Provides
+    @Singleton
+    fun provideExerciseRepository(exerciseDao: ExerciseDao): ExerciseRepository {
+        return ExerciseRepositoryImpl(exerciseDao)
+    }
 }
-

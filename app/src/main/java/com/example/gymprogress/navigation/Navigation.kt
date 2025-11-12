@@ -1,6 +1,5 @@
 package com.example.gymprogress.navigation
 
-
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.padding
@@ -21,21 +20,20 @@ import com.example.gymprogress.ui.screens.ExportScreen
 import com.example.gymprogress.ui.screens.GoalsScreen
 import com.example.gymprogress.ui.screens.HistoryScreen
 import com.example.gymprogress.ui.screens.NewSessionScreen
+import com.example.gymprogress.ui.screens.PrDetailScreen
+import com.example.gymprogress.ui.screens.PrScreen
 import com.example.gymprogress.ui.screens.ProfileScreen
 import com.example.gymprogress.ui.screens.ProgressScreen
-import com.example.gymprogress.ui.screens.PrScreen
+import com.example.gymprogress.ui.screens.RmScreen
 import com.example.gymprogress.ui.screens.SessionDetailScreen
 import com.example.gymprogress.ui.screens.SessionReadOnlyDetailScreen
 import com.example.gymprogress.ui.screens.StepsScreen
 import com.example.gymprogress.ui.screens.UnitConverterScreen
-import com.example.gymprogress.ui.screens.RmScreen
-
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun Navigation() {
     val navController = rememberNavController()
-
 
     val screensWithBottomNav = listOf(
         Screen.Dashboard.route,
@@ -51,7 +49,7 @@ fun Navigation() {
     Scaffold(
         bottomBar = {
             if (currentRoute != null && currentRoute in screensWithBottomNav) {
-                AppBottomNavigationBar(navController = navController)
+                AppBottomNavigationBar(navController = navController) // ¡Línea descomentada!
             }
         }
     ) { innerPadding ->
@@ -60,7 +58,6 @@ fun Navigation() {
             startDestination = Screen.Dashboard.route,
             modifier = Modifier.padding(innerPadding)
         ) {
-            // Rutas existentes
             composable(route = Screen.Dashboard.route) {
                 DashboardScreen(navController = navController)
             }
@@ -91,37 +88,27 @@ fun Navigation() {
             ) {
                 SessionDetailScreen(navController = navController)
             }
-
             composable(
                 route = Screen.SessionReadOnlyDetail.route,
                 arguments = listOf(navArgument(Screen.SessionReadOnlyDetail.SESSION_ID_ARG) { type = NavType.StringType })
             ) {
                 SessionReadOnlyDetailScreen(navController = navController)
             }
-
             composable(route = Screen.Profile.route) {
                 ProfileScreen(navController = navController)
             }
             composable(route = Screen.UnitConverterTool.route) {
                 UnitConverterScreen(navController = navController)
             }
-
             composable(route = Screen.GoalsScreen.route) {
                 GoalsScreen(navController = navController)
             }
             composable(
                 route = Screen.AddEditGoalScreen.route,
-                arguments = listOf(
-                    navArgument(Screen.AddEditGoalScreen.GOAL_ID_ARG) {
-                        type = NavType.LongType
-                        defaultValue = -1L
-                    }
-                )
+                arguments = listOf(navArgument(Screen.AddEditGoalScreen.GOAL_ID_ARG) { type = NavType.LongType; defaultValue = -1L })
             ) {
                 AddEditGoalScreen(navController = navController)
             }
-
-
             composable(route = Screen.StepsScreen.route) {
                 StepsScreen(navController = navController)
             }
@@ -130,6 +117,12 @@ fun Navigation() {
             }
             composable(route = Screen.PrScreen.route) {
                 PrScreen(navController = navController)
+            }
+            composable(
+                route = Screen.PrDetailScreen.route,
+                arguments = listOf(navArgument(Screen.PrDetailScreen.SESSION_ID_ARG) { type = NavType.StringType })
+            ) {
+                PrDetailScreen(navController = navController)
             }
         }
     }

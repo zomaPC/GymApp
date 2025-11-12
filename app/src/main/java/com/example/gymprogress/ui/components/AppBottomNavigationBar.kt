@@ -1,4 +1,4 @@
-package com.example.gymprogress.navigation // O tu paquete
+package com.example.gymprogress.navigation
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -38,7 +38,7 @@ data class BottomNavItem(
 @Composable
 fun AppBottomNavigationBar(
     navController: NavController,
-    modifier: Modifier = Modifier // Mantén el modifier por si lo necesitas
+    modifier: Modifier = Modifier
 ) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
@@ -48,13 +48,13 @@ fun AppBottomNavigationBar(
         BottomNavItem("Home", Icons.Filled.Dashboard, Screen.Dashboard.route),
         BottomNavItem("Nueva Sesión", Icons.Filled.FitnessCenter, Screen.NewSession.route),
         BottomNavItem("Historial", Icons.Filled.History, Screen.History.route),
+        BottomNavItem("Metas", Icons.Filled.Flag, Screen.GoalsScreen.route), // <-- Ítem añadido
         BottomNavItem("Pasos", Icons.Filled.DirectionsWalk, Screen.StepsScreen.route)
     )
 
-    // La lógica de si se muestra o no ya está en Navigation.kt,
-    // así que este Composable simplemente dibuja la barra.
-    Column(modifier = modifier.fillMaxWidth()) { // Usar el modifier aquí
-        HorizontalDivider( // Estilo del archivo ui.components
+
+    Column(modifier = modifier.fillMaxWidth()) {
+        HorizontalDivider(
             thickness = 1.dp,
             color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
         )

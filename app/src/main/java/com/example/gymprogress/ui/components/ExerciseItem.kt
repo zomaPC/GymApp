@@ -35,7 +35,6 @@ fun ExerciseItem(
     onRemoveExercise: () -> Unit
 ) {
     var exerciseNameState by remember { mutableStateOf(exercise.name) }
-    var currentName by remember(exercise.name) { mutableStateOf(exercise.name) }
 
     OutlinedCard {
         Column(modifier = Modifier.padding(16.dp)) {

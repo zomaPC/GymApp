@@ -115,7 +115,6 @@ fun DashboardScreen(
     ) {
         Scaffold(
             modifier = Modifier
-                .fillMaxSize()
                 //.navigationBarsPadding()
                 .background(MaterialTheme.colorScheme.background),
 

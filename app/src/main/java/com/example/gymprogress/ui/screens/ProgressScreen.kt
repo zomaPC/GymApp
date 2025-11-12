@@ -129,7 +129,7 @@ fun ProgressScreen(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 if (uiState.weeklyVolumeData.isNotEmpty()) {
-                    val reversedData: List<Pair<String, Int>> = uiState.weeklyVolumeData.reversed()
+                    uiState.weeklyVolumeData.reversed()
                     LazyColumn(modifier = Modifier.weight(1f)) {
 
                     }

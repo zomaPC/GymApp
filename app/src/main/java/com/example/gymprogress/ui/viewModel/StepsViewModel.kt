@@ -38,11 +38,7 @@ class StepsViewModel(application: Application) : AndroidViewModel(application), 
 
         if (hasPermission) {
             stepCounterSensor = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
-            if (stepCounterSensor == null) {
-                _sensorAvailable.value = false
-            } else {
-                _sensorAvailable.value = true
-            }
+            _sensorAvailable.value = stepCounterSensor != null
         } else {
             _sensorAvailable.value = false
         }
@@ -55,11 +51,7 @@ class StepsViewModel(application: Application) : AndroidViewModel(application), 
                 android.Manifest.permission.ACTIVITY_RECOGNITION
             ) == PackageManager.PERMISSION_GRANTED) {
             stepCounterSensor = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
-            if (stepCounterSensor == null) {
-                _sensorAvailable.value = false
-            } else {
-                _sensorAvailable.value = true
-            }
+            _sensorAvailable.value = stepCounterSensor != null
         }
 
         if (stepCounterSensor != null && !isCounting) {

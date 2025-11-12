@@ -79,20 +79,4 @@ interface SessionDao {
             insertExerciseSetEntities(sets)
         }
     }
-
-
-
-
-    /*@Transaction
-    suspend fun insertSessionWithDetails(
-        session: SessionEntity,
-        exercises: List<ExerciseEntity>,
-        sets: List<ExerciseSetEntity>
-    ){
-        insertSessionWithDetails(session = session)
-    }*/
-
-
-   /* @Query("SELECT * FROM sessions ORDER BY date DESC")
-    fun getAllSessionsOrderedByDateStream(): Flow<List<Session>>*/
 }

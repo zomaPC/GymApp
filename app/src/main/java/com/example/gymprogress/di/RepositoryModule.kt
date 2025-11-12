@@ -20,9 +20,9 @@ abstract class RepositoryModule {
         sessionRepositoryImpl: SessionRepositoryImpl
     ): SessionRepository
 
-@Binds
-@Singleton
-abstract fun bindGoalRepository(
-    goalRepositoryImpl: GoalRepositoryImpl
-): GoalRepository
+    @Binds
+    @Singleton
+    abstract fun bindGoalRepository(
+        goalRepositoryImpl: GoalRepositoryImpl
+    ): GoalRepository
 }
