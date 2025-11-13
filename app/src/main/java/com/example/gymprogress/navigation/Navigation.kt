@@ -39,7 +39,7 @@ fun Navigation() {
         Screen.Dashboard.route,
         Screen.NewSession.route,
         Screen.History.route,
-        Screen.GoalsScreen.route,
+        // Screen.GoalsScreen.route, // Eliminado de la lista
         Screen.StepsScreen.route
     )
 
@@ -49,7 +49,7 @@ fun Navigation() {
     Scaffold(
         bottomBar = {
             if (currentRoute != null && currentRoute in screensWithBottomNav) {
-                AppBottomNavigationBar(navController = navController) // ¡Línea descomentada!
+                AppBottomNavigationBar(navController = navController)
             }
         }
     ) { innerPadding ->

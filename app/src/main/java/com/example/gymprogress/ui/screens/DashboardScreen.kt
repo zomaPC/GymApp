@@ -18,37 +18,28 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.Calculate
+import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalDrawerSheet
-import androidx.compose.material3.ModalNavigationDrawer
-import androidx.compose.material3.NavigationDrawerItem
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberDrawerState
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.SyncAlt
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import androidx.navigation.compose.currentBackStackEntryAsState
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.example.gymprogress.navigation.Screen
@@ -60,6 +51,7 @@ import com.example.gymprogress.ui.theme.MediumBlue
 import com.example.gymprogress.ui.viewModel.DashboardViewModel
 import kotlinx.coroutines.launch
 
+data class DrawerItem(val label: String, val icon: ImageVector, val screenRoute: String)
 
 @RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class)
@@ -67,15 +59,23 @@ import kotlinx.coroutines.launch
 fun DashboardScreen(
     navController: NavController,
     viewModel: DashboardViewModel = hiltViewModel()
-
-
 ) {
-
-    val uiState = viewModel.uiState.collectAsState().value
+    val uiState by viewModel.uiState.collectAsState()
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
 
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentScreen = navBackStackEntry?.destination?.route
 
+    val drawerItems = remember {
+        listOf(
+            DrawerItem("Cálculo de 1RM", Icons.Filled.Calculate, Screen.RMScreen.route),
+            DrawerItem("Récords Personales", Icons.Filled.Star, Screen.PrScreen.route),
+            DrawerItem("Metas", Icons.Filled.Flag, Screen.GoalsScreen.route),
+            DrawerItem("Progreso", Icons.Filled.BarChart, Screen.Progress.route),
+            DrawerItem("Conversor de Unidades", Icons.Filled.SyncAlt, Screen.UnitConverterTool.route) // <-- Añadido
+        )
+    }
 
     if (uiState.isLoading) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -88,56 +88,38 @@ fun DashboardScreen(
         drawerState = drawerState,
         drawerContent = {
             ModalDrawerSheet {
+                Column(modifier = Modifier.padding(12.dp)) {
+                    Text("Herramientas", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 8.dp))
+                }
+                HorizontalDivider()
                 Spacer(modifier = Modifier.height(12.dp))
-                NavigationDrawerItem(
-                    label = { Text("1 RM") },
-                    selected = false,
-                    onClick = { navController.navigate(Screen.RMScreen.route) }
-                )
-                NavigationDrawerItem(
-                    label = { Text("PR") },
-                    selected = false,
-                    onClick = { navController.navigate(Screen.PrScreen.route) }
-                )
-                NavigationDrawerItem(
-                    label = { Text("Conversor") },
-                    selected = false,
-                    onClick = { navController.navigate(Screen.UnitConverterTool.route) }
-                )
-                NavigationDrawerItem(
-                    label = { Text("Metas") },
-                    selected = false,
-                    onClick = { navController.navigate(Screen.GoalsScreen.route) }
-                )
-                ///BottomNavItem("Metas", Icons.Filled.Flag, Screen.GoalsScreen.route), // Ícono de Bandera para Metas
+                drawerItems.forEach { item ->
+                    NavigationDrawerItem(
+                        icon = { Icon(item.icon, contentDescription = item.label) },
+                        label = { Text(item.label) },
+                        selected = item.screenRoute == currentScreen,
+                        onClick = {
+                            scope.launch {
+                                drawerState.close()
+                            }
+                            navController.navigate(item.screenRoute)
+                        },
+                        modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
+                    )
+                }
             }
         }
     ) {
         Scaffold(
-            modifier = Modifier
-                //.navigationBarsPadding()
-                .background(MaterialTheme.colorScheme.background),
-
+            modifier = Modifier.background(MaterialTheme.colorScheme.background),
             topBar = {
                 TopAppBar(
-                    title = {
-                        Text(
-                            "Mi Progreso",
-                            color = MaterialTheme.colorScheme.onBackground
-                        )
-                    },
+                    title = { Text("Mi Progreso", color = MaterialTheme.colorScheme.onBackground) },
                     navigationIcon = {
                         IconButton(onClick = {
-                            scope.launch {
-                                drawerState.apply {
-                                    if (isClosed) open() else close()
-                                }
-                            }
+                            scope.launch { drawerState.open() }
                         }) {
-                            Icon(
-                                imageVector = Icons.Default.Menu,
-                                contentDescription = "Menu"
-                            )
+                            Icon(imageVector = Icons.Default.Menu, contentDescription = "Menu")
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
@@ -147,12 +129,9 @@ fun DashboardScreen(
                         actionIconContentColor = MaterialTheme.colorScheme.onBackground
                     ),
                     actions = {
-                        IconButton(onClick = { navController.navigate(Screen.Profile.route) },
-                            modifier = Modifier.padding(end = 20.dp)
-                            ) {
+                        IconButton(onClick = { navController.navigate(Screen.Profile.route) }, modifier = Modifier.padding(end = 20.dp)) {
                             val imageUriString = uiState.profileImageUri
                             val showImage = imageUriString != null
-
                             Box(
                                 modifier = Modifier
                                     .size(40.dp)
@@ -162,19 +141,11 @@ fun DashboardScreen(
                             ) {
                                 if (showImage) {
                                     AsyncImage(
-                                        model = ImageRequest.Builder(LocalContext.current)
-                                            .data(imageUriString)
-                                            .crossfade(true)
-                                            .placeholder(drawableResId = android.R.drawable.ic_menu_camera)
-                                            .error(drawableResId = android.R.drawable.ic_menu_camera)
-                                            .build(),
+                                        model = ImageRequest.Builder(LocalContext.current).data(imageUriString).crossfade(true).build(),
                                         contentDescription = "Perfil",
-                                        modifier = Modifier
-                                            .fillMaxSize()
-                                            .border(1.dp, Color.White, CircleShape),
+                                        modifier = Modifier.fillMaxSize().border(1.dp, Color.White, CircleShape),
                                         contentScale = ContentScale.Crop
                                     )
-
                                 } else {
                                     Icon(
                                         Icons.Filled.AccountCircle,
@@ -184,13 +155,11 @@ fun DashboardScreen(
                                     )
                                 }
                             }
-
                         }
                     }
                 )
-            },
-
-            ) { paddingValues ->
+            }
+        ) { paddingValues ->
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -205,38 +174,22 @@ fun DashboardScreen(
                     lastWeekVolume = uiState.lastWeekVolume,
                     progressPercentage = uiState.progressPercentage
                 )
-
                 Spacer(modifier = Modifier.height(8.dp))
                 VolumeComparisonBars(
                     currentVolume = uiState.currentWeekVolume,
                     lastVolume = uiState.lastWeekVolume,
                     modifier = Modifier.fillMaxWidth()
                 )
-
-
                 if (uiState.recentSessions.isNotEmpty()) {
                     Text(
                         text = "Últimas sesiones",
-                        style = MaterialTheme.typography.titleLarge.copy(
-                            color = DarkBlue,
-                            fontWeight = FontWeight.Bold
-                        )
+                        style = MaterialTheme.typography.titleLarge.copy(color = DarkBlue, fontWeight = FontWeight.Bold)
                     )
-
-                    LazyColumn(
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-
-                        ) {
+                    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         items(uiState.recentSessions, key = { it.id }) { sessionData ->
                             DetailedSessionCard(
                                 session = sessionData,
-                                onClick = {
-                                    navController.navigate(
-                                        Screen.SessionDetail.createRoute(
-                                            sessionData.id
-                                        )
-                                    )
-                                },
+                                onClick = { navController.navigate(Screen.SessionDetail.createRoute(sessionData.id)) },
                                 showExercisePhotos = false,
                                 showExerciseDetails = false
                             )
@@ -244,46 +197,22 @@ fun DashboardScreen(
                     }
                 } else {
                     Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
+                        modifier = Modifier.fillMaxWidth().weight(1f),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(
-                            "No hay sesiones recientes",
-                            style = MaterialTheme.typography.bodyLarge.copy(
-                                color = Color.Gray
-                            )
-                        )
+                        Text("No hay sesiones recientes", style = MaterialTheme.typography.bodyLarge.copy(color = Color.Gray))
                     }
                 }
-
                 if (uiState.errorMessage != null) {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text(
-                                "Error: ${uiState.errorMessage}",
-                                color = MaterialTheme.colorScheme.error,
-                                style = MaterialTheme.typography.bodyLarge
-                            )
-
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("Error: ${uiState.errorMessage}", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyLarge)
                             Spacer(modifier = Modifier.height(16.dp))
-
                             Button(
                                 onClick = { viewModel.loadWeeklyProgressData() },
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = MediumBlue,
-                                    contentColor = Color.White
-                                ),
+                                colors = ButtonDefaults.buttonColors(containerColor = MediumBlue, contentColor = Color.White),
                                 shape = RoundedCornerShape(8.dp)
-                            ) {
-                                Text("Reintentar")
-                            }
+                            ) { Text("Reintentar") }
                         }
                     }
                 }
