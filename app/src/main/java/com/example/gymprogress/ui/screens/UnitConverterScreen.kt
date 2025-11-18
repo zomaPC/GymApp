@@ -1,9 +1,8 @@
 package com.example.gymprogress.ui.screens
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,6 +24,12 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.airbnb.lottie.compose.LottieAnimation
+import com.airbnb.lottie.compose.LottieCompositionSpec
+import com.airbnb.lottie.compose.LottieConstants
+import com.airbnb.lottie.compose.animateLottieCompositionAsState
+import com.airbnb.lottie.compose.rememberLottieComposition
+import com.example.gymprogress.R
 import com.example.gymprogress.data.utils.UnitConverter
 import java.text.DecimalFormat
 
@@ -39,10 +44,17 @@ fun UnitConverterScreen(navController: NavController) {
     var sourceUnit by remember { mutableStateOf(WeightUnit.KG) }
     var sourceValue by remember { mutableStateOf("") }
     var targetValue by remember { mutableStateOf("") }
-
+    var showRobotDialog by remember { mutableStateOf(false) }
     val decimalFormat = remember { DecimalFormat("#.##") }
 
-    // Efecto que recalcula el resultado cuando el valor o la unidad de origen cambian
+    val robotComposition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.robot))
+    val robotProgress by animateLottieCompositionAsState(
+        composition = robotComposition,
+        iterations = LottieConstants.IterateForever,
+        speed = 1.0f,
+        isPlaying = true
+    )
+
     LaunchedEffect(sourceValue, sourceUnit) {
         val input = sourceValue.toDoubleOrNull()
         targetValue = if (input != null) {
@@ -57,6 +69,7 @@ fun UnitConverterScreen(navController: NavController) {
         }
     }
 
+    // El Scaffold siempre debe ser el elemento principal de la UI
     Scaffold(
         topBar = {
             TopAppBar(
@@ -87,7 +100,6 @@ fun UnitConverterScreen(navController: NavController) {
                 modifier = Modifier.padding(bottom = 8.dp)
             )
 
-            // Campo de Origen (Editable)
             OutlinedTextField(
                 value = sourceValue,
                 onValueChange = { sourceValue = it },
@@ -96,7 +108,13 @@ fun UnitConverterScreen(navController: NavController) {
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
-                suffix = { Text(sourceUnit.name, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary) },
+                suffix = {
+                    Text(
+                        sourceUnit.name,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                },
                 trailingIcon = {
                     if (sourceValue.isNotEmpty()) {
                         IconButton(onClick = { sourceValue = "" }) {
@@ -106,7 +124,6 @@ fun UnitConverterScreen(navController: NavController) {
                 }
             )
 
-            // Botón de Intercambio Animado
             var isRotated by remember { mutableStateOf(false) }
             val rotationAngle by animateFloatAsState(targetValue = if (isRotated) 180f else 0f)
             FilledIconButton(
@@ -126,15 +143,19 @@ fun UnitConverterScreen(navController: NavController) {
                 )
             }
 
-            // Campo de Destino (Solo Lectura)
             OutlinedTextField(
                 value = targetValue,
-                onValueChange = {}, // No se puede cambiar directamente
+                onValueChange = {},
                 readOnly = true,
                 label = { Text(if (sourceUnit == WeightUnit.KG) WeightUnit.LBS.displayName else WeightUnit.KG.displayName) },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
-                suffix = { Text(if (sourceUnit == WeightUnit.KG) WeightUnit.LBS.name else WeightUnit.KG.name, fontWeight = FontWeight.Bold) },
+                suffix = {
+                    Text(
+                        if (sourceUnit == WeightUnit.KG) WeightUnit.LBS.name else WeightUnit.KG.name,
+                        fontWeight = FontWeight.Bold
+                    )
+                },
                 colors = OutlinedTextFieldDefaults.colors(
                     disabledTextColor = MaterialTheme.colorScheme.onSurface,
                     disabledBorderColor = MaterialTheme.colorScheme.outline,
@@ -142,6 +163,30 @@ fun UnitConverterScreen(navController: NavController) {
                     disabledSuffixColor = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             )
+
+            LottieAnimation(
+                composition = robotComposition,
+                progress = { robotProgress },
+                modifier = Modifier
+                    .size(200.dp)
+                    .clickable { showRobotDialog = true }
+            )
         }
+    }
+
+    // El AlertDialog se coloca aquí, fuera del Scaffold, para que se muestre encima
+    if (showRobotDialog) {
+        AlertDialog(
+            onDismissRequest = { showRobotDialog = false },
+            title = { Text("Consejo del Robot") },
+            text = {
+                Text("Intenta oprimir el icono de arriba (↕) para cambiar entre libras y kilogramos")
+            },
+            confirmButton = {
+                Button(onClick = { showRobotDialog = false }) {
+                    Text("Entendido")
+                }
+            }
+        )
     }
 }

@@ -18,8 +18,16 @@ import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import com.airbnb.lottie.compose.LottieAnimation
+import com.airbnb.lottie.compose.LottieCompositionSpec
+import com.airbnb.lottie.compose.LottieConstants
+import com.airbnb.lottie.compose.animateLottieCompositionAsState
+import com.airbnb.lottie.compose.rememberLottieComposition
 import com.example.gymprogress.ui.viewmodels.StepsViewModel
+import com.example.gymprogress.R.raw.heart
 import kotlinx.coroutines.launch
+
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -33,6 +41,18 @@ fun StepsScreen(
     var permissionRequested by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val heartComposition by rememberLottieComposition(LottieCompositionSpec.RawRes(heart))
+    val heartProgress by animateLottieCompositionAsState(
+        composition = heartComposition,
+        iterations = LottieConstants.IterateForever,
+        speed = 1.0f,
+        isPlaying = true
+    )
+
+
+
+
+
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -101,6 +121,14 @@ fun StepsScreen(
                     }
                 }
             } else {
+                // Animación Lottie
+                LottieAnimation(
+                    composition = heartComposition,
+                    progress = { heartProgress },
+                    modifier = Modifier.size(200.dp)
+                )
+                Spacer(modifier = Modifier.height(24.dp))
+
                 Text(
                     text = "Pasos en esta sesión:",
                     style = MaterialTheme.typography.headlineMedium,
@@ -131,4 +159,9 @@ fun StepsScreen(
             }
         }
     }
+}
+
+@Composable
+fun DotLottieAnimation(modifier: Modifier, src: String, autoplay: Boolean, loop: Boolean) {
+    TODO("Not yet implemented")
 }

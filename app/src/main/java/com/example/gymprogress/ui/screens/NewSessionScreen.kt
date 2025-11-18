@@ -54,11 +54,18 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.airbnb.lottie.compose.LottieAnimation
+import com.airbnb.lottie.compose.LottieCompositionSpec
+import com.airbnb.lottie.compose.LottieConstants
+import com.airbnb.lottie.compose.animateLottieCompositionAsState
+import com.airbnb.lottie.compose.rememberLottieComposition
 import com.example.gymprogress.ui.components.DaySelector
 import com.example.gymprogress.ui.components.ExerciseEditCard
 import com.example.gymprogress.ui.events.NewSessionEvent
 import com.example.gymprogress.ui.theme.DarkBlue
 import com.example.gymprogress.ui.viewModel.NewSessionViewModel
+import com.example.gymprogress.R.raw.session
+import com.example.gymprogress.ui.components.SpacerVertical
 
 @RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -69,6 +76,14 @@ fun NewSessionScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val keyboardController = LocalSoftwareKeyboardController.current
+    val sessionComposition by rememberLottieComposition(LottieCompositionSpec.RawRes(session))
+    val sessionRegisterAnimation by animateLottieCompositionAsState(
+        composition = sessionComposition,
+        iterations = LottieConstants.IterateForever,
+        speed = 1.0f,
+        isPlaying = true
+
+    )
 
     val strengthExercises = listOf(
         "Press Banca Plano", "Press Banca Inclinado", "Sentadilla Libre",
@@ -338,15 +353,30 @@ fun NewSessionScreen(
                             .padding(vertical = 16.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(
-                            "Añade tu primer ejercicio para empezar",
-                            style = MaterialTheme.typography.bodyMedium.copy(
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 16.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(
+                                "Añade tu primer ejercicio para empezar",
+                                style = MaterialTheme.typography.bodyMedium.copy(
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                ),
+                                modifier = Modifier.padding(bottom = 16.dp) // Espacio entre texto y animación
                             )
-                        )
+                            LottieAnimation(
+
+                                composition = sessionComposition,
+                                progress = { sessionRegisterAnimation },
+                                modifier = Modifier.size(200.dp)
+                            )
+                        }
+                    }
                     }
                 }
             }
         }
     }
-}
+

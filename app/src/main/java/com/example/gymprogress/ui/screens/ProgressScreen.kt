@@ -30,9 +30,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.airbnb.lottie.compose.LottieAnimation
+import com.airbnb.lottie.compose.LottieCompositionSpec
+import com.airbnb.lottie.compose.LottieConstants
+import com.airbnb.lottie.compose.animateLottieCompositionAsState
+import com.airbnb.lottie.compose.rememberLottieComposition
+import com.example.gymprogress.R.raw.timeline
 import com.example.gymprogress.ui.components.StatCard
 import com.example.gymprogress.ui.components.VolumeComparisonBars
 import com.example.gymprogress.ui.viewModel.ProgressViewModel
+
+
 
 @RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class)
@@ -42,6 +50,14 @@ fun ProgressScreen(
     viewModel: ProgressViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val timeLineComposition by rememberLottieComposition(LottieCompositionSpec.RawRes(timeline))
+     val timeAnimation by animateLottieCompositionAsState(
+     composition = timeLineComposition,
+         iterations = LottieConstants.IterateForever,
+         speed = 1.0f,
+         isPlaying = true
+     )
+
 
     Scaffold(
         topBar = {
@@ -137,6 +153,11 @@ fun ProgressScreen(
                     Text("No hay historial semanal disponible.")
                 }
             }
+            LottieAnimation(
+                composition = timeLineComposition,
+                progress = timeAnimation,
+                modifier = Modifier.fillMaxWidth().height(200.dp)
+            )
         }
     }
 }
