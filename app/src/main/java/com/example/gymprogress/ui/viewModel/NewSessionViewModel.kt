@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Date
 import java.util.UUID
@@ -30,7 +31,7 @@ import javax.inject.Inject
 @HiltViewModel
 class NewSessionViewModel @Inject constructor(
     private val sessionRepository: SessionRepository,
-    private val goalRepository: GoalRepository, // Repositorio de metas inyectado
+    private val goalRepository: GoalRepository,
     @ApplicationContext private val applicationContext: Context
 ) : ViewModel() {
 
@@ -61,7 +62,7 @@ class NewSessionViewModel @Inject constructor(
         }
     }
 
-    // Lógica para actualizar el progreso de la meta de fuerza
+
     @RequiresApi(Build.VERSION_CODES.O)
     private fun updateStrengthGoalProgress(exerciseName: String, newWeight: Int) {
         viewModelScope.launch {
@@ -70,10 +71,17 @@ class NewSessionViewModel @Inject constructor(
             activeGoals?.forEach { goal ->
                 if (newWeight > goal.currentValue) {
                     val goalAchieved = newWeight >= goal.targetValue
+                    
+                    val achievedDateValue = if (goalAchieved) {
+                        Date.from(LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant())
+                    } else {
+                        goal.achievedDate
+                    }
+
                     val updatedGoal = goal.copy(
                         currentValue = newWeight.toFloat().toDouble(),
                         isAchieved = goalAchieved,
-                        achievedDate = (if (goalAchieved) LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE) else goal.achievedDate) as Date?
+                        achievedDate = achievedDateValue
                     )
                     goalRepository.updateGoal(updatedGoal)
                 }
@@ -168,7 +176,7 @@ class NewSessionViewModel @Inject constructor(
             val updatedExercises = currentState.exercises.map { exercise ->
                 if (exercise.id == exerciseId) {
                     val newSets = exercise.sets.toMutableList().apply { this[setIndex] = updatedSet }
-                    // Llama a la lógica de actualización de metas ANTES de actualizar el estado de la UI
+
                     _uiState.value.exercises.find { it.id == exerciseId }?.let {
                         updateStrengthGoalProgress(it.name, updatedSet.weight)
                     }
@@ -212,7 +220,7 @@ class NewSessionViewModel @Inject constructor(
             }
 
             val sessionToSave = Session(
-                id = currentState.id, // Usa el ID del UiState
+                id = currentState.id,
                 day = currentState.selectedDay,
                 date = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE),
                 exercises = currentState.exercises,
@@ -222,7 +230,7 @@ class NewSessionViewModel @Inject constructor(
 
             try {
                 sessionRepository.insertSession(sessionToSave)
-                _uiState.update { NewSessionUiState() } // Resetea el estado para la siguiente sesión
+                _uiState.update { NewSessionUiState() }
             } catch (e: Exception) {
                 _uiState.update { it.copy(isLoading = false, errorMessage = "Error al guardar sesión: ${e.localizedMessage}") }
             }

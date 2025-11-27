@@ -177,7 +177,7 @@ fun NewSessionScreen(
                     .padding(horizontal = 16.dp)
                     .verticalScroll(rememberScrollState())
             ) {
-                // Sección de información básica
+
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -211,7 +211,7 @@ fun NewSessionScreen(
                     )
                 }
 
-                // Sección para añadir ejercicios
+
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
