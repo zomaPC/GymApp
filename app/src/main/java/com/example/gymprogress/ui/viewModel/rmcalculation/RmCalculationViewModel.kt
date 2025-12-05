@@ -1,10 +1,11 @@
 package com.example.gymprogress.ui.viewModel.rmcalculation
 
 import androidx.lifecycle.viewModelScope
-import com.example.gymprogress.ui.viewModel.StateMachineViewModel
 import com.example.gymprogress.R
+import com.example.gymprogress.domain.usecase.CalculateIntensityZonesUseCase
 import com.example.gymprogress.domain.usecase.CalculateOneRmUseCase
 import com.example.gymprogress.domain.usecase.RmCalculationUseCase
+import com.example.gymprogress.ui.viewModel.StateMachineViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -12,7 +13,8 @@ import javax.inject.Inject
 @HiltViewModel
 class RmCalculationViewModel @Inject constructor(
     private val rmCalculationUseCase: RmCalculationUseCase,
-    private val calculationUseCase: CalculateOneRmUseCase
+    private val calculationUseCase: CalculateOneRmUseCase,
+    private val calculateIntensityZonesUseCase: CalculateIntensityZonesUseCase // <-- Inyectado
 ) : StateMachineViewModel<RmCalculationScreenState>(
     initialState = RmCalculationScreenState(
         screenTitle = R.string.rm_calculation_screen_title,
@@ -23,7 +25,6 @@ class RmCalculationViewModel @Inject constructor(
     )
 ) {
     init {
-
         viewModelScope.launch {
             rmCalculationUseCase(70.0).onSuccess {
                 setState(state.value.copy(tableRows = it))
@@ -52,17 +53,22 @@ class RmCalculationViewModel @Inject constructor(
             calculationUseCase(
                 state.value.weightInput.toInt() to state.value.repsInput.toInt()
             ).onSuccess { result ->
+                // Obtenemos el 1RM promedio
+                val oneRm = result.average
 
-                rmCalculationUseCase(result.average.toDouble()).onSuccess { newTableRows ->
-                    setState(
-                        state.value.copy(
-                            state = State.Success,
-                            oneRmResult = result,      // Actualizamos el resultado del 1RM
-                            tableRows = newTableRows,  // Actualizamos las filas de la tabla
-                            hasCalculated = true
-                        )
+                // Calculamos las nuevas tablas con los UseCases
+                val newTableRows = rmCalculationUseCase(oneRm.toDouble()).getOrThrow()
+                val newIntensityZones = calculateIntensityZonesUseCase(oneRm)
+
+                setState(
+                    state.value.copy(
+                        state = State.Success,
+                        oneRmResult = result,
+                        tableRows = newTableRows,
+                        intensityZones = newIntensityZones, // <-- Actualizamos el estado
+                        hasCalculated = true
                     )
-                }
+                )
             }.onFailure {
                 setState(
                     state.value.copy(

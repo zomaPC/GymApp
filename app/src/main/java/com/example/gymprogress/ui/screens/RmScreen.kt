@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import com.example.gymprogress.ui.components.IntensityTable
 import com.example.gymprogress.ui.components.WarmUpProtocolTable
 import com.example.gymprogress.ui.viewModel.rmcalculation.RmCalculationScreenEvent
 import com.example.gymprogress.ui.viewModel.rmcalculation.RmCalculationViewModel
@@ -61,11 +62,11 @@ fun RmScreen(
             modifier = Modifier
                 .padding(paddingValues)
                 .padding(horizontal = 16.dp)
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(0.dp)) // Spacer to push content down
 
-            // Card para la entrada de datos
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 elevation = CardDefaults.cardElevation(4.dp),
@@ -88,14 +89,12 @@ fun RmScreen(
                         onClick = { rmCalculationViewModel.onEven(RmCalculationScreenEvent.OnCalculateClick) },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Calcular 1RM")
+                        Text("Calcular 1RM y Zonas")
                     }
                 }
             }
 
-            // Card para los resultados, solo si se ha calculado
             if (state.hasCalculated) {
-                Spacer(modifier = Modifier.height(24.dp))
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
@@ -110,21 +109,31 @@ fun RmScreen(
                         Text("1RM Promedio Estimado: ${state.oneRmResult.average} kg", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                     }
                 }
+                
+                // Sección de Zonas de Entrenamiento
+                if (state.intensityZones.isNotEmpty()) {
+                    Text(
+                        text = "Zonas de Entrenamiento Sugeridas",
+                        style = MaterialTheme.typography.headlineSmall,
+                        modifier = Modifier.padding(top = 8.dp)
+                    )
+                    state.intensityZones.forEach { (objective, zones) ->
+                        IntensityTable(objective = objective, zones = zones)
+                    }
+                }
+
+                Text(
+                    text = stringResource(state.header, state.oneRmResult.average),
+                    style = MaterialTheme.typography.headlineSmall,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
+                WarmUpProtocolTable(
+                    warmUpSets = state.tableRows,
+                    headers = context.resources.getStringArray(state.tableHeaders).toList(),
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // Tabla de protocolo de calentamiento
-            Text(
-                text = stringResource(state.header, state.oneRmResult.average),
-                style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.padding(bottom = 16.dp)
-            )
-            WarmUpProtocolTable(
-                warmUpSets = state.tableRows,
-                headers = context.resources.getStringArray(state.tableHeaders).toList(),
-                modifier = Modifier.fillMaxWidth()
-            )
             Spacer(modifier = Modifier.height(16.dp))
         }
     }
