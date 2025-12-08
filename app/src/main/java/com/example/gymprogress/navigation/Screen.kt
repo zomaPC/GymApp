@@ -24,7 +24,7 @@ sealed class Screen (val route: String){
     object Profile : Screen("profile_screen")
     object Splash : Screen("splash_screen")
     object Login : Screen("login_screen")
-    object UnitConverterTool : Screen("unit_converter_screen")
+    object UnitConverterTool : Screen("unit_converter_tool")
     object GoalsScreen: Screen("goals_screen")
     object AddEditGoalScreen: Screen("add_edit_goal_screen/{goalId}"){
         const val GOAL_ID_ARG = "goalId"
@@ -37,4 +37,5 @@ sealed class Screen (val route: String){
         const val SESSION_ID_ARG = "sessionId"
         fun createRoute(sessionId: String) = "pr_detail_screen/$sessionId"
     }
+    object RestTimerScreen : Screen("rest_timer_screen") // <-- Añadido
 }

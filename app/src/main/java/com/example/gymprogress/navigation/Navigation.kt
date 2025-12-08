@@ -24,6 +24,7 @@ import com.example.gymprogress.ui.screens.PrDetailScreen
 import com.example.gymprogress.ui.screens.PrScreen
 import com.example.gymprogress.ui.screens.ProfileScreen
 import com.example.gymprogress.ui.screens.ProgressScreen
+import com.example.gymprogress.ui.screens.RestTimerScreen
 import com.example.gymprogress.ui.screens.RmScreen
 import com.example.gymprogress.ui.screens.SessionDetailScreen
 import com.example.gymprogress.ui.screens.SessionReadOnlyDetailScreen
@@ -39,7 +40,6 @@ fun Navigation() {
         Screen.Dashboard.route,
         Screen.NewSession.route,
         Screen.History.route,
-        // Screen.GoalsScreen.route, // Eliminado de la lista
         Screen.StepsScreen.route
     )
 
@@ -123,6 +123,9 @@ fun Navigation() {
                 arguments = listOf(navArgument(Screen.PrDetailScreen.SESSION_ID_ARG) { type = NavType.StringType })
             ) {
                 PrDetailScreen(navController = navController)
+            }
+            composable(route = Screen.RestTimerScreen.route) { // <-- Añadido
+                RestTimerScreen(navController = navController)
             }
         }
     }

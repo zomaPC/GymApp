@@ -18,14 +18,14 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material.icons.filled.SyncAlt
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.SyncAlt
+import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -73,7 +73,8 @@ fun DashboardScreen(
             DrawerItem("Récords Personales", Icons.Filled.Star, Screen.PrScreen.route),
             DrawerItem("Metas", Icons.Filled.Flag, Screen.GoalsScreen.route),
             DrawerItem("Progreso", Icons.Filled.BarChart, Screen.Progress.route),
-            DrawerItem("Conversor de Unidades", Icons.Filled.SyncAlt, Screen.UnitConverterTool.route) // <-- Añadido
+            DrawerItem("Conversor de Unidades", Icons.Filled.SyncAlt, Screen.UnitConverterTool.route),
+            DrawerItem("Temporizador", Icons.Filled.Timer, Screen.RestTimerScreen.route) // <-- Añadido
         )
     }
 
@@ -101,8 +102,8 @@ fun DashboardScreen(
                         onClick = {
                             scope.launch {
                                 drawerState.close()
+                                navController.navigate(item.screenRoute)
                             }
-                            navController.navigate(item.screenRoute)
                         },
                         modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
                     )
