@@ -1,11 +1,13 @@
 package com.example.gymprogress.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -22,6 +24,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -30,6 +34,13 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import com.airbnb.lottie.compose.LottieAnimation
+import com.airbnb.lottie.compose.LottieCompositionSpec
+import com.airbnb.lottie.compose.LottieConstants
+import com.airbnb.lottie.compose.animateLottieCompositionAsState
+import com.airbnb.lottie.compose.rememberLottieComposition
+import com.example.gymprogress.R.raw.weightlifting
+import com.example.gymprogress.ui.components.BilboMethodCard
 import com.example.gymprogress.ui.components.IntensityTable
 import com.example.gymprogress.ui.components.WarmUpProtocolTable
 import com.example.gymprogress.ui.viewModel.rmcalculation.RmCalculationScreenEvent
@@ -44,6 +55,14 @@ fun RmScreen(
 ) {
     val state = rmCalculationViewModel.state.collectAsStateWithLifecycle().value
     val context = LocalContext.current
+    //lottie
+    val weightliftingComposition by rememberLottieComposition(LottieCompositionSpec.RawRes(weightlifting))
+    val weightlifting by animateLottieCompositionAsState(
+        composition = weightliftingComposition,
+        iterations = LottieConstants.IterateForever,
+        speed = 1.0f,
+        isPlaying = true
+    )
 
     Scaffold(
         modifier = modifier,
@@ -65,7 +84,7 @@ fun RmScreen(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Spacer(modifier = Modifier.height(0.dp)) // Spacer to push content down
+            Spacer(modifier = Modifier.height(0.dp))
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -89,7 +108,18 @@ fun RmScreen(
                         onClick = { rmCalculationViewModel.onEven(RmCalculationScreenEvent.OnCalculateClick) },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Calcular 1RM y Zonas")
+                        Text("Calcular 1RM y Rutinas")
+                    }
+                    // Centramos la animación
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        LottieAnimation(
+                            composition = weightliftingComposition,
+                            progress = { weightlifting },
+                            modifier = Modifier.size(200.dp)
+                        )
                     }
                 }
             }
@@ -109,8 +139,11 @@ fun RmScreen(
                         Text("1RM Promedio Estimado: ${state.oneRmResult.average} kg", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                     }
                 }
-                
-                // Sección de Zonas de Entrenamiento
+
+                state.bilboRoutine?.let {
+                    BilboMethodCard(routine = it)
+                }
+
                 if (state.intensityZones.isNotEmpty()) {
                     Text(
                         text = "Zonas de Entrenamiento Sugeridas",

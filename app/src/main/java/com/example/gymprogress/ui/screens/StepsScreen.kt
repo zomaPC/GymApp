@@ -28,7 +28,6 @@ import com.example.gymprogress.R.raw.heart
 import kotlinx.coroutines.launch
 
 
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StepsScreen(
@@ -48,11 +47,6 @@ fun StepsScreen(
         speed = 1.0f,
         isPlaying = true
     )
-
-
-
-
-
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()

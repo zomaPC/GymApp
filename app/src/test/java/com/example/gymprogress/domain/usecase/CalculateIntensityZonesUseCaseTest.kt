@@ -19,12 +19,10 @@ class CalculateIntensityZonesUseCaseTest {
         // GIVEN (Dado) un 1RM de 100kg (fácil de calcular)
         val oneRm = 100
 
-        // WHEN (Cuando) llamamos al UseCase
+
         val result = calculateIntensityZonesUseCase(oneRm)
 
-        // THEN (Entonces) verificamos los resultados
 
-        // 1. Verificamos que el mapa no esté vacío y tenga las 3 categorías
         assertThat(result).isNotEmpty()
         assertThat(result.keys).containsExactly(
             TrainingObjective.STRENGTH,
@@ -32,7 +30,7 @@ class CalculateIntensityZonesUseCaseTest {
             TrainingObjective.ENDURANCE
         )
 
-        // 2. Verificamos los cálculos específicos para FUERZA (STRENGTH)
+
         val strengthZones = result[TrainingObjective.STRENGTH]
         assertThat(strengthZones).isNotNull()
         // La primera zona de fuerza es 90-100% (1-3 reps)
