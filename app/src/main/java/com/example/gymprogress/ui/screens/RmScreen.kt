@@ -28,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -55,6 +56,8 @@ fun RmScreen(
 ) {
     val state = rmCalculationViewModel.state.collectAsStateWithLifecycle().value
     val context = LocalContext.current
+    val keyboardController = LocalSoftwareKeyboardController.current // Obtenemos el controlador
+    
     //lottie
     val weightliftingComposition by rememberLottieComposition(LottieCompositionSpec.RawRes(weightlifting))
     val weightlifting by animateLottieCompositionAsState(
@@ -105,7 +108,10 @@ fun RmScreen(
                         modifier = Modifier.fillMaxWidth()
                     )
                     Button(
-                        onClick = { rmCalculationViewModel.onEven(RmCalculationScreenEvent.OnCalculateClick) },
+                        onClick = { 
+                            keyboardController?.hide() // Ocultamos el teclado
+                            rmCalculationViewModel.onEven(RmCalculationScreenEvent.OnCalculateClick) 
+                        },
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text("Calcular 1RM y Rutinas")
