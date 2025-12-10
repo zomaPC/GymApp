@@ -53,7 +53,7 @@ fun AddEditGoalScreen(
     val uiState by viewModel.addEditGoalUiState.collectAsStateWithLifecycle()
     var expandedTypeDropdown by remember { mutableStateOf(false) }
     val strengthExercises = listOf(
-        "Press Banca Plano", "Press Banca Inclinado", "Sentadilla Libre",
+        "Press Banca Plano", "Press Banca Inclinado", "Sentadilla Libre","Prensa",
         "Sentadilla Hack", "Peso Muerto", "Dominadas", "Press Militar", "Hip Thrust", "Curl Barra"
     ).sorted()
 
