@@ -65,7 +65,8 @@ class SessionDetailViewModel @Inject constructor(
                                         weight = set.weight.toString(),
                                         reps = set.reps.toString()
                                     )
-                                }
+                                },
+                                photoUri = exercise.equipmentPhoto
                             )
                         },
                         isLoading = false
@@ -81,12 +82,16 @@ class SessionDetailViewModel @Inject constructor(
         _uiState.update { it.copy(sessionNotes = notes) }
     }
 
-    fun onSessionImageSelected(uri: Uri?) {
+    fun onExercisePhotoAdded(exerciseId: String, uri: Uri?) {
         uri?.let { selectedUri ->
             viewModelScope.launch {
-                val filePath = FileUtils.copyUriToInternalStorage(application, selectedUri)
+                val filePath = FileUtils.copyUriToInternalStorage(application, selectedUri, "exercise_${exerciseId}_${System.currentTimeMillis()}")
                 if (filePath != null) {
-                    _uiState.update { it.copy(tempImageUriForDisplay = filePath) }
+                    _uiState.update { state ->
+                        state.copy(exercises = state.exercises.map {
+                            if (it.id == exerciseId) it.copy(photoUri = filePath) else it
+                        })
+                    }
                 }
             }
         }
@@ -96,7 +101,8 @@ class SessionDetailViewModel @Inject constructor(
         val newExercise = ExerciseUI(
             id = UUID.randomUUID().toString(),
             name = "",
-            sets = mutableListOf(ExerciseUI.SetUI(weight = "0", reps = "0"))
+            sets = mutableListOf(ExerciseUI.SetUI(weight = "0", reps = "0")),
+            photoUri = null
         )
         _uiState.update { it.copy(exercises = it.exercises + newExercise) }
     }
@@ -158,9 +164,9 @@ class SessionDetailViewModel @Inject constructor(
                 date = state.date,
                 day = LocalDate.parse(state.date).dayOfWeek.name,
                 notes = state.sessionNotes,
-                sessionImageFilePath = state.tempImageUriForDisplay,
+                sessionImageFilePath = state.sessionImageFilePath, // Keep the original image
                 exercises = state.exercises.map { uiExercise ->
-                    Exercise(id = uiExercise.id, name = uiExercise.name, sets = uiExercise.sets.map { it.toDomain() }, notes = null, equipmentPhoto = null)
+                    Exercise(id = uiExercise.id, name = uiExercise.name, sets = uiExercise.sets.map { it.toDomain() }, notes = null, equipmentPhoto = uiExercise.photoUri)
                 }
             )
             sessionRepository.updateSession(session)

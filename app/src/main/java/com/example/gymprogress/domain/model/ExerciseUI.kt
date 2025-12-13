@@ -7,7 +7,8 @@ package com.example.gymprogress.domain.model
 data class ExerciseUI(
     val id: String,
     val name: String,
-    val sets: List<SetUI>
+    val sets: List<SetUI>,
+    val photoUri: String? = null
 ) {
     data class SetUI(
         val weight: String,

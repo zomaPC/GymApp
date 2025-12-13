@@ -58,7 +58,24 @@ class NewSessionViewModel @Inject constructor(
             is NewSessionEvent.OnSaveSession -> saveSession()
             is NewSessionEvent.OnExerciseNotesChanged -> updateExerciseNotes(event.exerciseId, event.notes)
             is NewSessionEvent.OnSessionNotesChanged -> updateSessionNotes(event.notes)
-            is NewSessionEvent.OnExercisePhotoAdded -> handlePhotoAdded(event.exerciseId, event.uri)
+            is NewSessionEvent.OnExercisePhotoAdded -> handleExercisePhotoAdded(event.exerciseId, event.uri)
+            is NewSessionEvent.OnSessionImageSelected -> handleSessionPhotoAdded(event.uri)
+        }
+    }
+
+    private fun handleSessionPhotoAdded(uriString: String) {
+        if (uriString.isNotBlank()) {
+            val imageUri = Uri.parse(uriString)
+            val desiredFileName = "session_${_uiState.value.id}_${System.currentTimeMillis()}"
+            val filePath = FileUtils.copyUriToInternalStorage(applicationContext, imageUri, desiredFileName)
+
+            if (filePath != null) {
+                _uiState.update { it.copy(sessionImageUri = filePath) }
+            } else {
+                _uiState.update { it.copy(errorMessage = "Error al guardar la imagen de la sesión.") }
+            }
+        } else {
+            _uiState.update { it.copy(errorMessage = "No se seleccionó ninguna imagen.") }
         }
     }
 
@@ -89,7 +106,7 @@ class NewSessionViewModel @Inject constructor(
         }
     }
 
-    private fun handlePhotoAdded(exerciseId: String, uriString: String) {
+    private fun handleExercisePhotoAdded(exerciseId: String, uriString: String) {
         if (uriString.isNotBlank()) {
             val imageUri = Uri.parse(uriString)
             val desiredFileName = "exercise_${exerciseId}_${System.currentTimeMillis()}"
@@ -225,7 +242,7 @@ class NewSessionViewModel @Inject constructor(
                 date = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE),
                 exercises = currentState.exercises,
                 notes = currentState.sessionNotes,
-                sessionImageFilePath = ""
+                sessionImageFilePath = currentState.sessionImageUri
             )
 
             try {

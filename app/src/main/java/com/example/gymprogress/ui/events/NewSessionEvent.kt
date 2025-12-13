@@ -6,6 +6,7 @@ import com.example.gymprogress.domain.model.ExerciseSet
 sealed class NewSessionEvent {
     data class OnDaySelected(val day: String) : NewSessionEvent()
     data class OnSessionNotesChanged(val notes: String) : NewSessionEvent()
+    data class OnSessionImageSelected(val uri: String) : NewSessionEvent()
     data class OnExerciseNameChanged(val name: String) : NewSessionEvent()
     object OnAddExercise : NewSessionEvent()
     data class OnRemoveExercise(val exerciseId: String) : NewSessionEvent()
