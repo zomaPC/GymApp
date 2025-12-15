@@ -14,6 +14,7 @@ import com.example.gymprogress.domain.repository.SessionRepository
 import com.example.gymprogress.ui.events.NewSessionEvent
 import com.example.gymprogress.ui.state.NewSessionUiState
 import com.example.gymprogress.ui.utils.FileUtils
+import com.example.gymprogress.ui.utils.NotificationHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -86,6 +87,7 @@ class NewSessionViewModel @Inject constructor(
             val activeGoals = goalRepository.getActiveGoalsByExerciseName(exerciseName).firstOrNull()
 
             activeGoals?.forEach { goal ->
+                // Solo si el nuevo peso es mayor que el progreso actual
                 if (newWeight > goal.currentValue) {
                     val goalAchieved = newWeight >= goal.targetValue
                     
@@ -93,6 +95,15 @@ class NewSessionViewModel @Inject constructor(
                         Date.from(LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant())
                     } else {
                         goal.achievedDate
+                    }
+
+                    // Lanzar notificación si se acaba de cumplir la meta
+                    if (goalAchieved && !goal.isAchieved) { // Verifica que no estuviera ya cumplida para no repetir innecesariamente
+                         NotificationHelper.showGoalAchievedNotification(
+                             applicationContext,
+                             exerciseName,
+                             "$newWeight kg" // Asumimos kg, podrías personalizar esto
+                         )
                     }
 
                     val updatedGoal = goal.copy(

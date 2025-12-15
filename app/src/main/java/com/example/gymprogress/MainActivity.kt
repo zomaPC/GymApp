@@ -16,6 +16,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
 import com.example.gymprogress.navigation.Navigation
 import com.example.gymprogress.ui.theme.GymProgressTheme
+import com.example.gymprogress.ui.utils.NotificationHelper
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -34,6 +35,8 @@ class MainActivity : ComponentActivity() {
         var keepSplashOnScreen = true
         splashScreen.setKeepOnScreenCondition { keepSplashOnScreen }
 
+        // Crear canal de notificaciones
+        NotificationHelper.createNotificationChannel(this)
 
         lifecycleScope.launch {
             delay(700)
@@ -53,4 +56,3 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
-

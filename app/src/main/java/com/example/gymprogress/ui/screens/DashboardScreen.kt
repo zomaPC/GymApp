@@ -22,7 +22,9 @@ import androidx.compose.material.icons.filled.SyncAlt
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Calculate
+import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Flag
+import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Timer
@@ -69,12 +71,14 @@ fun DashboardScreen(
 
     val drawerItems = remember {
         listOf(
+            DrawerItem("Rutinas Básicas", Icons.Filled.List, Screen.BasicRoutinesScreen.route), // <-- Nueva opción
             DrawerItem("Cálculo de 1RM", Icons.Filled.Calculate, Screen.RMScreen.route),
             DrawerItem("Récords Personales", Icons.Filled.Star, Screen.PrScreen.route),
             DrawerItem("Metas", Icons.Filled.Flag, Screen.GoalsScreen.route),
             DrawerItem("Progreso", Icons.Filled.BarChart, Screen.Progress.route),
             DrawerItem("Conversor de Unidades", Icons.Filled.SyncAlt, Screen.UnitConverterTool.route),
-            DrawerItem("Temporizador", Icons.Filled.Timer, Screen.RestTimerScreen.route) // <-- Añadido
+            DrawerItem("Temporizador", Icons.Filled.Timer, Screen.RestTimerScreen.route),
+            // DrawerItem("Escanear Comida", Icons.Filled.CameraAlt, Screen.FoodScannerScreen.route) // <-- Oculto temporalmente
         )
     }
 

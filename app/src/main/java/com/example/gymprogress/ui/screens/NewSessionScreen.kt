@@ -50,6 +50,7 @@ import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.animateLottieCompositionAsState
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.example.gymprogress.R
+import com.example.gymprogress.navigation.Screen
 import com.example.gymprogress.ui.components.DaySelector
 import com.example.gymprogress.ui.components.ExerciseEditCard
 import com.example.gymprogress.ui.events.NewSessionEvent

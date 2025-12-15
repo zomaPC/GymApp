@@ -37,5 +37,7 @@ sealed class Screen (val route: String){
         const val SESSION_ID_ARG = "sessionId"
         fun createRoute(sessionId: String) = "pr_detail_screen/$sessionId"
     }
-    object RestTimerScreen : Screen("rest_timer_screen") // <-- Añadido
+    object RestTimerScreen : Screen("rest_timer_screen")
+    object FoodScannerScreen : Screen("food_scanner_screen")
+    object BasicRoutinesScreen : Screen("basic_routines_screen") // <-- Nueva pantalla
 }
