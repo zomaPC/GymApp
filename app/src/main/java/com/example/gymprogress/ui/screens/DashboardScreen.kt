@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.SyncAlt
 import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.CameraAlt
@@ -78,7 +79,8 @@ fun DashboardScreen(
             DrawerItem("Progreso", Icons.Filled.BarChart, Screen.Progress.route),
             DrawerItem("Conversor de Unidades", Icons.Filled.SyncAlt, Screen.UnitConverterTool.route),
             DrawerItem("Temporizador", Icons.Filled.Timer, Screen.RestTimerScreen.route),
-            // DrawerItem("Escanear Comida", Icons.Filled.CameraAlt, Screen.FoodScannerScreen.route) // <-- Oculto temporalmente
+            DrawerItem("Generar con IA", Icons.Filled.AutoAwesome, Screen.GenerateRoutineScreen.route),
+            DrawerItem("Escanear Comida", Icons.Filled.CameraAlt, Screen.FoodScannerScreen.route) // <-- Oculto temporalmenteDrawerItem("Generar con IA", Icons.Filled.AutoAwesome, Screen.GenerateRoutineScreen.route),
         )
     }
 

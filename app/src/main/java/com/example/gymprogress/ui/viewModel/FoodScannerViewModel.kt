@@ -1,10 +1,14 @@
 package com.example.gymprogress.ui.viewModel
 
 import android.graphics.Bitmap
+
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.gymprogress.BuildConfig
 import com.google.ai.client.generativeai.GenerativeModel
 import com.google.ai.client.generativeai.type.content
+import com.google.ai.client.generativeai.type.generationConfig
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,62 +18,69 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class FoodScannerViewModel @Inject constructor() : ViewModel() {
+class FoodScannerViewModel @Inject constructor(
+
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(FoodScannerUiState())
     val uiState = _uiState.asStateFlow()
 
-    // IMPORTANTE: Reemplaza "TODO_TU_API_KEY" con tu API Key real de Google AI Studio
-    // Se recomienda ponerla en local.properties o BuildConfig para mayor seguridad.
     private val generativeModel = GenerativeModel(
         modelName = "gemini-1.5-flash",
-        apiKey = "AIzaSyDYxQvUFhwNLAlQhb8oXlAiGzw2K0yuMw8"
+        apiKey =  BuildConfig.API_KEY,
+        generationConfig = generationConfig {
+            responseMimeType = "application/json"
+        }
     )
 
     fun onPhotoTaken(bitmap: Bitmap) {
         _uiState.update { it.copy(isLoading = true, error = null, calories = null, foodName = null) }
-        
+
         viewModelScope.launch(Dispatchers.IO) {
             try {
+                val resizedBitmap = scaleBitmapDown(bitmap, 1024)
+
                 val prompt = """
-                    Analiza esta imagen de comida.
-                    Identifica qué es y estima las calorías aproximadas.
-                    Responde SOLO en formato JSON con esta estructura:
+                    Analiza esta imagen de comida. Identifica el plato y estima sus calorías.
+                    Usa este esquema JSON:
                     {
                         "foodName": "Nombre del plato",
-                        "calories": "Estimación numérica (ej: 450)"
+                        "calories": "450"
                     }
-                    No uses markdown (```json). Solo el texto plano del JSON.
                 """.trimIndent()
 
                 val inputContent = content {
-                    image(bitmap)
+                    image(resizedBitmap)
+                   // image(bitmap)
                     text(prompt)
                 }
-                
+
                 val response = generativeModel.generateContent(inputContent)
-                val responseText = response.text?.replace("```json", "")?.replace("```", "")?.trim() ?: "{}"
-                
-                // Parseo manual simple para evitar dependencias extra de JSON por ahora
-                // Idealmente usar Moshi/Gson
+
+
+                val responseText = response.text ?: "{}"
+
                 val foodName = extractValue(responseText, "foodName")
                 val calories = extractValue(responseText, "calories")
 
-                _uiState.update { 
+                _uiState.update {
                     it.copy(
-                        isLoading = false, 
-                        foodName = foodName ?: "Comida detectada",
-                        calories = calories ?: "No identificado"
-                    ) 
+                        isLoading = false,
+                        foodName = foodName ?: "No identificado",
+                        calories = calories ?: "0"
+                    )
                 }
             } catch (e: Exception) {
-                _uiState.update { it.copy(isLoading = false, error = "Error: ${e.localizedMessage}") }
+
+                e.printStackTrace()
+                _uiState.update { it.copy(isLoading = false, error = e.localizedMessage) }
+
             }
         }
     }
     
     private fun extractValue(json: String, key: String): String? {
-        val pattern = "\"$key\"\\s*:\\s*\"([^\"]+)\"".toRegex()
+        val pattern = "\"$key\"\\s*:\\s*\"?([^\"}]+)\"?".toRegex()
         return pattern.find(json)?.groupValues?.get(1)
     }
 
@@ -84,3 +95,24 @@ data class FoodScannerUiState(
     val calories: String? = null,
     val error: String? = null
 )
+private fun scaleBitmapDown(bitmap: Bitmap, maxDimension: Int): Bitmap {
+    val originalWidth = bitmap.width
+    val originalHeight = bitmap.height
+    var resizedWidth = originalWidth
+    var resizedHeight = originalHeight
+
+
+    if (originalHeight > originalWidth) {
+        resizedHeight = maxDimension
+        resizedWidth = (resizedHeight * originalWidth.toFloat() / originalHeight).toInt()
+    } else if (originalWidth > originalHeight) {
+        resizedWidth = maxDimension
+        resizedHeight = (resizedWidth * originalHeight.toFloat() / originalWidth).toInt()
+    } else if (originalHeight == originalWidth) {
+        resizedHeight = maxDimension
+        resizedWidth = maxDimension
+    }
+
+
+    return Bitmap.createScaledBitmap(bitmap, resizedWidth, resizedHeight, false)
+}

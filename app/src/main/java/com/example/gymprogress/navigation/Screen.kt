@@ -40,4 +40,5 @@ sealed class Screen (val route: String){
     object RestTimerScreen : Screen("rest_timer_screen")
     object FoodScannerScreen : Screen("food_scanner_screen")
     object BasicRoutinesScreen : Screen("basic_routines_screen") // <-- Nueva pantalla
+    object GenerateRoutineScreen : Screen("generate_routine_screen")
 }

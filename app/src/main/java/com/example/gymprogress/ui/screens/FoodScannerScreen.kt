@@ -242,7 +242,7 @@ private fun capturePhoto(
         mainExecutor,
         object : ImageCapture.OnImageCapturedCallback() {
             override fun onCaptureSuccess(image: ImageProxy) {
-                // Rotar el bitmap para que coincida con la orientación de la pantalla
+
                 val correctedBitmap = image.toBitmap().rotateBitmap(image.imageInfo.rotationDegrees)
                 onPhotoCaptured(correctedBitmap)
                 image.close()

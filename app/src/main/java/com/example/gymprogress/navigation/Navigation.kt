@@ -32,6 +32,7 @@ import com.example.gymprogress.ui.screens.SessionDetailScreen
 import com.example.gymprogress.ui.screens.SessionReadOnlyDetailScreen
 import com.example.gymprogress.ui.screens.StepsScreen
 import com.example.gymprogress.ui.screens.UnitConverterScreen
+import com.example.gymprogress.ui.screens.GenerateRoutineScreen
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -86,13 +87,17 @@ fun Navigation() {
             }
             composable(
                 route = Screen.SessionDetail.route,
-                arguments = listOf(navArgument(Screen.SessionDetail.SESSION_ID_ARG) { type = NavType.StringType })
+                arguments = listOf(navArgument(Screen.SessionDetail.SESSION_ID_ARG) {
+                    type = NavType.StringType
+                })
             ) {
                 SessionDetailScreen(navController = navController)
             }
             composable(
                 route = Screen.SessionReadOnlyDetail.route,
-                arguments = listOf(navArgument(Screen.SessionReadOnlyDetail.SESSION_ID_ARG) { type = NavType.StringType })
+                arguments = listOf(navArgument(Screen.SessionReadOnlyDetail.SESSION_ID_ARG) {
+                    type = NavType.StringType
+                })
             ) {
                 SessionReadOnlyDetailScreen(navController = navController)
             }
@@ -107,7 +112,9 @@ fun Navigation() {
             }
             composable(
                 route = Screen.AddEditGoalScreen.route,
-                arguments = listOf(navArgument(Screen.AddEditGoalScreen.GOAL_ID_ARG) { type = NavType.LongType; defaultValue = -1L })
+                arguments = listOf(navArgument(Screen.AddEditGoalScreen.GOAL_ID_ARG) {
+                    type = NavType.LongType; defaultValue = -1L
+                })
             ) {
                 AddEditGoalScreen(navController = navController)
             }
@@ -122,7 +129,9 @@ fun Navigation() {
             }
             composable(
                 route = Screen.PrDetailScreen.route,
-                arguments = listOf(navArgument(Screen.PrDetailScreen.SESSION_ID_ARG) { type = NavType.StringType })
+                arguments = listOf(navArgument(Screen.PrDetailScreen.SESSION_ID_ARG) {
+                    type = NavType.StringType
+                })
             ) {
                 PrDetailScreen(navController = navController)
             }
@@ -134,6 +143,9 @@ fun Navigation() {
             }
             composable(route = Screen.BasicRoutinesScreen.route) {
                 BasicRoutinesScreen(navController = navController)
+            }
+            composable(route = Screen.GenerateRoutineScreen.route) {
+                GenerateRoutineScreen(navController = navController)
             }
         }
     }
