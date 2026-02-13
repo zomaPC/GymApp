@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.SyncAlt
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.AutoAwesome
@@ -72,7 +73,8 @@ fun DashboardScreen(
 
     val drawerItems = remember {
         listOf(
-            DrawerItem("Rutinas Básicas", Icons.Filled.List, Screen.BasicRoutinesScreen.route), // <-- Nueva opción
+            DrawerItem("Rutinas Básicas",
+                Icons.AutoMirrored.Filled.List, Screen.BasicRoutinesScreen.route), // <-- Nueva opción
             DrawerItem("Cálculo de 1RM", Icons.Filled.Calculate, Screen.RMScreen.route),
             DrawerItem("Récords Personales", Icons.Filled.Star, Screen.PrScreen.route),
             DrawerItem("Metas", Icons.Filled.Flag, Screen.GoalsScreen.route),

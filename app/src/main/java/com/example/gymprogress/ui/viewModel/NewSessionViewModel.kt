@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.Build
 import androidx.annotation.RequiresApi
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.gymprogress.domain.model.Exercise
@@ -33,11 +34,56 @@ import javax.inject.Inject
 class NewSessionViewModel @Inject constructor(
     private val sessionRepository: SessionRepository,
     private val goalRepository: GoalRepository,
+    savedStateHandle: SavedStateHandle,
     @ApplicationContext private val applicationContext: Context
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(NewSessionUiState())
     val uiState: StateFlow<NewSessionUiState> = _uiState
+
+    init {
+        println("NewSessionViewModel INIT")
+        var sourceSessionId = savedStateHandle.get<String>("sourceSessionId")
+        println("ID recibido en ViewModel: $sourceSessionId")
+        if (sourceSessionId != null && sourceSessionId.contains("=")) {
+            sourceSessionId = sourceSessionId.substringAfter("=")
+        }
+        if (sourceSessionId != null) {
+            println("ID LIMPIO para buscar en BD: $sourceSessionId") // Debug
+            loadSessionAsTemplate(sourceSessionId)
+        }
+    }
+
+    private fun loadSessionAsTemplate(sourceSessionId: String) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+
+            val oldSession = sessionRepository.getSessionById(sourceSessionId).firstOrNull()
+          if  (oldSession != null) {
+                val clonedExercises = oldSession.exercises.map { oldExercise ->
+                    Exercise(
+                        id = UUID.randomUUID().toString(), // ID Nuevo
+                        name = oldExercise.name,
+                        sets = emptyList(), // <--- IMPORTANTE: Empezamos sin series
+                        notes = oldExercise.notes,
+                        equipmentPhoto = oldExercise.equipmentPhoto
+                    )
+                }
+
+              _uiState.update {
+                  it.copy(
+                      isLoading = false,
+                      selectedDay = oldSession.day, // Pre-seleccionamos el día (ej: Lunes)
+                      exercises = clonedExercises,  // <--- Aquí van los ejercicios
+                      sessionNotes = "", // Limpiamos notas viejas
+                      sessionImageUri = null // Limpiamos foto vieja
+                  )
+              }
+          } else {
+              _uiState.update { it.copy(isLoading = false) }
+          }
+        }
+    }
 
     @RequiresApi(Build.VERSION_CODES.O)
     fun onEvent(event: NewSessionEvent) {
@@ -80,7 +126,6 @@ class NewSessionViewModel @Inject constructor(
         }
     }
 
-
     @RequiresApi(Build.VERSION_CODES.O)
     private fun updateStrengthGoalProgress(exerciseName: String, newWeight: Int) {
         viewModelScope.launch {
@@ -90,7 +135,7 @@ class NewSessionViewModel @Inject constructor(
                 // Solo si el nuevo peso es mayor que el progreso actual
                 if (newWeight > goal.currentValue) {
                     val goalAchieved = newWeight >= goal.targetValue
-                    
+
                     val achievedDateValue = if (goalAchieved) {
                         Date.from(LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant())
                     } else {
@@ -98,12 +143,12 @@ class NewSessionViewModel @Inject constructor(
                     }
 
                     // Lanzar notificación si se acaba de cumplir la meta
-                    if (goalAchieved && !goal.isAchieved) { // Verifica que no estuviera ya cumplida para no repetir innecesariamente
-                         NotificationHelper.showGoalAchievedNotification(
-                             applicationContext,
-                             exerciseName,
-                             "$newWeight kg" // Asumimos kg, podrías personalizar esto
-                         )
+                    if (goalAchieved && !goal.isAchieved) {
+                        NotificationHelper.showGoalAchievedNotification(
+                            applicationContext,
+                            exerciseName,
+                            "$newWeight kg"
+                        )
                     }
 
                     val updatedGoal = goal.copy(
@@ -188,7 +233,13 @@ class NewSessionViewModel @Inject constructor(
         _uiState.update { currentState ->
             val updatedExercises = currentState.exercises.map { exercise ->
                 if (exercise.id == exerciseId) {
-                    val newSet = ExerciseSet(weight = 0, reps = 0, sessionId = sessionId)
+                    val newSet = ExerciseSet(
+                        id = UUID.randomUUID().toString(),
+                        weight = 0,
+                        reps = 0,
+                        sessionId = sessionId,
+                        notes = ""
+                    )
                     exercise.copy(sets = exercise.sets + newSet)
                 } else {
                     exercise
@@ -205,6 +256,7 @@ class NewSessionViewModel @Inject constructor(
                 if (exercise.id == exerciseId) {
                     val newSets = exercise.sets.toMutableList().apply { this[setIndex] = updatedSet }
 
+                    // Actualizar progreso de metas
                     _uiState.value.exercises.find { it.id == exerciseId }?.let {
                         updateStrengthGoalProgress(it.name, updatedSet.weight)
                     }
@@ -247,18 +299,34 @@ class NewSessionViewModel @Inject constructor(
                 return@launch
             }
 
+            // Asegurar que todas las series tengan el sessionId correcto
+            val exercisesWithCorrectSessionId = currentState.exercises.map { exercise ->
+                exercise.copy(
+                    sets = exercise.sets.map { set ->
+                        set.copy(sessionId = currentState.id)
+                    }
+                )
+            }
+
             val sessionToSave = Session(
                 id = currentState.id,
                 day = currentState.selectedDay,
                 date = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE),
-                exercises = currentState.exercises,
-                notes = currentState.sessionNotes,
+                exercises = exercisesWithCorrectSessionId,
+                notes = currentState.sessionNotes.ifBlank { null },
                 sessionImageFilePath = currentState.sessionImageUri
             )
 
             try {
                 sessionRepository.insertSession(sessionToSave)
-                _uiState.update { NewSessionUiState() }
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        saveSuccess = true,
+                        // IMPORTANTE: Limpiamos los ejercicios para que no reaparezcan si el usuario vuelve a entrar rápido
+                        exercises = emptyList()
+                    )
+                }
             } catch (e: Exception) {
                 _uiState.update { it.copy(isLoading = false, errorMessage = "Error al guardar sesión: ${e.localizedMessage}") }
             }

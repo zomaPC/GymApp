@@ -2,7 +2,17 @@ package com.example.gymprogress.navigation
 
 sealed class Screen (val route: String){
     object Dashboard : Screen("dashboard_screen")
-    object NewSession : Screen("new_session_screen")
+    object NewSession : Screen("new_session_screen") {
+        const val SOURCE_SESSION_ID_ARG = "sourceSessionId"
+
+        fun createRoute(sourceSessionId: String? = null): String {
+            return if (sourceSessionId != null) {
+                "new_session_screen?$SOURCE_SESSION_ID_ARG=$sourceSessionId"
+            } else {
+                "new_session_screen"
+            }
+        }
+    }
 
     object ExerciseDetail : Screen("exercise_detail_screen/{sessionId}/{exerciseId}") {
         const val SESSION_ID_ARG = "sessionId"

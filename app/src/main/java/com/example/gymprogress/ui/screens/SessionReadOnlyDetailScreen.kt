@@ -1,9 +1,7 @@
 package com.example.gymprogress.ui.screens
 
-
 import android.content.Intent
 import android.os.Build
-
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -12,6 +10,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Repeat // Cambiado a Repeat para mejor semántica
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -19,13 +18,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboardManager // Para copiar al portapapeles
-import androidx.compose.ui.platform.LocalContext // Para obtener el Context
-import androidx.compose.ui.text.AnnotatedString // Para copiar al portapapeles
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.example.gymprogress.domain.model.Session
+import com.example.gymprogress.navigation.Screen // IMPORTANTE: Importar Screen para usar createRoute
 import com.example.gymprogress.ui.components.ErrorCard
 import com.example.gymprogress.ui.components.ExerciseCard
 import com.example.gymprogress.ui.components.ExpandableImageCard
@@ -35,8 +35,6 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
-
-
 
 @RequiresApi(Build.VERSION_CODES.O)
 private fun formatSessionDetailsAsText(session: Session, defaultWeightUnit: String = "kg"): String {
@@ -83,7 +81,6 @@ private fun formatSessionDetailsAsText(session: Session, defaultWeightUnit: Stri
     return builder.toString()
 }
 
-
 @RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -99,10 +96,8 @@ fun SessionReadOnlyDetailScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
 
-
     Scaffold(
-        modifier = Modifier
-        .background(MaterialTheme.colorScheme.background),
+        modifier = Modifier.background(MaterialTheme.colorScheme.background),
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
@@ -119,16 +114,14 @@ fun SessionReadOnlyDetailScreen(
                     }
                 },
                 actions = {
-
                     if (uiState.session != null) {
                         val sessionText = remember(uiState.session) {
                             formatSessionDetailsAsText(uiState.session!!)
                         }
 
-
+                        // Botón Copiar
                         IconButton(onClick = {
                             clipboardManager.setText(AnnotatedString(sessionText))
-
                             coroutineScope.launch {
                                 snackbarHostState.showSnackbar(
                                     message = "Detalles copiados al portapapeles",
@@ -152,11 +145,24 @@ fun SessionReadOnlyDetailScreen(
                         }) {
                             Icon(Icons.Filled.Share, contentDescription = "Compartir Detalles")
                         }
+
+                        // BOTÓN NUEVO: REPETIR RUTINA
+                        IconButton(
+                            onClick = {
+                                // Navegamos a Nueva Sesión pero enviando el ID de ESTA sesión como plantilla
+                                val route = Screen.NewSession.createRoute(sourceSessionId = uiState.session!!.id)
+                                navController.navigate(route)
+                            }
+                        ) {
+                            Icon(
+                                Icons.Filled.Repeat, // Usando Repeat para mejor semántica
+                                contentDescription = "Repetir esta rutina"
+                            )
+                        }
                     }
                 }
             )
         },
-
     ) { paddingValues ->
         Box(
             modifier = Modifier
@@ -180,7 +186,6 @@ fun SessionReadOnlyDetailScreen(
     }
 }
 
-
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 private fun SessionContent(
@@ -196,8 +201,6 @@ private fun SessionContent(
         contentPadding = PaddingValues(bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-
-
         item {
             if (!session.sessionImageFilePath.isNullOrBlank()) {
                 ExpandableImageCard(
@@ -263,10 +266,8 @@ private fun SessionContent(
             }
 
             items(session.exercises) { exercise ->
-
                 ExerciseCard(
                     exercise = exercise,
-
                     isImageExpanded = isImageExpanded,
                     onImageExpandChange = onImageExpandChange
                 )

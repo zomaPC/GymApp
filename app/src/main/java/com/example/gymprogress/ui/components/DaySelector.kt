@@ -19,7 +19,7 @@ import androidx.compose.ui.Modifier
 
 
 @Composable
-fun DaySelector(selectedDay: String, onDaySelected: (String) -> Unit) {
+fun DaySelector(selectedDay: String, onDaySelected: (String) -> Unit, modifier: Modifier) {
     val days = listOf("Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo")
     var expanded by remember { mutableStateOf(false) }
 

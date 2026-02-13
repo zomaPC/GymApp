@@ -64,8 +64,23 @@ fun Navigation() {
             composable(route = Screen.Dashboard.route) {
                 DashboardScreen(navController = navController)
             }
-            composable(route = Screen.NewSession.route) {
-                NewSessionScreen(navController = navController)
+            composable(
+
+                route = Screen.NewSession.route + "?${Screen.NewSession.SOURCE_SESSION_ID_ARG}={${Screen.NewSession.SOURCE_SESSION_ID_ARG}}",
+
+                arguments = listOf(
+                    navArgument(Screen.NewSession.SOURCE_SESSION_ID_ARG) {
+                        type = NavType.StringType
+                        nullable = true
+                        defaultValue = null
+                    }
+                )
+            ) {
+                val sourceSessionId = it.arguments?.getString(Screen.NewSession.SOURCE_SESSION_ID_ARG)
+                NewSessionScreen(
+                    navController = navController,
+                    sourceSessionId = sourceSessionId
+                )
             }
             composable(
                 route = Screen.ExerciseDetail.route,
