@@ -35,6 +35,9 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import com.example.gymprogress.ui.utils.PdfPrinter
+import com.example.gymprogress.ui.utils.SessionHtmlFormatter
+import androidx.compose.material.icons.filled.Print
 
 @RequiresApi(Build.VERSION_CODES.O)
 private fun formatSessionDetailsAsText(session: Session, defaultWeightUnit: String = "kg"): String {
@@ -144,6 +147,22 @@ fun SessionReadOnlyDetailScreen(
                             context.startActivity(shareIntent)
                         }) {
                             Icon(Icons.Filled.Share, contentDescription = "Compartir Detalles")
+                        }
+                        IconButton(onClick = {
+                            // Generamos el HTML bonito
+                            val htmlContent = SessionHtmlFormatter.generateHtml(uiState.session!!)
+
+                            // Llamamos al impresor
+                            PdfPrinter.printHtml(
+                                context = context,
+                                htmlContent = htmlContent,
+                                jobName = "Entrenamiento_${uiState.session!!.date}"
+                            )
+                        }) {
+                            Icon(
+                                Icons.Filled.Print, // Usa Print o PictureAsPdf
+                                contentDescription = "Exportar a PDF"
+                            )
                         }
 
                         // BOTÓN NUEVO: REPETIR RUTINA
