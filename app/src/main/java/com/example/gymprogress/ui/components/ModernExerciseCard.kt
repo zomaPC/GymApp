@@ -33,11 +33,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.gymprogress.domain.model.Exercise
 import com.example.gymprogress.domain.model.ExerciseSet
 
@@ -119,7 +122,11 @@ fun ModernExerciseCard(
                     // Input Peso
                     CompactNumericInput(
                         value = set.weight.toString(),
-                        onValueChange = { val newWeight = it.toIntOrNull() ?: 0; onUpdateSet(index, set.copy(weight = newWeight)) },
+                        onValueChange = {
+                            // CORRECCIÓN: Usar toDoubleOrNull() y valor por defecto 0.0
+                            val newWeight = it.toDoubleOrNull() ?: 0.0
+                            onUpdateSet(index, set.copy(weight = newWeight))
+                        },
                         modifier = Modifier.weight(1f)
                     )
 
@@ -128,7 +135,8 @@ fun ModernExerciseCard(
                     // Input Reps
                     CompactNumericInput(
                         value = set.reps.toString(),
-                        onValueChange = { val newReps = it.toIntOrNull() ?: 0; onUpdateSet(index, set.copy(reps = newReps)) },
+                        onValueChange = {
+                            val newReps = it.toIntOrNull() ?: 0; onUpdateSet(index, set.copy(reps = newReps)) },
                         modifier = Modifier.weight(1f)
                     )
 
@@ -158,23 +166,43 @@ fun ModernExerciseCard(
 
 // Input auxiliar pequeño para que no se vea tosco
 @Composable
-fun CompactNumericInput(value: String, onValueChange: (String) -> Unit, modifier: Modifier = Modifier) {
+fun CompactNumericInput(
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
     BasicTextField(
-        value = if(value == "0") "" else value,
-        onValueChange = onValueChange,
-        textStyle = MaterialTheme.typography.bodyLarge.copy(textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurface),
-        keyboardOptions = KeyboardOptions(
-            keyboardType = KeyboardType.Number,
-            imeAction = ImeAction.Next
+        // Si es "0.0" o "0", lo mostramos vacío para escribir fácil
+        value = if (value == "0" || value == "0.0") "" else value,
+        onValueChange = { input ->
+            // VALIDACIÓN:
+            // 1. Que solo contenga números o puntos
+            // 2. Que no tenga más de un punto decimal
+            // 3. Limite de caracteres (opcional, ej: 6)
+            if (input.all { it.isDigit() || it == '.' } && input.count { it == '.' } <= 1 && input.length <= 6) {
+                onValueChange(input)
+            }
+        },
+        textStyle = TextStyle(
+            color = MaterialTheme.colorScheme.onSurface,
+            fontWeight = FontWeight.Bold,
+            fontSize = 16.sp,
+            textAlign = TextAlign.Center
         ),
+        // CAMBIO IMPORTANTE AQUÍ: KeyboardType.Decimal
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+        singleLine = true,
         modifier = modifier
+            // ... (resto de tu modificador igual)
             .height(40.dp)
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f), RoundedCornerShape(8.dp))
             .wrapContentHeight(Alignment.CenterVertically),
-        singleLine = true,
+        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
         decorationBox = { innerTextField ->
             Box(contentAlignment = Alignment.Center) {
-                if (value == "0" || value.isEmpty()) Text(text = "-", color = Color.Gray)
+                if (value == "0" || value == "0.0" || value.isEmpty()) {
+                    Text("-", color = MaterialTheme.colorScheme.outline)
+                }
                 innerTextField()
             }
         }

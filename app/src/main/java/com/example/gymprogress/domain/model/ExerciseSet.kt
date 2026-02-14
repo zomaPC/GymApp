@@ -5,7 +5,7 @@ import java.util.UUID
 
 data class ExerciseSet(
     val id: String = UUID.randomUUID().toString(),
-    val weight: Int,
+    val weight: Double,
     val reps: Int,
     val sessionId: String,
     val restTime: Int? = null,

@@ -21,6 +21,7 @@ import javax.inject.Singleton
 import com.example.gymprogress.di.migration.MIGRATION_7_8
 
 
+
 @Module
 @InstallIn(SingletonComponent::class)
 object DatabaseModule {
@@ -34,6 +35,7 @@ object DatabaseModule {
             "gym_progress_db"
         )
             .addMigrations(MIGRATION_7_8)
+            .fallbackToDestructiveMigration()
             .build()
     }
     @Provides

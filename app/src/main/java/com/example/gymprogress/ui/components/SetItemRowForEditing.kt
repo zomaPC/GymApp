@@ -43,7 +43,7 @@ fun SetItemRowForEditing(
             value = weightState,
             onValueChange = {
                 weightState = it
-                val newWeight = it.toIntOrNull() ?: set.weight
+                val newWeight = it.toDoubleOrNull() ?: set.weight
                 onUpdateSet(set.copy(weight = newWeight))
             },
             label = { Text("Peso") },

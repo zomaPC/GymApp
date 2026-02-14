@@ -31,7 +31,7 @@ fun SetInputRow(
         OutlinedTextField(
             value = exerciseSet.weight.toString(),
             onValueChange = { value ->
-                onSetChanged(exerciseSet.copy(weight = value.toIntOrNull() ?: 0))
+                onSetChanged(exerciseSet.copy(weight = (value.toIntOrNull() ?: 0).toDouble()))
             },
             label = { Text("Peso") },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),

@@ -16,7 +16,7 @@ data class ExerciseUI(
     ) {
         fun toDomain(): ExerciseSet {
             return ExerciseSet(
-                weight = weight.toIntOrNull() ?: 0,
+                weight = weight.toDoubleOrNull() ?: 0.0,
                 reps = reps.toIntOrNull() ?: 0,
                 sessionId = "" // El sessionId se asignará en el ViewModel al guardar
             )

@@ -7,7 +7,6 @@ import androidx.lifecycle.viewModelScope
 import com.example.gymprogress.domain.model.Session
 import com.example.gymprogress.domain.repository.SessionRepository
 import com.example.gymprogress.domain.repository.ProfileRepository
-import com.example.gymprogress.domain.repository.UserPreferencesRepository
 import com.example.gymprogress.ui.modelsUi.DetailedSessionViewData
 import com.example.gymprogress.ui.modelsUi.ExerciseViewData
 import com.example.gymprogress.ui.modelsUi.SetViewData

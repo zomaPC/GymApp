@@ -156,7 +156,7 @@ class ExerciseDetailViewModel @Inject constructor(
     private fun addSet() {
         val weightStr = _uiState.value.currentWeightInput
         val repsStr = _uiState.value.currentRepsInput
-        val weight = weightStr.toIntOrNull()
+        val weight = weightStr.toDoubleOrNull()
         val reps = repsStr.toIntOrNull()
 
         val activeSessionId = _uiState.value.sessionId

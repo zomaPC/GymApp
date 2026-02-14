@@ -50,10 +50,10 @@ fun GenerateRoutineScreen(
     var selectedDays by remember { mutableIntStateOf(3) }
 
     val routineOptions = listOf(
-        RoutineOption("Full Body", "Cuerpo completo cada sesión", 2..4),
-        RoutineOption("Torso / Pierna", "División superior e inferior", 4..5),
-        RoutineOption("Push / Pull / Legs", "Empuje, Tracción y Pierna", 3..6),
-        RoutineOption("Híbrida", "Full Body + Torso/Pierna", 3..5)
+        RoutineOption("Full Body", "Cuerpo completo cada sesión", 1..6),       // Cambiado a 1..6
+        RoutineOption("Torso / Pierna", "División superior e inferior", 2..6), // Cambiado a 2..6
+        RoutineOption("Push / Pull / Legs", "Empuje, Tracción y Pierna", 3..6),// Mantenemos min 3 (necesario para PPL) hasta 6
+        RoutineOption("Híbrida", "Full Body + Torso/Pierna", 3..6)
     )
 
     LaunchedEffect(selectedRoutineType) {

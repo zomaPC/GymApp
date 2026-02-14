@@ -133,7 +133,7 @@ class NewSessionViewModel @Inject constructor(
     }
 
     @RequiresApi(Build.VERSION_CODES.O)
-    private fun updateStrengthGoalProgress(exerciseName: String, newWeight: Int) {
+    private fun updateStrengthGoalProgress(exerciseName: String, newWeight: Double) {
         viewModelScope.launch {
             val activeGoals = goalRepository.getActiveGoalsByExerciseName(exerciseName).firstOrNull()
 
@@ -241,7 +241,7 @@ class NewSessionViewModel @Inject constructor(
                 if (exercise.id == exerciseId) {
                     val newSet = ExerciseSet(
                         id = UUID.randomUUID().toString(),
-                        weight = 0,
+                        weight = 0.0,
                         reps = 0,
                         sessionId = sessionId,
                         notes = ""

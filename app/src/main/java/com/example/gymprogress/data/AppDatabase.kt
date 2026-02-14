@@ -27,7 +27,7 @@ import com.example.gymprogress.data.entities.SessionEntity
         Goal::class,
     BodyMeasurement::class
                ],
-    version = 8, // antes era la 7
+    version = 9, // antes era la 7
     exportSchema = true
 )
 @TypeConverters(Converters::class)

@@ -20,7 +20,7 @@ import java.util.UUID
 data class ExerciseSetEntity(
     @PrimaryKey val id: String,
     val sessionId: String,
-    val weight: Int,
+    val weight: Double,
     val reps: Int,
     val exerciseId: String,
     val notes: String = "",
