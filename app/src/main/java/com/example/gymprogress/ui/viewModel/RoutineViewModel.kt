@@ -31,20 +31,25 @@ class RoutineViewModel @Inject constructor() : ViewModel() {
         viewModelScope.launch(Dispatchers.IO) {
             try {
 
+                // PROMPT OPTIMIZADO: "Directo al grano"
                 val prompt = """
-                    Actúa como un entrenador personal experto certificado.
-                    Crea una rutina de gimnasio detallada con el siguiente formato:
-                    - Tipo de Rutina: $type
-                    - Frecuencia: $days días por semana
-                    - Objetivo: $goal
-                    
-                    Estructura la respuesta claramente:
-                    1. Breve introducción motivadora.
-                    2. Para cada día, lista: Músculos a trabajar, Ejercicios (Series x Repeticiones), y descansos sugeridos.
-                    3. Notas finales sobre progresión.
-                    
-                    Usa un formato limpio y fácil de leer en un móvil. No uses tablas markdown complejas, mejor listas.
-                """.trimIndent()
+                Genera una rutina de gimnasio estricta y técnica.
+                - Tipo: $type
+                - Frecuencia: $days días/semana
+                - Objetivo: $goal
+                
+                REGLAS DE RESPUESTA (SÍGUELAS ESTRICTAMENTE):
+                1. NO incluyas introducciones, saludos, despedidas ni texto motivacional. NADA de "¡Hola!", "Aquí tienes tu rutina", etc.
+                2. Empieza directamente con el "Día 1".
+                3. Usa exactamente este formato visual limpio para cada día:
+                
+                ### Día [N]: [Músculos Principales]
+                * **[Nombre Ejercicio]** | [Series] x [Reps]
+                * **[Nombre Ejercicio]** | [Series] x [Reps]
+                
+                4. Si hay notas técnicas, sé breve (ej: "Descanso: 90s").
+                5. Genera SOLO el contenido de la rutina.
+            """.trimIndent()
 
 
                 val response = generativeModel.generateContent(prompt)

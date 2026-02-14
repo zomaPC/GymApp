@@ -49,6 +49,7 @@ import com.example.gymprogress.ui.viewModel.NewSessionViewModel
 fun NewSessionScreen(
     navController: NavController,
     sourceSessionId: String? = null,
+    initialNotes: String? = null,
     viewModel: NewSessionViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()

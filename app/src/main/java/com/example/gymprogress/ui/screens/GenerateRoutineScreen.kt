@@ -17,8 +17,9 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.* // Importante: Todo Material 3
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.example.gymprogress.navigation.Screen
 import com.example.gymprogress.ui.viewModel.RoutineViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -54,7 +56,6 @@ fun GenerateRoutineScreen(
         RoutineOption("Híbrida", "Full Body + Torso/Pierna", 3..5)
     )
 
-    // Lógica para ajustar el slider automáticamente
     LaunchedEffect(selectedRoutineType) {
         val option = routineOptions.find { it.title == selectedRoutineType }
         if (option != null && selectedDays !in option.validDaysRange) {
@@ -70,7 +71,7 @@ fun GenerateRoutineScreen(
                         Icon(
                             imageVector = Icons.Default.AutoAwesome,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary, // Corregido a colorScheme
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.padding(8.dp)
                         )
                         Text("Coach IA", fontWeight = FontWeight.Bold)
@@ -100,11 +101,13 @@ fun GenerateRoutineScreen(
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
-                // Si NO hay texto generado, mostramos el formulario
+                // ==========================================
+                // ESTADO 1: FORMULARIO (Antes de generar)
+                // ==========================================
                 if (uiState.routineText.isEmpty()) {
                     Text(
                         text = "Diseña tu plan de entrenamiento perfecto impulsado por Inteligencia Artificial.",
-                        style = MaterialTheme.typography.bodyLarge, // Corregido a bodyLarge
+                        style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(bottom = 8.dp)
                     )
@@ -112,7 +115,7 @@ fun GenerateRoutineScreen(
                     // Sección 1: Tipo de Rutina
                     Text(
                         "1. Elige tu estilo",
-                        style = MaterialTheme.typography.titleLarge, // Corregido a titleLarge
+                        style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -146,7 +149,6 @@ fun GenerateRoutineScreen(
                         Column(modifier = Modifier.padding(16.dp)) {
                             val currentOption = routineOptions.find { it.title == selectedRoutineType }!!
 
-                            // Slider de Material 3
                             Slider(
                                 value = selectedDays.toFloat(),
                                 onValueChange = { selectedDays = it.toInt() },
@@ -170,7 +172,7 @@ fun GenerateRoutineScreen(
 
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    // Botón de Acción Principal
+                    // Botón de Generar Rutina
                     Button(
                         onClick = { viewModel.generateRoutine(selectedRoutineType, selectedDays) },
                         modifier = Modifier
@@ -190,8 +192,11 @@ fun GenerateRoutineScreen(
                             fontWeight = FontWeight.Bold
                         )
                     }
-                } else {
-                    // --- VISTA DE RESULTADOS (Cuando ya hay respuesta) ---
+                }
+                // ==========================================
+                // ESTADO 2: RESULTADOS (Después de generar)
+                // ==========================================
+                else {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -199,6 +204,7 @@ fun GenerateRoutineScreen(
                         shape = RoundedCornerShape(16.dp)
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
+                            // Cabecera de la tarjeta
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -225,7 +231,6 @@ fun GenerateRoutineScreen(
 
                             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
 
-                            // Contenedor de selección para poder copiar texto manualmente
                             SelectionContainer {
                                 Text(
                                     text = uiState.routineText,
@@ -234,12 +239,66 @@ fun GenerateRoutineScreen(
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
+
+                            Spacer(modifier = Modifier.height(24.dp))
+
+                            // Disclaimer Fijo
+                            Card(
+                                colors = CardDefaults.cardColors(
+                                    containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f)
+                                ),
+                                shape = RoundedCornerShape(8.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(12.dp),
+                                    verticalAlignment = Alignment.Top
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Info,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(20.dp).padding(top = 2.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        text = "Recuerda revisar esta rutina con un profesional de acuerdo a tus objetivos y limitaciones físicas.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
                         }
                     }
 
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    // Botón para volver a empezar
+                    // --- BOTÓN NUEVO: ENTRENAR ---
+                    // Este es el botón que faltaba aquí
+                    Button(
+                        onClick = {
+                            // Navegamos a Nueva Sesión enviando el texto de la IA como notas
+                            val route = Screen.NewSession.createRoute(initialNotes = uiState.routineText)
+                            navController.navigate(route) {
+                                popUpTo(Screen.Dashboard.route)
+                            }
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(56.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary
+                        )
+                    ) {
+                        Icon(Icons.Default.FitnessCenter, contentDescription = null)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Entrenar con esta rutina", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    // Botón para regenerar o volver
                     Button(
                         onClick = { viewModel.clearResult() },
                         modifier = Modifier.fillMaxWidth(),

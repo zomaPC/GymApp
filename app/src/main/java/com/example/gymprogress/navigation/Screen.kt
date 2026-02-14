@@ -1,16 +1,24 @@
 package com.example.gymprogress.navigation
 
+import android.net.Uri
+
 sealed class Screen (val route: String){
     object Dashboard : Screen("dashboard_screen")
     object NewSession : Screen("new_session_screen") {
         const val SOURCE_SESSION_ID_ARG = "sourceSessionId"
+        const val INITIAL_NOTES_ARG = "initialNotes"
 
-        fun createRoute(sourceSessionId: String? = null): String {
-            return if (sourceSessionId != null) {
-                "new_session_screen?$SOURCE_SESSION_ID_ARG=$sourceSessionId"
-            } else {
-                "new_session_screen"
+        fun createRoute(sourceSessionId: String? = null, initialNotes: String? = null): String {
+            val route = StringBuilder("new_session_screen")
+            val params = mutableListOf<String>()
+
+            if (sourceSessionId != null) params.add("$SOURCE_SESSION_ID_ARG=$sourceSessionId")
+            if (initialNotes != null) params.add("$INITIAL_NOTES_ARG=${Uri.encode(initialNotes)}") // Codificamos el texto para que viaje bien
+
+            if (params.isNotEmpty()) {
+                route.append("?").append(params.joinToString("&"))
             }
+            return route.toString()
         }
     }
 

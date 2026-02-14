@@ -52,6 +52,12 @@ class NewSessionViewModel @Inject constructor(
             println("ID LIMPIO para buscar en BD: $sourceSessionId") // Debug
             loadSessionAsTemplate(sourceSessionId)
         }
+        val initialNotes = savedStateHandle.get<String>("initialNotes")
+        if (!initialNotes.isNullOrBlank()) {
+            _uiState.update {
+                it.copy(sessionNotes = initialNotes)
+            }
+        }
     }
 
     private fun loadSessionAsTemplate(sourceSessionId: String) {

@@ -65,21 +65,20 @@ fun Navigation() {
                 DashboardScreen(navController = navController)
             }
             composable(
-
-                route = Screen.NewSession.route + "?${Screen.NewSession.SOURCE_SESSION_ID_ARG}={${Screen.NewSession.SOURCE_SESSION_ID_ARG}}",
-
+                // Actualizamos la ruta para aceptar AMBOS parámetros opcionales
+                route = "new_session_screen?sourceSessionId={sourceSessionId}&initialNotes={initialNotes}",
                 arguments = listOf(
-                    navArgument(Screen.NewSession.SOURCE_SESSION_ID_ARG) {
-                        type = NavType.StringType
-                        nullable = true
-                        defaultValue = null
-                    }
+                    navArgument("sourceSessionId") { type = NavType.StringType; nullable = true; defaultValue = null },
+                    navArgument("initialNotes") { type = NavType.StringType; nullable = true; defaultValue = null }
                 )
-            ) {
-                val sourceSessionId = it.arguments?.getString(Screen.NewSession.SOURCE_SESSION_ID_ARG)
+            ) { entry ->
+                val sourceId = entry.arguments?.getString("sourceSessionId")
+                val initialNotes = entry.arguments?.getString("initialNotes")
+
                 NewSessionScreen(
                     navController = navController,
-                    sourceSessionId = sourceSessionId
+                    sourceSessionId = sourceId,
+                    initialNotes = initialNotes // <--- Pasamos las notas
                 )
             }
             composable(
