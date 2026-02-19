@@ -18,6 +18,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Print
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -26,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -33,6 +35,8 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.example.gymprogress.navigation.Screen
+import com.example.gymprogress.ui.utils.PdfPrinter
+import com.example.gymprogress.ui.utils.RoutineHtmlFormatter
 import com.example.gymprogress.ui.viewModel.RoutineViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -44,6 +48,7 @@ fun GenerateRoutineScreen(
     val uiState by viewModel.uiState.collectAsState()
     val scrollState = rememberScrollState()
     val clipboardManager = LocalClipboardManager.current
+    val context = LocalContext.current
 
     // Estados para la selección
     var selectedRoutineType by remember { mutableStateOf("Full Body") }
@@ -223,6 +228,24 @@ fun GenerateRoutineScreen(
                                         Icon(
                                             Icons.Default.ContentCopy,
                                             contentDescription = "Copiar",
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    IconButton(onClick = {
+                                        val htmlContent = RoutineHtmlFormatter.generateHtml(
+                                            routineText = uiState.routineText,
+                                            routineType = selectedRoutineType,
+                                            days = selectedDays
+                                        )
+                                        PdfPrinter.printHtml(
+                                            context = context,
+                                            htmlContent = htmlContent,
+                                            jobName = "Rutina_IA"
+                                        )
+                                    }) {
+                                        Icon(
+                                            Icons.Default.Print,
+                                            contentDescription = "Imprimir",
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
