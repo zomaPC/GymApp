@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AddAPhoto
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -34,6 +35,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -58,8 +60,15 @@ fun ExerciseItem(
     )
 
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 8.dp), // Un poco de espacio entre ejercicios
+            // 1. Aplicamos la forma 'large' que definimos antes
+            shape = MaterialTheme.shapes.large,
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+            )
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -68,9 +77,11 @@ fun ExerciseItem(
                     onValueChange = onExerciseNameChange,
                     label = { Text("Nombre del Ejercicio") },
                     modifier = Modifier.weight(1f),
-                    singleLine = true
+                    singleLine = true,
+                    shape = MaterialTheme.shapes.medium
                 )
                 Spacer(modifier = Modifier.width(8.dp))
+
                 IconButton(onClick = onRemoveExercise) {
                     Icon(Icons.Default.Delete, contentDescription = "Eliminar Ejercicio", tint = MaterialTheme.colorScheme.error)
                 }
@@ -81,7 +92,8 @@ fun ExerciseItem(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 40.dp, max = 100.dp)
+                    .heightIn(min = 60.dp, max = 120.dp)
+                    .clip(MaterialTheme.shapes.medium)
                     .background(MaterialTheme.colorScheme.surfaceVariant)
                     .clickable { imagePickerLauncher.launch("image/*") },
                 contentAlignment = Alignment.Center
@@ -117,7 +129,9 @@ fun ExerciseItem(
             HorizontalDivider()
 
             // Cabeceras de la tabla de sets
-            Row(modifier = Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("Set", modifier = Modifier.weight(0.5f), style = MaterialTheme.typography.labelMedium)
                 Text("Peso (kg)", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelMedium)
                 Text("Reps", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelMedium)
@@ -142,6 +156,7 @@ fun ExerciseItem(
                         value = set.reps,
                         onValueChange = { onSetChange(index, set.weight, it) },
                         modifier = Modifier.weight(1f),
+                        shape = MaterialTheme.shapes.small,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
                     )
                     IconButton(onClick = { onRemoveSet(index) }, modifier = Modifier.weight(0.5f)) {
@@ -152,10 +167,14 @@ fun ExerciseItem(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            OutlinedButton(onClick = onAddSet, modifier = Modifier.fillMaxWidth()) {
-                Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+            Button( // Cambiamos OutlinedButton por Button normal para que "salte" más
+                onClick = onAddSet,
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.medium
+            ) {
+                Icon(Icons.Default.Add, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Añadir Serie")
+                Text("Añadir Serie", style = MaterialTheme.typography.labelLarge)
             }
         }
     }

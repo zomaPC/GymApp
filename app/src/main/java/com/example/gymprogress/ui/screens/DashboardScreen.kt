@@ -123,7 +123,10 @@ fun DashboardScreen(
             modifier = Modifier.background(MaterialTheme.colorScheme.background),
             topBar = {
                 TopAppBar(
-                    title = { Text("Mi Progreso", color = MaterialTheme.colorScheme.onBackground) },
+                    title = { Text("Mi Progreso",
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onBackground) },
                     navigationIcon = {
                         IconButton(onClick = {
                             scope.launch { drawerState.open() }
