@@ -26,15 +26,18 @@ class FoodScannerViewModel @Inject constructor(
     val uiState = _uiState.asStateFlow()
 
     private val generativeModel = GenerativeModel(
-        modelName = "gemini-1.5-flash",
-        apiKey =  BuildConfig.API_KEY,
+        modelName = "gemini-2.5-flash",
+        apiKey = BuildConfig.API_KEY,
         generationConfig = generationConfig {
             responseMimeType = "application/json"
         }
     )
 
     fun onPhotoTaken(bitmap: Bitmap) {
-        _uiState.update { it.copy(isLoading = true, error = null, calories = null, foodName = null) }
+        if (BuildConfig.API_KEY.isEmpty() || BuildConfig.API_KEY == "null") {
+            _uiState.update { it.copy(isLoading = false, error = "API Key no encontrada. Agrégala en local.properties como apiKey=TU_LLAVE") }
+            return
+        }
 
         viewModelScope.launch(Dispatchers.IO) {
             try {
@@ -71,10 +74,13 @@ class FoodScannerViewModel @Inject constructor(
                     )
                 }
             } catch (e: Exception) {
-
                 e.printStackTrace()
-                _uiState.update { it.copy(isLoading = false, error = e.localizedMessage) }
-
+                val errorMessage = if (e.message?.contains("MissingFieldException") == true) {
+                    "Error de configuración en la API de Gemini (404 Not Found). Verifica que tu API Key sea válida y que el modelo gemini-1.5-flash esté habilitado en Google AI Studio."
+                } else {
+                    e.localizedMessage ?: "Error desconocido al analizar la imagen"
+                }
+                _uiState.update { it.copy(isLoading = false, error = errorMessage) }
             }
         }
     }
