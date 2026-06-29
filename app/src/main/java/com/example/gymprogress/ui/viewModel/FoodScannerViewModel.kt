@@ -44,11 +44,18 @@ class FoodScannerViewModel @Inject constructor(
                 val resizedBitmap = scaleBitmapDown(bitmap, 1024)
 
                 val prompt = """
-                    Analiza esta imagen de comida. Identifica el plato y estima sus calorías.
-                    Usa este esquema JSON:
+                    Eres un experto en nutrición y análisis de alimentos. 
+                    Analiza cuidadosamente esta imagen de comida:
+                    1. Identifica el nombre del plato principal y sus acompañamientos.
+                    2. Estima el tamaño de la porción.
+                    3. Calcula las calorías totales aproximadas basándote en los ingredientes visibles.
+                    
+                    Si el objeto en la imagen no es comida, responde con 'No identificado' y '0' calorías.
+                    
+                    Responde ÚNICAMENTE con el siguiente formato JSON:
                     {
-                        "foodName": "Nombre del plato",
-                        "calories": "450"
+                        "foodName": "Nombre detallado del plato",
+                        "calories": "valor numérico"
                     }
                 """.trimIndent()
 
@@ -76,7 +83,7 @@ class FoodScannerViewModel @Inject constructor(
             } catch (e: Exception) {
                 e.printStackTrace()
                 val errorMessage = if (e.message?.contains("MissingFieldException") == true) {
-                    "Error de configuración en la API de Gemini (404 Not Found). Verifica que tu API Key sea válida y que el modelo gemini-1.5-flash esté habilitado en Google AI Studio."
+                    "Error de configuración en la API de Gemini. Verifica que tu API Key sea válida y que el modelo gemini-2.5-flash esté habilitado en Google AI Studio."
                 } else {
                     e.localizedMessage ?: "Error desconocido al analizar la imagen"
                 }
