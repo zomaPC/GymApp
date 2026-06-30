@@ -19,6 +19,7 @@ import com.example.gymprogress.ui.screens.DashboardScreen
 import com.example.gymprogress.ui.screens.ExerciseDetailScreen
 import com.example.gymprogress.ui.screens.ExportScreen
 import com.example.gymprogress.ui.screens.FoodScannerScreen
+import com.example.gymprogress.ui.screens.MealHistoryScreen
 import com.example.gymprogress.ui.screens.GoalsScreen
 import com.example.gymprogress.ui.screens.HistoryScreen
 import com.example.gymprogress.ui.screens.NewSessionScreen
@@ -154,6 +155,9 @@ fun Navigation() {
             }
             composable(route = Screen.FoodScannerScreen.route) { // <-- Nueva ruta agregada aquí
                 FoodScannerScreen(navController = navController)
+            }
+            composable(route = Screen.MealHistoryScreen.route) {
+                MealHistoryScreen(navController = navController)
             }
             composable(route = Screen.BasicRoutinesScreen.route) {
                 BasicRoutinesScreen(navController = navController)

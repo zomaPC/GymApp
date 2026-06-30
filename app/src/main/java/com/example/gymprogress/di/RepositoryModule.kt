@@ -25,4 +25,10 @@ abstract class RepositoryModule {
     abstract fun bindGoalRepository(
         goalRepositoryImpl: GoalRepositoryImpl
     ): GoalRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindMealRepository(
+        mealRepositoryImpl: com.example.gymprogress.domain.repository.MealRepositoryImpl
+    ): com.example.gymprogress.domain.repository.MealRepository
 }

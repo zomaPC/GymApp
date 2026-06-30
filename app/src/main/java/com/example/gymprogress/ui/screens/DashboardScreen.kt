@@ -7,7 +7,10 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -28,6 +31,7 @@ import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.*
@@ -82,7 +86,8 @@ fun DashboardScreen(
             DrawerItem("Conversor de Unidades", Icons.Filled.SyncAlt, Screen.UnitConverterTool.route),
             DrawerItem("Temporizador", Icons.Filled.Timer, Screen.RestTimerScreen.route),
             DrawerItem("Generar con IA", Icons.Filled.AutoAwesome, Screen.GenerateRoutineScreen.route),
-            DrawerItem("Escanear Comida", Icons.Filled.CameraAlt, Screen.FoodScannerScreen.route) // <-- Oculto temporalmenteDrawerItem("Generar con IA", Icons.Filled.AutoAwesome, Screen.GenerateRoutineScreen.route),
+            DrawerItem("Escanear Comida", Icons.Filled.CameraAlt, Screen.FoodScannerScreen.route),
+            DrawerItem("Historial de Comidas", Icons.Filled.Restaurant, Screen.MealHistoryScreen.route)
         )
     }
 
@@ -190,77 +195,99 @@ fun DashboardScreen(
                     )
                 }
             ) { paddingValues ->
-                Column(
+                LazyColumn(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(paddingValues)
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                        .padding(horizontal = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(20.dp),
+                    contentPadding = PaddingValues(bottom = 24.dp)
                 ) {
-                    WeeklyProgressCard(
-                        userName = uiState.userName,
-                        currentWeekVolume = uiState.currentWeekVolume,
-                        lastWeekVolume = uiState.lastWeekVolume,
-                        progressPercentage = uiState.progressPercentage
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    VolumeComparisonBars(
-                        currentVolume = uiState.currentWeekVolume,
-                        lastVolume = uiState.lastWeekVolume,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    if (uiState.recentSessions.isNotEmpty()) {
-                        Text(
-                            text = "Últimas sesiones",
-                            style = MaterialTheme.typography.titleLarge.copy(
-                                color = Color.White, // Ajustado a blanco
-                                fontWeight = FontWeight.Bold
-                            )
+                    item {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        WeeklyProgressCard(
+                            userName = uiState.userName,
+                            currentWeekVolume = uiState.currentWeekVolume,
+                            lastWeekVolume = uiState.lastWeekVolume,
+                            progressPercentage = uiState.progressPercentage
                         )
-                        LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            items(uiState.recentSessions, key = { it.id }) { sessionData ->
-                                DetailedSessionCard(
-                                    session = sessionData,
-                                    onClick = {
-                                        navController.navigate(
-                                            Screen.SessionDetail.createRoute(
-                                                sessionData.id
-                                            )
+                    }
+
+                    item {
+                        VolumeComparisonBars(
+                            currentVolume = uiState.currentWeekVolume,
+                            lastVolume = uiState.lastWeekVolume,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+
+                    if (uiState.recentSessions.isNotEmpty()) {
+                        item {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "Últimas sesiones",
+                                    style = MaterialTheme.typography.titleLarge.copy(
+                                        color = Color.White,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                )
+                                TextButton(onClick = { navController.navigate(Screen.History.route) }) {
+                                    Text("Ver todo", color = MediumBlue)
+                                }
+                            }
+                        }
+
+                        items(uiState.recentSessions, key = { it.id }) { sessionData ->
+                            DetailedSessionCard(
+                                session = sessionData,
+                                onClick = {
+                                    navController.navigate(
+                                        Screen.SessionDetail.createRoute(
+                                            sessionData.id
                                         )
-                                    },
-                                    showExercisePhotos = false,
-                                    showExerciseDetails = false
+                                    )
+                                },
+                                showExercisePhotos = false,
+                                showExerciseDetails = false
+                            )
+                        }
+                    } else if (uiState.errorMessage == null) {
+                        item {
+                            Box(
+                                modifier = Modifier.fillMaxWidth().height(200.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    "No hay sesiones recientes",
+                                    style = MaterialTheme.typography.bodyLarge.copy(color = Color.LightGray)
                                 )
                             }
                         }
-                    } else {
-                        Box(
-                            modifier = Modifier.fillMaxWidth().weight(1f),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                "No hay sesiones recientes",
-                                style = MaterialTheme.typography.bodyLarge.copy(color = Color.LightGray)
-                            )
-                        }
                     }
+
                     if (uiState.errorMessage != null) {
-                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(
-                                    "Error: ${uiState.errorMessage}",
-                                    color = MaterialTheme.colorScheme.error,
-                                    style = MaterialTheme.typography.bodyLarge
-                                )
-                                Spacer(modifier = Modifier.height(16.dp))
-                                Button(
-                                    onClick = { viewModel.loadWeeklyProgressData() },
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = MediumBlue,
-                                        contentColor = Color.White
-                                    ),
-                                    shape = RoundedCornerShape(8.dp)
-                                ) { Text("Reintentar") }
+                        item {
+                            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text(
+                                        "Error: ${uiState.errorMessage}",
+                                        color = MaterialTheme.colorScheme.error,
+                                        style = MaterialTheme.typography.bodyLarge
+                                    )
+                                    Spacer(modifier = Modifier.height(16.dp))
+                                    Button(
+                                        onClick = { viewModel.loadWeeklyProgressData() },
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = MediumBlue,
+                                            contentColor = Color.White
+                                        ),
+                                        shape = RoundedCornerShape(8.dp)
+                                    ) { Text("Reintentar") }
+                                }
                             }
                         }
                     }

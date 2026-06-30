@@ -31,6 +31,23 @@ val MIGRATION_7_8 = object : Migration(7, 8) {
     }
 }
 
+val MIGRATION_9_10 = object : Migration(9, 10) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("""
+            CREATE TABLE IF NOT EXISTS `meals` (
+                `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, 
+                `name` TEXT NOT NULL, 
+                `calories` REAL NOT NULL, 
+                `protein` REAL NOT NULL, 
+                `carbs` REAL NOT NULL, 
+                `fats` REAL NOT NULL, 
+                `date` TEXT NOT NULL, 
+                `timestamp` INTEGER NOT NULL
+            )
+        """.trimIndent())
+    }
+}
+
 
 
 

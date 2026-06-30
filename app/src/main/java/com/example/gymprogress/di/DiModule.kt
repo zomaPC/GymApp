@@ -19,6 +19,8 @@ import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
 import com.example.gymprogress.di.migration.MIGRATION_7_8
+import com.example.gymprogress.di.migration.MIGRATION_9_10
+import com.example.gymprogress.data.dao.MealDao
 
 
 
@@ -34,9 +36,15 @@ object DatabaseModule {
             AppDatabase::class.java,
             "gym_progress_db"
         )
-            .addMigrations(MIGRATION_7_8)
+            .addMigrations(MIGRATION_7_8, MIGRATION_9_10)
             .fallbackToDestructiveMigration()
             .build()
+    }
+
+    @Provides
+    @Singleton
+    fun provideMealDao(appDatabase: AppDatabase): MealDao {
+        return appDatabase.mealDao()
     }
     @Provides
     @Singleton

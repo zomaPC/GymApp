@@ -9,17 +9,21 @@ import com.example.gymprogress.BuildConfig
 import com.google.ai.client.generativeai.GenerativeModel
 import com.google.ai.client.generativeai.type.content
 import com.google.ai.client.generativeai.type.generationConfig
+import com.example.gymprogress.data.entities.MealEntity
+import com.example.gymprogress.domain.repository.MealRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 
 @HiltViewModel
 class FoodScannerViewModel @Inject constructor(
-
+    private val mealRepository: MealRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(FoodScannerUiState())
@@ -108,6 +112,24 @@ class FoodScannerViewModel @Inject constructor(
         return pattern.find(json)?.groupValues?.get(1)
     }
 
+    fun saveMeal() {
+        val currentState = _uiState.value
+        if (currentState.foodName != null && currentState.foodName != "No identificado") {
+            viewModelScope.launch(Dispatchers.IO) {
+                val meal = MealEntity(
+                    name = currentState.foodName,
+                    calories = currentState.calories?.toDoubleOrNull() ?: 0.0,
+                    protein = currentState.protein?.toDoubleOrNull() ?: 0.0,
+                    carbs = currentState.carbs?.toDoubleOrNull() ?: 0.0,
+                    fats = currentState.fats?.toDoubleOrNull() ?: 0.0,
+                    date = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE)
+                )
+                mealRepository.insertMeal(meal)
+                _uiState.update { it.copy(isSaved = true) }
+            }
+        }
+    }
+
     fun resetState() {
         _uiState.update { FoodScannerUiState() }
     }
@@ -115,6 +137,7 @@ class FoodScannerViewModel @Inject constructor(
 
 data class FoodScannerUiState(
     val isLoading: Boolean = false,
+    val isSaved: Boolean = false,
     val foodName: String? = null,
     val calories: String? = null,
     val protein: String? = null,

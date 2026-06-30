@@ -36,6 +36,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.airbnb.lottie.compose.*
 import com.example.gymprogress.R
+import com.example.gymprogress.ui.components.MacroItem
 import com.example.gymprogress.ui.viewModel.FoodScannerViewModel
 import java.util.concurrent.Executors
 
@@ -238,11 +239,24 @@ fun FoodScannerScreen(
                         
                         Spacer(modifier = Modifier.height(24.dp))
                         
-                        Button(
-                            onClick = { viewModel.resetState() },
-                            modifier = Modifier.fillMaxWidth()
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text("Escanear otra vez")
+                            Button(
+                                onClick = { viewModel.saveMeal() },
+                                modifier = Modifier.weight(1f),
+                                enabled = !uiState.isSaved
+                            ) {
+                                Text(if (uiState.isSaved) "Guardado" else "Guardar en mi diario")
+                            }
+                            
+                            OutlinedButton(
+                                onClick = { viewModel.resetState() },
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("Escanear otra vez")
+                            }
                         }
                     }
                 }
@@ -294,12 +308,4 @@ fun Bitmap.rotateBitmap(rotationDegrees: Int): Bitmap {
         postRotate(rotationDegrees.toFloat())
     }
     return Bitmap.createBitmap(this, 0, 0, width, height, matrix, true)
-}
-
-@Composable
-fun MacroItem(label: String, value: String, color: Color) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(text = label, style = MaterialTheme.typography.labelMedium, color = Color.Gray)
-        Text(text = "${value}g", style = MaterialTheme.typography.titleMedium, color = color)
-    }
 }

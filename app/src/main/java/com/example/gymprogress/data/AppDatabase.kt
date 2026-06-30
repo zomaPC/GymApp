@@ -11,10 +11,12 @@ import com.example.gymprogress.data.dao.ExerciseDao
 import com.example.gymprogress.data.dao.GoalDao
 import com.example.gymprogress.data.dao.ProfileDao
 import com.example.gymprogress.data.dao.SessionDao
+import com.example.gymprogress.data.dao.MealDao
 import com.example.gymprogress.data.entities.BodyMeasurement
 import com.example.gymprogress.data.entities.ExerciseEntity
 import com.example.gymprogress.data.entities.ExerciseSetEntity
 import com.example.gymprogress.data.entities.Goal
+import com.example.gymprogress.data.entities.MealEntity
 import com.example.gymprogress.data.entities.ProfileEntity
 import com.example.gymprogress.data.entities.SessionEntity
 
@@ -25,9 +27,10 @@ import com.example.gymprogress.data.entities.SessionEntity
         ExerciseSetEntity::class,
         ProfileEntity::class,
         Goal::class,
-    BodyMeasurement::class
+        BodyMeasurement::class,
+        MealEntity::class
                ],
-    version = 9, // antes era la 7
+    version = 10, // Actualizado de 9 a 10 para incluir la tabla de comidas
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -37,6 +40,7 @@ abstract class AppDatabase: RoomDatabase(){
     abstract fun profileDao(): ProfileDao
     abstract fun goalDao(): GoalDao
     abstract fun bodyMeasurementDao(): BodyMeasurementDao
+    abstract fun mealDao(): MealDao
 
 
 
