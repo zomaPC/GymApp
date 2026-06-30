@@ -8,10 +8,13 @@ import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
@@ -43,6 +46,10 @@ import com.example.gymprogress.ui.components.ModernExerciseCard
 import com.example.gymprogress.ui.components.SessionHeader
 import com.example.gymprogress.ui.events.NewSessionEvent
 import com.example.gymprogress.ui.viewModel.NewSessionViewModel
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.ui.unit.sp
 
 @RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class)
@@ -55,6 +62,7 @@ fun NewSessionScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val keyboardController = LocalSoftwareKeyboardController.current
+    var showAiRoutineDialog by remember { mutableStateOf(false) }
 
     // Animación Lottie
     val sessionComposition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.session))
@@ -141,6 +149,17 @@ fun NewSessionScreen(
                                 contentDescription = "Volver",
                                 tint = MaterialTheme.colorScheme.onBackground
                             )
+                        }
+                    },
+                    actions = {
+                        if (uiState.aiRoutineRawText != null) {
+                            IconButton(onClick = { showAiRoutineDialog = true }) {
+                                Icon(
+                                    imageVector = Icons.Default.AutoAwesome,
+                                    contentDescription = "Ver Rutina IA",
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                            }
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
@@ -239,6 +258,48 @@ fun NewSessionScreen(
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.onPrimaryContainer
                                         )
+                                    }
+                                }
+                            }
+                        }
+
+                        item {
+                            if (uiState.aiRoutineRawText != null) {
+                                Card(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                                        .clickable { showAiRoutineDialog = true },
+                                    colors = CardDefaults.cardColors(
+                                        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
+                                    ),
+                                    shape = RoundedCornerShape(12.dp),
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.2f))
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(12.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Icon(
+                                            Icons.Default.AutoAwesome,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                        Spacer(Modifier.width(12.dp))
+                                        Column {
+                                            Text(
+                                                "Rutina IA disponible",
+                                                style = MaterialTheme.typography.labelLarge,
+                                                color = MaterialTheme.colorScheme.primary,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                            Text(
+                                                "Toca para ver el plan completo",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -429,5 +490,55 @@ fun NewSessionScreen(
                 }
             }
         }
+    }
+
+    if (showAiRoutineDialog && uiState.aiRoutineRawText != null) {
+        AlertDialog(
+            onDismissRequest = { showAiRoutineDialog = false },
+            confirmButton = {
+                TextButton(onClick = { showAiRoutineDialog = false }) {
+                    Text("Cerrar")
+                }
+            },
+            title = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        Icons.Default.AutoAwesome,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text("Guía de Rutina IA")
+                }
+            },
+            text = {
+                Column {
+                    Text(
+                        "Usa esta guía mientras registras tu entrenamiento. He extraído los ejercicios por ti.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 16.dp)
+                    )
+                    Card(
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Box(modifier = Modifier.padding(16.dp).heightIn(max = 400.dp)) {
+                            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                                SelectionContainer {
+                                    Text(
+                                        text = uiState.aiRoutineRawText!!,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        lineHeight = 22.sp
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        )
     }
 }

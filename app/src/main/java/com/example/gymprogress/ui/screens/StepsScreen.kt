@@ -18,16 +18,23 @@ import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import com.airbnb.lottie.compose.LottieAnimation
-import com.airbnb.lottie.compose.LottieCompositionSpec
-import com.airbnb.lottie.compose.LottieConstants
-import com.airbnb.lottie.compose.animateLottieCompositionAsState
-import com.airbnb.lottie.compose.rememberLottieComposition
+import com.airbnb.lottie.compose.*
 import com.example.gymprogress.ui.viewmodels.StepsViewModel
 import com.example.gymprogress.R.raw.heart
 import com.example.gymprogress.ui.components.AnimatedGeminiBackground
+import com.example.gymprogress.data.entities.DailyStepsEntity
 import kotlinx.coroutines.launch
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -36,12 +43,12 @@ fun StepsScreen(
     navController: NavController,
 ) {
     val viewModel: StepsViewModel = hiltViewModel()
-    val currentSessionSteps by viewModel.currentSessionSteps.collectAsStateWithLifecycle()
-    val sensorAvailable by viewModel.sensorAvailable.collectAsStateWithLifecycle()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var permissionRequested by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+
     val heartComposition by rememberLottieComposition(LottieCompositionSpec.RawRes(heart))
     val heartProgress by animateLottieCompositionAsState(
         composition = heartComposition,
@@ -78,11 +85,10 @@ fun StepsScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // Fondo animado estilo Gemini
         AnimatedGeminiBackground()
 
         Scaffold(
-            containerColor = Color.Transparent, // Fondo transparente para ver la animación
+            containerColor = Color.Transparent,
             topBar = {
                 TopAppBar(
                     title = { Text("Contador de Pasos", color = MaterialTheme.colorScheme.onBackground) },
@@ -91,73 +97,183 @@ fun StepsScreen(
                         titleContentColor = MaterialTheme.colorScheme.onBackground,
                         navigationIconContentColor = MaterialTheme.colorScheme.onBackground,
                         actionIconContentColor = MaterialTheme.colorScheme.onBackground
-                    )
+                    ),
+                    navigationIcon = {
+                        IconButton(onClick = { navController.popBackStack() }) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver", tint = MaterialTheme.colorScheme.onBackground)
+                        }
+                    }
                 )
             },
             snackbarHost = { SnackbarHost(snackbarHostState) }
         ) { paddingValues ->
-            Column(
+            LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
-                    .padding(16.dp),
+                    .padding(horizontal = 16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
+                verticalArrangement = Arrangement.spacedBy(24.dp),
+                contentPadding = PaddingValues(bottom = 32.dp)
             ) {
-                if (!sensorAvailable) {
-                    Text(
-                        text = "Sensor de pasos no disponible o permiso de reconocimiento de actividad denegado.",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.error
-                    )
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
-                        ContextCompat.checkSelfPermission(
-                            context,
-                            Manifest.permission.ACTIVITY_RECOGNITION
-                        ) != PackageManager.PERMISSION_GRANTED
-                    ) {
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Button(onClick = { permissionLauncher.launch(Manifest.permission.ACTIVITY_RECOGNITION) }) {
-                            Text("Otorgar Permiso")
+                item {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    if (!uiState.sensorAvailable) {
+                        Text(
+                            text = "Sensor de pasos no disponible o permiso denegado.",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+                            ContextCompat.checkSelfPermission(
+                                context,
+                                Manifest.permission.ACTIVITY_RECOGNITION
+                            ) != PackageManager.PERMISSION_GRANTED
+                        ) {
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Button(onClick = { permissionLauncher.launch(Manifest.permission.ACTIVITY_RECOGNITION) }) {
+                                Text("Otorgar Permiso")
+                            }
+                        }
+                    } else {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            LottieAnimation(
+                                composition = heartComposition,
+                                progress = { heartProgress },
+                                modifier = Modifier.size(180.dp)
+                            )
+                            Text(
+                                text = "Pasos en esta sesión:",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onBackground
+                            )
+                            Text(
+                                text = "${uiState.currentSessionSteps}",
+                                fontSize = 64.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            
+                            Spacer(modifier = Modifier.height(8.dp))
+                            
+                            Button(
+                                onClick = {
+                                    viewModel.saveManualSteps(uiState.currentSessionSteps)
+                                    viewModel.startStepCountingSession()
+                                    scope.launch {
+                                        snackbarHostState.showSnackbar("Pasos guardados en el día")
+                                    }
+                                },
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Icon(Icons.Default.Add, contentDescription = null)
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text("Guardar pasos de sesión")
+                            }
                         }
                     }
-                } else {
-                    // Animación Lottie
-                    LottieAnimation(
-                        composition = heartComposition,
-                        progress = { heartProgress },
-                        modifier = Modifier.size(200.dp)
-                    )
-                    Spacer(modifier = Modifier.height(24.dp))
+                }
 
-                    Text(
-                        text = "Pasos en esta sesión:",
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.onBackground // Texto adaptable
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Text(
-                        text = "$currentSessionSteps",
-                        fontSize = 72.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Spacer(modifier = Modifier.height(32.dp))
-                    Button(onClick = {
-                        viewModel.startStepCountingSession()
-                        scope.launch {
-                            snackbarHostState.showSnackbar("Conteo reiniciado")
+                item {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f))
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(
+                                text = "Total de Hoy",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                text = "${uiState.todaySteps}",
+                                fontSize = 48.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            
+                            Spacer(modifier = Modifier.height(16.dp))
+                            
+                            var showManualDialog by remember { mutableStateOf(false) }
+                            OutlinedButton(onClick = { showManualDialog = true }, modifier = Modifier.fillMaxWidth()) {
+                                Text("Añadir manualmente")
+                            }
+                            
+                            if (showManualDialog) {
+                                var stepsInput by remember { mutableStateOf("") }
+                                AlertDialog(
+                                    onDismissRequest = { showManualDialog = false },
+                                    title = { Text("Añadir Pasos") },
+                                    text = {
+                                        OutlinedTextField(
+                                            value = stepsInput,
+                                            onValueChange = { stepsInput = it.filter { char -> char.isDigit() } },
+                                            label = { Text("Número de pasos") },
+                                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number)
+                                        )
+                                    },
+                                    confirmButton = {
+                                        TextButton(onClick = {
+                                            val s = stepsInput.toIntOrNull() ?: 0
+                                            viewModel.saveManualSteps(s)
+                                            showManualDialog = false
+                                        }) { Text("Añadir") }
+                                    },
+                                    dismissButton = {
+                                        TextButton(onClick = { showManualDialog = false }) { Text("Cancelar") }
+                                    }
+                                )
+                            }
                         }
-                    }) {
-                        Text("Reiniciar Conteo")
                     }
-                    Spacer(modifier = Modifier.height(32.dp))
+                }
+
+                item {
                     Text(
-                        text = "El conteo se reinicia cada vez que entras a esta pantalla y solo cuenta mientras la app está abierta en esta sección.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant // Texto adaptable
+                        text = "Historial de Pasos",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Start
                     )
                 }
+
+                if (uiState.stepsHistory.isEmpty()) {
+                    item {
+                        Text("No hay registros previos", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                } else {
+                    items(uiState.stepsHistory) { record ->
+                        StepHistoryItem(record, onDelete = { viewModel.deleteStepsRecord(record) })
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun StepHistoryItem(record: com.example.gymprogress.data.entities.DailyStepsEntity, onDelete: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f))
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column {
+                val dateText = try {
+                    LocalDate.parse(record.date).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
+                } catch (e: Exception) { record.date }
+                
+                Text(text = dateText, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+                Text(text = "${record.steps} pasos", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+            }
+            IconButton(onClick = onDelete) {
+                Icon(Icons.Default.Delete, contentDescription = "Eliminar", tint = MaterialTheme.colorScheme.error)
             }
         }
     }

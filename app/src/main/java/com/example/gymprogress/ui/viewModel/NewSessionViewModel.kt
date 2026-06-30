@@ -55,8 +55,45 @@ class NewSessionViewModel @Inject constructor(
         val initialNotes = savedStateHandle.get<String>("initialNotes")
         if (!initialNotes.isNullOrBlank()) {
             _uiState.update {
-                it.copy(sessionNotes = initialNotes)
+                it.copy(aiRoutineRawText = initialNotes) // Guardamos el texto en el nuevo campo
             }
+            // Si las notas contienen una rutina generada por IA, intentamos extraer los ejercicios
+            parseAiRoutine(initialNotes)
+        }
+    }
+
+    private fun parseAiRoutine(aiText: String) {
+        // Lógica simple para extraer ejercicios: buscar líneas que parecen ejercicios (ej: "1. Press Banca")
+        // O simplemente buscar nombres conocidos. 
+        // Para ser más robustos, buscamos patrones comunes en las respuestas de Gemini
+        
+        val exercisesFound = mutableListOf<Exercise>()
+        val lines = aiText.lines()
+        
+        lines.forEach { line ->
+            // Buscamos líneas que empiecen por número o guion y tengan texto
+            val exercisePattern = Regex("""^(?:\d+\.|\*|-)\s*(.+)""")
+            val match = exercisePattern.find(line.trim())
+            
+            if (match != null) {
+                val exerciseName = match.groupValues[1].trim()
+                // Evitamos meter líneas de texto genéricas, solo si tienen sentido
+                if (exerciseName.length in 3..40 && !exerciseName.contains("calentamiento", ignoreCase = true)) {
+                    exercisesFound.add(
+                        Exercise(
+                            id = UUID.randomUUID().toString(),
+                            name = exerciseName,
+                            sets = emptyList(),
+                            notes = null,
+                            equipmentPhoto = null
+                        )
+                    )
+                }
+            }
+        }
+
+        if (exercisesFound.isNotEmpty()) {
+            _uiState.update { it.copy(exercises = it.exercises + exercisesFound) }
         }
     }
 
