@@ -34,6 +34,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.airbnb.lottie.compose.*
+import com.example.gymprogress.R
 import com.example.gymprogress.ui.viewModel.FoodScannerViewModel
 import java.util.concurrent.Executors
 
@@ -158,18 +160,39 @@ fun FoodScannerScreen(
 
             // Loading
             if (uiState.isLoading) {
+                val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.gymloader))
+                val progress by animateLottieCompositionAsState(
+                    composition = composition,
+                    iterations = LottieConstants.IterateForever
+                )
+
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(Color.Black.copy(alpha = 0.7f)), // Fondo oscurecido
+                        .background(Color.Black.copy(alpha = 0.8f)),
                     contentAlignment = Alignment.Center
                 ) {
                     Column(
-                        horizontalAlignment = Alignment.CenterHorizontally
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
                     ) {
-                        CircularProgressIndicator(color = Color.White)
+                        LottieAnimation(
+                            composition = composition,
+                            progress = { progress },
+                            modifier = Modifier.size(250.dp)
+                        )
                         Spacer(modifier = Modifier.height(16.dp))
-                        Text("Analizando alimentos con IA...", color = Color.White)
+                        Text(
+                            text = "Analizando tu comida con IA...",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = Color.White,
+                            textAlign = TextAlign.Center
+                        )
+                        Text(
+                            text = "Calculando calorías y macros",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Color.White.copy(alpha = 0.7f)
+                        )
                     }
                 }
             }

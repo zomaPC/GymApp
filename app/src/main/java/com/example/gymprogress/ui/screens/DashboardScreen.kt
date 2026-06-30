@@ -119,112 +119,149 @@ fun DashboardScreen(
             }
         }
     ) {
-        Scaffold(
-            modifier = Modifier.background(MaterialTheme.colorScheme.background),
-            topBar = {
-                TopAppBar(
-                    title = { Text("Mi Progreso",
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onBackground) },
-                    navigationIcon = {
-                        IconButton(onClick = {
-                            scope.launch { drawerState.open() }
-                        }) {
-                            Icon(imageVector = Icons.Default.Menu, contentDescription = "Menu")
-                        }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.background,
-                        titleContentColor = MaterialTheme.colorScheme.onBackground,
-                        navigationIconContentColor = MaterialTheme.colorScheme.onBackground,
-                        actionIconContentColor = MaterialTheme.colorScheme.onBackground
-                    ),
-                    actions = {
-                        IconButton(onClick = { navController.navigate(Screen.Profile.route) }, modifier = Modifier.padding(end = 20.dp)) {
-                            val imageUriString = uiState.profileImageUri
-                            val showImage = imageUriString != null
-                            Box(
-                                modifier = Modifier
-                                    .size(40.dp)
-                                    .clip(CircleShape)
-                                    .border(2.dp, MaterialTheme.colorScheme.onPrimary, CircleShape),
-                                contentAlignment = Alignment.Center
+        Box(modifier = Modifier.fillMaxSize()) {
+            // Fondo animado estilo Gemini
+            com.example.gymprogress.ui.components.AnimatedGeminiBackground()
+
+            Scaffold(
+                modifier = Modifier.fillMaxSize(),
+                containerColor = Color.Transparent, // Hacemos el Scaffold transparente
+                topBar = {
+                    TopAppBar(
+                        title = {
+                            Text(
+                                "Mi Progreso",
+                                style = MaterialTheme.typography.headlineSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White // Texto en blanco para resaltar sobre el fondo oscuro
+                            )
+                        },
+                        navigationIcon = {
+                            IconButton(onClick = {
+                                scope.launch { drawerState.open() }
+                            }) {
+                                Icon(
+                                    imageVector = Icons.Default.Menu,
+                                    contentDescription = "Menu",
+                                    tint = Color.White
+                                )
+                            }
+                        },
+                        colors = TopAppBarDefaults.topAppBarColors(
+                            containerColor = Color.Transparent, // TopAppBar transparente
+                            titleContentColor = Color.White,
+                            navigationIconContentColor = Color.White,
+                            actionIconContentColor = Color.White
+                        ),
+                        actions = {
+                            IconButton(
+                                onClick = { navController.navigate(Screen.Profile.route) },
+                                modifier = Modifier.padding(end = 20.dp)
                             ) {
-                                if (showImage) {
-                                    AsyncImage(
-                                        model = ImageRequest.Builder(LocalContext.current).data(imageUriString).crossfade(true).build(),
-                                        contentDescription = "Perfil",
-                                        modifier = Modifier.fillMaxSize().border(1.dp, Color.White, CircleShape),
-                                        contentScale = ContentScale.Crop
-                                    )
-                                } else {
-                                    Icon(
-                                        Icons.Filled.AccountCircle,
-                                        contentDescription = "Perfil",
-                                        tint = Color.White,
-                                        modifier = Modifier.fillMaxSize()
-                                    )
+                                val imageUriString = uiState.profileImageUri
+                                val showImage = imageUriString != null
+                                Box(
+                                    modifier = Modifier
+                                        .size(40.dp)
+                                        .clip(CircleShape)
+                                        .border(2.dp, Color.White, CircleShape),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    if (showImage) {
+                                        AsyncImage(
+                                            model = ImageRequest.Builder(LocalContext.current)
+                                                .data(imageUriString).crossfade(true).build(),
+                                            contentDescription = "Perfil",
+                                            modifier = Modifier.fillMaxSize()
+                                                .border(1.dp, Color.White, CircleShape),
+                                            contentScale = ContentScale.Crop
+                                        )
+                                    } else {
+                                        Icon(
+                                            Icons.Filled.AccountCircle,
+                                            contentDescription = "Perfil",
+                                            tint = Color.White,
+                                            modifier = Modifier.fillMaxSize()
+                                        )
+                                    }
                                 }
                             }
                         }
-                    }
-                )
-            }
-        ) { paddingValues ->
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-                    .background(MaterialTheme.colorScheme.background)
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                WeeklyProgressCard(
-                    userName = uiState.userName,
-                    currentWeekVolume = uiState.currentWeekVolume,
-                    lastWeekVolume = uiState.lastWeekVolume,
-                    progressPercentage = uiState.progressPercentage
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                VolumeComparisonBars(
-                    currentVolume = uiState.currentWeekVolume,
-                    lastVolume = uiState.lastWeekVolume,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                if (uiState.recentSessions.isNotEmpty()) {
-                    Text(
-                        text = "Últimas sesiones",
-                        style = MaterialTheme.typography.titleLarge.copy(color = DarkBlue, fontWeight = FontWeight.Bold)
                     )
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        items(uiState.recentSessions, key = { it.id }) { sessionData ->
-                            DetailedSessionCard(
-                                session = sessionData,
-                                onClick = { navController.navigate(Screen.SessionDetail.createRoute(sessionData.id)) },
-                                showExercisePhotos = false,
-                                showExerciseDetails = false
+                }
+            ) { paddingValues ->
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues)
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    WeeklyProgressCard(
+                        userName = uiState.userName,
+                        currentWeekVolume = uiState.currentWeekVolume,
+                        lastWeekVolume = uiState.lastWeekVolume,
+                        progressPercentage = uiState.progressPercentage
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    VolumeComparisonBars(
+                        currentVolume = uiState.currentWeekVolume,
+                        lastVolume = uiState.lastWeekVolume,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    if (uiState.recentSessions.isNotEmpty()) {
+                        Text(
+                            text = "Últimas sesiones",
+                            style = MaterialTheme.typography.titleLarge.copy(
+                                color = Color.White, // Ajustado a blanco
+                                fontWeight = FontWeight.Bold
+                            )
+                        )
+                        LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            items(uiState.recentSessions, key = { it.id }) { sessionData ->
+                                DetailedSessionCard(
+                                    session = sessionData,
+                                    onClick = {
+                                        navController.navigate(
+                                            Screen.SessionDetail.createRoute(
+                                                sessionData.id
+                                            )
+                                        )
+                                    },
+                                    showExercisePhotos = false,
+                                    showExerciseDetails = false
+                                )
+                            }
+                        }
+                    } else {
+                        Box(
+                            modifier = Modifier.fillMaxWidth().weight(1f),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                "No hay sesiones recientes",
+                                style = MaterialTheme.typography.bodyLarge.copy(color = Color.LightGray)
                             )
                         }
                     }
-                } else {
-                    Box(
-                        modifier = Modifier.fillMaxWidth().weight(1f),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text("No hay sesiones recientes", style = MaterialTheme.typography.bodyLarge.copy(color = Color.Gray))
-                    }
-                }
-                if (uiState.errorMessage != null) {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("Error: ${uiState.errorMessage}", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyLarge)
-                            Spacer(modifier = Modifier.height(16.dp))
-                            Button(
-                                onClick = { viewModel.loadWeeklyProgressData() },
-                                colors = ButtonDefaults.buttonColors(containerColor = MediumBlue, contentColor = Color.White),
-                                shape = RoundedCornerShape(8.dp)
-                            ) { Text("Reintentar") }
+                    if (uiState.errorMessage != null) {
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(
+                                    "Error: ${uiState.errorMessage}",
+                                    color = MaterialTheme.colorScheme.error,
+                                    style = MaterialTheme.typography.bodyLarge
+                                )
+                                Spacer(modifier = Modifier.height(16.dp))
+                                Button(
+                                    onClick = { viewModel.loadWeeklyProgressData() },
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = MediumBlue,
+                                        contentColor = Color.White
+                                    ),
+                                    shape = RoundedCornerShape(8.dp)
+                                ) { Text("Reintentar") }
+                            }
                         }
                     }
                 }

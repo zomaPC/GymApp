@@ -39,6 +39,8 @@ class FoodScannerViewModel @Inject constructor(
             return
         }
 
+        _uiState.update { it.copy(isLoading = true, error = null, calories = null, foodName = null) }
+
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val resizedBitmap = scaleBitmapDown(bitmap, 1024)
