@@ -85,12 +85,12 @@ fun StepsScreen(
             containerColor = Color.Transparent, // Fondo transparente para ver la animación
             topBar = {
                 TopAppBar(
-                    title = { Text("Contador de Pasos", color = Color.White) },
+                    title = { Text("Contador de Pasos", color = MaterialTheme.colorScheme.onBackground) },
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = Color.Transparent,
-                        titleContentColor = Color.White,
-                        navigationIconContentColor = Color.White,
-                        actionIconContentColor = Color.White
+                        titleContentColor = MaterialTheme.colorScheme.onBackground,
+                        navigationIconContentColor = MaterialTheme.colorScheme.onBackground,
+                        actionIconContentColor = MaterialTheme.colorScheme.onBackground
                     )
                 )
             },
@@ -133,7 +133,7 @@ fun StepsScreen(
                     Text(
                         text = "Pasos en esta sesión:",
                         style = MaterialTheme.typography.headlineMedium,
-                        color = Color.White // Texto en blanco
+                        color = MaterialTheme.colorScheme.onBackground // Texto adaptable
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
@@ -155,7 +155,7 @@ fun StepsScreen(
                     Text(
                         text = "El conteo se reinicia cada vez que entras a esta pantalla y solo cuenta mientras la app está abierta en esta sección.",
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color.LightGray // Texto más suave
+                        color = MaterialTheme.colorScheme.onSurfaceVariant // Texto adaptable
                     )
                 }
             }

@@ -71,20 +71,20 @@ fun ProgressScreen(
                 TopAppBar(
                     title = { Text("Mi Progreso",
                         style = MaterialTheme.typography.titleLarge.copy(
-                            color = Color.White
+                            color = MaterialTheme.colorScheme.onBackground
                         )
                         )
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = Color.Transparent,
-                        titleContentColor = Color.White,
-                        navigationIconContentColor = Color.White,
-                        actionIconContentColor = Color.White
+                        titleContentColor = MaterialTheme.colorScheme.onBackground,
+                        navigationIconContentColor = MaterialTheme.colorScheme.onBackground,
+                        actionIconContentColor = MaterialTheme.colorScheme.onBackground
                     ),
 
                     navigationIcon = {
                         IconButton(onClick = { navController.popBackStack() }) {
-                            Icon(Icons.Default.ArrowBack, "Volver", tint = Color.White)
+                            Icon(Icons.Default.ArrowBack, "Volver", tint = MaterialTheme.colorScheme.onBackground)
                         }
                     }
                 )
@@ -98,7 +98,7 @@ fun ProgressScreen(
             ) {
                 if (uiState.isLoading) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = Color.White)
+                        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                     }
                 } else if (uiState.errorMessage != null) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -106,11 +106,11 @@ fun ProgressScreen(
                     }
                 } else if (uiState.weeklyVolumeData.isEmpty() && !uiState.isLoading) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text("No hay datos de progreso para mostrar todavía.", color = Color.White)
+                        Text("No hay datos de progreso para mostrar todavía.", color = MaterialTheme.colorScheme.onBackground)
                     }
                 } else {
                     // Gráfico de progreso
-                    Text("Volumen Semanal", style = MaterialTheme.typography.titleMedium, color = Color.White)
+                    Text("Volumen Semanal", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground)
                     Spacer(modifier = Modifier.height(8.dp))
 
 
@@ -135,7 +135,7 @@ fun ProgressScreen(
                         0.0
                     }
 
-                    Text("Estadísticas Clave", style = MaterialTheme.typography.titleMedium, color = Color.White)
+                    Text("Estadísticas Clave", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground)
                     Spacer(modifier = Modifier.height(8.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -160,7 +160,7 @@ fun ProgressScreen(
                     Spacer(modifier = Modifier.height(24.dp))
 
                     // Detalle por semana
-                    Text("Historial Semanal (Volumen)", style = MaterialTheme.typography.titleMedium, color = Color.White)
+                    Text("Historial Semanal (Volumen)", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground)
                     Spacer(modifier = Modifier.height(8.dp))
 
                     if (uiState.weeklyVolumeData.isNotEmpty()) {
@@ -169,7 +169,7 @@ fun ProgressScreen(
 
                         }
                     } else {
-                        Text("No hay historial semanal disponible.", color = Color.LightGray)
+                        Text("No hay historial semanal disponible.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 LottieAnimation(

@@ -84,17 +84,17 @@ fun GenerateRoutineScreen(
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.padding(8.dp)
                             )
-                            Text("Coach IA", fontWeight = FontWeight.Bold, color = Color.White)
+                            Text("Coach IA", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
                         }
                     },
                     navigationIcon = {
                         IconButton(onClick = { navController.popBackStack() }) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver", tint = Color.White)
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver", tint = MaterialTheme.colorScheme.onBackground)
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = Color.Transparent,
-                        titleContentColor = Color.White
+                        titleContentColor = MaterialTheme.colorScheme.onBackground
                     )
                 )
             }
@@ -118,7 +118,7 @@ fun GenerateRoutineScreen(
                         Text(
                             text = "Diseña tu plan de entrenamiento perfecto impulsado por Inteligencia Artificial.",
                             style = MaterialTheme.typography.bodyLarge,
-                            color = Color.LightGray,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(bottom = 8.dp)
                         )
 
@@ -151,7 +151,7 @@ fun GenerateRoutineScreen(
 
                         Card(
                             colors = CardDefaults.cardColors(
-                                containerColor = Color.White.copy(alpha = 0.1f)
+                                containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f)
                             ),
                             shape = RoundedCornerShape(12.dp),
                             modifier = Modifier.fillMaxWidth()
@@ -174,8 +174,8 @@ fun GenerateRoutineScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Text("${currentOption.validDaysRange.first} días", style = MaterialTheme.typography.bodySmall, color = Color.White)
-                                    Text("${currentOption.validDaysRange.last} días", style = MaterialTheme.typography.bodySmall, color = Color.White)
+                                    Text("${currentOption.validDaysRange.first} días", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+                                    Text("${currentOption.validDaysRange.last} días", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
                                 }
                             }
                         }
@@ -209,7 +209,7 @@ fun GenerateRoutineScreen(
                     else {
                         Card(
                             modifier = Modifier.fillMaxWidth(),
-                            colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.1f)),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f)),
                             elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
                             shape = RoundedCornerShape(16.dp)
                         ) {
@@ -233,7 +233,7 @@ fun GenerateRoutineScreen(
                                             Icon(
                                                 Icons.Default.ContentCopy,
                                                 contentDescription = "Copiar",
-                                                tint = Color.White
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                         }
                                         IconButton(onClick = {
@@ -251,20 +251,20 @@ fun GenerateRoutineScreen(
                                             Icon(
                                                 Icons.Default.Print,
                                                 contentDescription = "Imprimir",
-                                                tint = Color.White
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                         }
                                     }
                                 }
 
-                                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.2f))
+                                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f))
 
                                 SelectionContainer {
                                     Text(
                                         text = uiState.routineText,
                                         style = MaterialTheme.typography.bodyMedium,
                                         lineHeight = 24.sp,
-                                        color = Color.White
+                                        color = MaterialTheme.colorScheme.onSurface
                                     )
                                 }
 
@@ -285,14 +285,14 @@ fun GenerateRoutineScreen(
                                         Icon(
                                             imageVector = Icons.Default.Info,
                                             contentDescription = null,
-                                            tint = Color.White,
+                                            tint = MaterialTheme.colorScheme.onErrorContainer,
                                             modifier = Modifier.size(20.dp).padding(top = 2.dp)
                                         )
                                         Spacer(modifier = Modifier.width(8.dp))
                                         Text(
                                             text = "Recuerda revisar esta rutina con un profesional de acuerdo a tus objetivos y limitaciones físicas.",
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = Color.White
+                                            color = MaterialTheme.colorScheme.onErrorContainer
                                         )
                                     }
                                 }
@@ -331,8 +331,8 @@ fun GenerateRoutineScreen(
                             onClick = { viewModel.clearResult() },
                             modifier = Modifier.fillMaxWidth(),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = Color.White.copy(alpha = 0.1f),
-                                contentColor = Color.White
+                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer
                             )
                         ) {
                             Icon(Icons.Default.Refresh, contentDescription = null)
@@ -380,43 +380,7 @@ fun GenerateRoutineScreen(
             }
         }
     }
-
-            // Overlay de Carga
-            if (uiState.isLoading) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color.Black.copy(alpha = 0.6f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Card(
-                        shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(24.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(48.dp),
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                            Spacer(modifier = Modifier.height(16.dp))
-                            Text(
-                                "Diseñando tu plan...",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            Text(
-                                "Analizando volumen y frecuencia",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                }
-            }
-        }
-    }
+}
 
 
 // Clases auxiliares para la UI

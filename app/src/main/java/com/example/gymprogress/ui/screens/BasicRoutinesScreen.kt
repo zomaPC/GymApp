@@ -72,7 +72,7 @@ fun BasicRoutinesScreen(
                     Text(
                         text = "Selecciona una estructura para ver el detalle",
                         style = MaterialTheme.typography.bodyLarge,
-                        color = Color.LightGray
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
@@ -93,9 +93,9 @@ fun RoutineCard(routine: Routine) {
             .fillMaxWidth()
             .animateContentSize(),
         shape = MaterialTheme.shapes.large,
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         colors = CardDefaults.cardColors(
-            containerColor = Color.White.copy(alpha = 0.1f)
+            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f)
         )
     ) {
         Column(
@@ -125,18 +125,18 @@ fun RoutineCard(routine: Routine) {
                 Icon(
                     imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
                     contentDescription = if (expanded) "Colapsar" else "Expandir",
-                    tint = Color.White
+                    tint = MaterialTheme.colorScheme.onSurface
                 )
             }
 
             if (expanded) {
                 Spacer(modifier = Modifier.height(8.dp))
-                HorizontalDivider(color = Color.White.copy(alpha = 0.2f))
+                HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f))
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = routine.description,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(bottom = 12.dp)
                 )
 
@@ -154,13 +154,13 @@ fun RoutineCard(routine: Routine) {
                                     imageVector = Icons.Default.FitnessCenter,
                                     contentDescription = null,
                                     modifier = Modifier.size(12.dp),
-                                    tint = Color.LightGray
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
                                     text = exercise,
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = Color.LightGray
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }

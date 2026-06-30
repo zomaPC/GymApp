@@ -24,6 +24,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import com.example.gymprogress.ui.components.AnimatedGeminiBackground
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -99,337 +100,329 @@ fun NewSessionScreen(
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    if (sourceSessionId != null) {
-                        AssistChip(
-                            onClick = { },
-                            label = {
-                                Text(
-                                    "Basado en plantilla",
-                                    style = MaterialTheme.typography.labelSmall
+    Box(modifier = Modifier.fillMaxSize()) {
+        AnimatedGeminiBackground()
+
+        Scaffold(
+            containerColor = Color.Transparent,
+            topBar = {
+                TopAppBar(
+                    title = {
+                        if (sourceSessionId != null) {
+                            AssistChip(
+                                onClick = { },
+                                label = {
+                                    Text(
+                                        "Basado en plantilla",
+                                        style = MaterialTheme.typography.labelSmall
+                                    )
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        Icons.Default.ContentCopy,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                },
+                                colors = AssistChipDefaults.assistChipColors(
+                                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.8f)
                                 )
-                            },
-                            leadingIcon = {
-                                Icon(
-                                    Icons.Default.ContentCopy,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            },
-                            colors = AssistChipDefaults.assistChipColors(
-                                containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.8f)
-                            )
-                        )
-                    } else {
-                        Text("Nueva Sesión")
-                    }
-                },
-                navigationIcon = {
-                    IconButton(
-                        onClick = { navController.popBackStack() }
-                    ) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Volver"
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent
-                )
-            )
-        },
-        bottomBar = {
-            // Solo mostramos la barra si hay ejercicios (o si quieres que siempre esté visible pero deshabilitada)
-            if (uiState.exercises.isNotEmpty() || !uiState.isLoading) {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shadowElevation = 8.dp, // Sombra para separarlo del contenido
-                    color = MaterialTheme.colorScheme.surface
-                ) {
-                    Button(
-                        onClick = { viewModel.onEvent(NewSessionEvent.OnSaveSession) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp)
-                            .height(56.dp), // Altura cómoda para el dedo
-                        shape = RoundedCornerShape(16.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary
-                        ),
-                        // Habilitado solo si hay ejercicios
-                        enabled = uiState.exercises.isNotEmpty() && !uiState.isLoading
-                    ) {
-                        if (uiState.isLoading) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(24.dp),
-                                color = MaterialTheme.colorScheme.onPrimary
                             )
                         } else {
-                            Icon(Icons.Default.Save, contentDescription = null)
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                "Guardar Sesión",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold
+                            Text("Nueva Sesión", color = MaterialTheme.colorScheme.onBackground)
+                        }
+                    },
+                    navigationIcon = {
+                        IconButton(
+                            onClick = { navController.popBackStack() }
+                        ) {
+                            Icon(
+                                Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = "Volver",
+                                tint = MaterialTheme.colorScheme.onBackground
                             )
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                        titleContentColor = MaterialTheme.colorScheme.onBackground
+                    )
+                )
+            },
+            bottomBar = {
+                if (uiState.exercises.isNotEmpty() || !uiState.isLoading) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shadowElevation = 8.dp,
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f)
+                    ) {
+                        Button(
+                            onClick = { viewModel.onEvent(NewSessionEvent.OnSaveSession) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp)
+                                .height(56.dp),
+                            shape = RoundedCornerShape(16.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary
+                            ),
+                            enabled = uiState.exercises.isNotEmpty() && !uiState.isLoading
+                        ) {
+                            if (uiState.isLoading) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(24.dp),
+                                    color = MaterialTheme.colorScheme.onPrimary
+                                )
+                            } else {
+                                Icon(Icons.Default.Save, contentDescription = null)
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    "Guardar Sesión",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
                         }
                     }
                 }
             }
-        }
-    ) { paddingValues ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
-        ) {
-            if (uiState.isLoading && uiState.exercises.isEmpty()) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator()
-                }
-            } else {
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.background)
-                        .padding(paddingValues),
-                    contentPadding = PaddingValues(bottom = 16.dp)
-                ) {
-                    // 1. HEADER
-                    item {
-                        SessionHeader(
-                            selectedDay = uiState.selectedDay,
-                            imageUri = uiState.sessionImageUri,
-                            onImageClick = { imagePickerLauncher.launch("image/*") },
-                            onDayClick = { /* Lógica opcional */ }
-                        )
+        ) { paddingValues ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+            ) {
+                if (uiState.isLoading && uiState.exercises.isEmpty()) {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                     }
-
-                    // Banner informativo (si es plantilla)
-                    if (sourceSessionId != null) {
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(bottom = 16.dp)
+                    ) {
                         item {
-                            Card(
-                                colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.primaryContainer
-                                ),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp)
-                                    .padding(top = 16.dp)
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(12.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Icon(
-                                        Icons.Default.Info,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary
-                                    )
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text(
-                                        text = "Esta sesión se ha creado a partir de una plantilla.",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                                    )
-                                }
-                            }
+                            SessionHeader(
+                                selectedDay = uiState.selectedDay,
+                                imageUri = uiState.sessionImageUri,
+                                onImageClick = { imagePickerLauncher.launch("image/*") },
+                                onDayClick = { }
+                            )
                         }
-                    }
 
-                    // 2. SELECTOR DE DÍA
-                    item {
-                        DaySelector(
-                            selectedDay = uiState.selectedDay,
-                            onDaySelected = {
-                                viewModel.onEvent(NewSessionEvent.OnDaySelected(it))
-                            },
-                            modifier = Modifier.padding(16.dp)
-                        )
-                    }
-
-                    // 3. NOTAS
-                    item {
-                        OutlinedTextField(
-                            value = uiState.sessionNotes,
-                            onValueChange = {
-                                viewModel.onEvent(NewSessionEvent.OnSessionNotesChanged(it))
-                            },
-                            label = { Text("Objetivo de hoy") },
-                            placeholder = { Text("Ej: Enfocarse en la técnica...") },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp)
-                                .padding(bottom = 8.dp),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = MaterialTheme.colorScheme.primary,
-                                unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
-                            )
-                        )
-                    }
-
-                    // 4. TÍTULO DE EJERCICIOS
-                    item {
-                        Text(
-                            text = "Ejercicios",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(
-                                start = 16.dp,
-                                top = 16.dp,
-                                bottom = 8.dp
-                            )
-                        )
-                    }
-
-                    // 5. BARRA DE BÚSQUEDA
-                    item {
-                        Box(
-                            modifier = Modifier
-                                .padding(horizontal = 16.dp)
-                                .padding(bottom = 8.dp)
-                        ) {
-                            ExposedDropdownMenuBox(
-                                expanded = exerciseDropdownExpanded && filteredExercises.isNotEmpty(),
-                                onExpandedChange = { exerciseDropdownExpanded = !exerciseDropdownExpanded },
-                            ) {
-                                OutlinedTextField(
-                                    value = uiState.newExerciseName,
-                                    onValueChange = {
-                                        viewModel.onEvent(NewSessionEvent.OnExerciseNameChanged(it))
-                                        exerciseDropdownExpanded = true
-                                    },
-                                    placeholder = { Text("Buscar o añadir ejercicio") },
-                                    leadingIcon = {
+                        if (sourceSessionId != null) {
+                            item {
+                                Card(
+                                    colors = CardDefaults.cardColors(
+                                        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.8f)
+                                    ),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp)
+                                        .padding(top = 16.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(12.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
                                         Icon(
-                                            Icons.Default.Search,
+                                            Icons.Default.Info,
                                             contentDescription = null,
                                             tint = MaterialTheme.colorScheme.primary
                                         )
-                                    },
-                                    trailingIcon = {
-                                        IconButton(
-                                            onClick = {
-                                                if (uiState.newExerciseName.isNotBlank()) {
-                                                    viewModel.onEvent(NewSessionEvent.OnAddExercise)
-                                                    keyboardController?.hide()
-                                                }
-                                            }
-                                        ) {
-                                            Icon(
-                                                Icons.Default.Add,
-                                                contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.primary
-                                            )
-                                        }
-                                    },
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .menuAnchor(),
-                                    shape = RoundedCornerShape(24.dp),
-                                    colors = OutlinedTextFieldDefaults.colors(
-                                        unfocusedBorderColor = Color.Transparent,
-                                        focusedBorderColor = MaterialTheme.colorScheme.primary,
-                                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                                        focusedContainerColor = MaterialTheme.colorScheme.surface
-                                    ),
-                                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                                    keyboardActions = KeyboardActions(
-                                        onDone = {
-                                            if(uiState.newExerciseName.isNotBlank()) {
-                                                viewModel.onEvent(NewSessionEvent.OnAddExercise)
-                                            }
-                                            keyboardController?.hide()
-                                        }
-                                    )
-                                )
-
-                                ExposedDropdownMenu(
-                                    expanded = exerciseDropdownExpanded && filteredExercises.isNotEmpty(),
-                                    onDismissRequest = { exerciseDropdownExpanded = false }
-                                ) {
-                                    filteredExercises.forEach { exerciseName ->
-                                        DropdownMenuItem(
-                                            text = { Text(exerciseName) },
-                                            onClick = {
-                                                viewModel.onEvent(NewSessionEvent.OnExerciseNameChanged(exerciseName))
-                                                viewModel.onEvent(NewSessionEvent.OnAddExercise)
-                                                exerciseDropdownExpanded = false
-                                                keyboardController?.hide()
-                                            }
+                                        Spacer(modifier = Modifier.width(8.dp))
+                                        Text(
+                                            text = "Esta sesión se ha creado a partir de una plantilla.",
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer
                                         )
                                     }
                                 }
                             }
                         }
-                    }
 
-                    // 6. LISTA DE EJERCICIOS
-                    if (uiState.exercises.isNotEmpty()) {
-                        items(uiState.exercises, key = { it.id }) { exercise ->
+                        item {
+                            DaySelector(
+                                selectedDay = uiState.selectedDay,
+                                onDaySelected = {
+                                    viewModel.onEvent(NewSessionEvent.OnDaySelected(it))
+                                },
+                                modifier = Modifier.padding(16.dp)
+                            )
+                        }
+
+                        item {
+                            OutlinedTextField(
+                                value = uiState.sessionNotes,
+                                onValueChange = {
+                                    viewModel.onEvent(NewSessionEvent.OnSessionNotesChanged(it))
+                                },
+                                label = { Text("Objetivo de hoy") },
+                                placeholder = { Text("Ej: Enfocarse en la técnica...") },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp)
+                                    .padding(bottom = 8.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                                    unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
+                                )
+                            )
+                        }
+
+                        item {
+                            Text(
+                                text = "Ejercicios",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onBackground,
+                                modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 8.dp)
+                            )
+                        }
+
+                        item {
                             Box(
                                 modifier = Modifier
                                     .padding(horizontal = 16.dp)
-                                    .padding(vertical = 8.dp)
+                                    .padding(bottom = 8.dp)
                             ) {
-                                ModernExerciseCard(
-                                    exercise = exercise,
-                                    onAddSet = {
-                                        viewModel.onEvent(
-                                            NewSessionEvent.OnAddSetToExercise(exercise.id)
-                                        )
-                                    },
-                                    onUpdateSet = { index, set ->
-                                        viewModel.onEvent(
-                                            NewSessionEvent.OnUpdateSetInExercise(
-                                                exercise.id,
-                                                index,
-                                                set
+                                ExposedDropdownMenuBox(
+                                    expanded = exerciseDropdownExpanded && filteredExercises.isNotEmpty(),
+                                    onExpandedChange = { exerciseDropdownExpanded = !exerciseDropdownExpanded },
+                                ) {
+                                    OutlinedTextField(
+                                        value = uiState.newExerciseName,
+                                        onValueChange = {
+                                            viewModel.onEvent(NewSessionEvent.OnExerciseNameChanged(it))
+                                            exerciseDropdownExpanded = true
+                                        },
+                                        placeholder = { Text("Buscar o añadir ejercicio") },
+                                        leadingIcon = {
+                                            Icon(
+                                                Icons.Default.Search,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.primary
                                             )
+                                        },
+                                        trailingIcon = {
+                                            IconButton(
+                                                onClick = {
+                                                    if (uiState.newExerciseName.isNotBlank()) {
+                                                        viewModel.onEvent(NewSessionEvent.OnAddExercise)
+                                                        keyboardController?.hide()
+                                                    }
+                                                }
+                                            ) {
+                                                Icon(
+                                                    Icons.Default.Add,
+                                                    contentDescription = null,
+                                                    tint = MaterialTheme.colorScheme.primary
+                                                )
+                                            }
+                                        },
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .menuAnchor(),
+                                        shape = RoundedCornerShape(24.dp),
+                                        colors = OutlinedTextFieldDefaults.colors(
+                                            unfocusedBorderColor = Color.Transparent,
+                                            focusedBorderColor = MaterialTheme.colorScheme.primary,
+                                            unfocusedContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f),
+                                            focusedContainerColor = MaterialTheme.colorScheme.surface
+                                        ),
+                                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                                        keyboardActions = KeyboardActions(
+                                            onDone = {
+                                                if(uiState.newExerciseName.isNotBlank()) {
+                                                    viewModel.onEvent(NewSessionEvent.OnAddExercise)
+                                                }
+                                                keyboardController?.hide()
+                                            }
                                         )
-                                    },
-                                    onRemoveSet = { index ->
-                                        viewModel.onEvent(
-                                            NewSessionEvent.OnRemoveSetFromExercise(exercise.id, index)
-                                        )
-                                    },
-                                    onRemoveExercise = {
-                                        viewModel.onEvent(
-                                            NewSessionEvent.OnRemoveExercise(exercise.id)
-                                        )
+                                    )
+
+                                    ExposedDropdownMenu(
+                                        expanded = exerciseDropdownExpanded && filteredExercises.isNotEmpty(),
+                                        onDismissRequest = { exerciseDropdownExpanded = false }
+                                    ) {
+                                        filteredExercises.forEach { exerciseName ->
+                                            DropdownMenuItem(
+                                                text = { Text(exerciseName) },
+                                                onClick = {
+                                                    viewModel.onEvent(NewSessionEvent.OnExerciseNameChanged(exerciseName))
+                                                    viewModel.onEvent(NewSessionEvent.OnAddExercise)
+                                                    exerciseDropdownExpanded = false
+                                                    keyboardController?.hide()
+                                                }
+                                            )
+                                        }
                                     }
-                                )
+                                }
                             }
                         }
-                    }
 
-                    // 7. ESTADO VACÍO
-                    if (uiState.exercises.isEmpty() && !uiState.isLoading) {
-                        item {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(top = 32.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                LottieAnimation(
-                                    composition = sessionComposition,
-                                    progress = { sessionRegisterAnimation },
-                                    modifier = Modifier.size(200.dp)
-                                )
-                                Text(
-                                    text = "Empieza tu rutina añadiendo un ejercicio",
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                        if (uiState.exercises.isNotEmpty()) {
+                            items(uiState.exercises, key = { it.id }) { exercise ->
+                                Box(
+                                    modifier = Modifier
+                                        .padding(horizontal = 16.dp)
+                                        .padding(vertical = 8.dp)
+                                ) {
+                                    ModernExerciseCard(
+                                        exercise = exercise,
+                                        onAddSet = {
+                                            viewModel.onEvent(
+                                                NewSessionEvent.OnAddSetToExercise(exercise.id)
+                                            )
+                                        },
+                                        onUpdateSet = { index, set ->
+                                            viewModel.onEvent(
+                                                NewSessionEvent.OnUpdateSetInExercise(
+                                                    exercise.id,
+                                                    index,
+                                                    set
+                                                )
+                                            )
+                                        },
+                                        onRemoveSet = { index ->
+                                            viewModel.onEvent(
+                                                NewSessionEvent.OnRemoveSetFromExercise(exercise.id, index)
+                                            )
+                                        },
+                                        onRemoveExercise = {
+                                            viewModel.onEvent(
+                                                NewSessionEvent.OnRemoveExercise(exercise.id)
+                                            )
+                                        }
+                                    )
+                                }
+                            }
+                        }
+
+                        if (uiState.exercises.isEmpty() && !uiState.isLoading) {
+                            item {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(top = 32.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
+                                    LottieAnimation(
+                                        composition = sessionComposition,
+                                        progress = { sessionRegisterAnimation },
+                                        modifier = Modifier.size(200.dp)
+                                    )
+                                    Text(
+                                        text = "Empieza tu rutina añadiendo un ejercicio",
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                             }
                         }
                     }

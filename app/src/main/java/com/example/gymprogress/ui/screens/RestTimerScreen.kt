@@ -47,19 +47,19 @@ fun RestTimerScreen(
                 TopAppBar(
                     title = { Text("Temporizador de Descanso",
                         style = MaterialTheme.typography.titleLarge.copy(
-                            color = Color.White
+                            color = MaterialTheme.colorScheme.onBackground
                         )
                     )
                             },
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = Color.Transparent,
-                        titleContentColor = Color.White,
-                        navigationIconContentColor = Color.White,
-                        actionIconContentColor = Color.White
+                        titleContentColor = MaterialTheme.colorScheme.onBackground,
+                        navigationIconContentColor = MaterialTheme.colorScheme.onBackground,
+                        actionIconContentColor = MaterialTheme.colorScheme.onBackground
                     ),
                     navigationIcon = {
                         IconButton(onClick = { navController.popBackStack() }) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver", tint = Color.White)
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver", tint = MaterialTheme.colorScheme.onBackground)
                         }
                     }
                 )
@@ -81,13 +81,13 @@ fun RestTimerScreen(
                         strokeWidth = 12.dp,
                         strokeCap = StrokeCap.Round,
                         color = MaterialTheme.colorScheme.primary,
-                        trackColor = Color.White.copy(alpha = 0.1f)
+                        trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)
                     )
                     Text(
                         text = uiState.timeDisplay,
                         fontSize = 64.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White
+                        color = MaterialTheme.colorScheme.primary
                     )
                 }
 
@@ -101,7 +101,7 @@ fun RestTimerScreen(
                 ) {
                     // Botón de Reiniciar
                     IconButton(onClick = { viewModel.resetTimer() }, modifier = Modifier.size(64.dp)) {
-                        Icon(Icons.Default.Replay, contentDescription = "Reiniciar", modifier = Modifier.fillMaxSize(0.7f), tint = Color.White)
+                        Icon(Icons.Default.Replay, contentDescription = "Reiniciar", modifier = Modifier.fillMaxSize(0.7f), tint = MaterialTheme.colorScheme.onSurface)
                     }
 
                     Spacer(modifier = Modifier.width(16.dp))
@@ -129,20 +129,20 @@ fun RestTimerScreen(
                 Spacer(modifier = Modifier.height(32.dp))
 
                 // Tiempos predefinidos
-                Text("Tiempos rápidos", style = MaterialTheme.typography.titleMedium, color = Color.White)
+                Text("Tiempos rápidos", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground)
                 Spacer(modifier = Modifier.height(16.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     OutlinedButton(onClick = { viewModel.setTime(0, 30); viewModel.resetTimer() }) {
-                        Text("0:30", color = Color.White)
+                        Text("0:30")
                     }
                     OutlinedButton(onClick = { viewModel.setTime(1, 30); viewModel.resetTimer() }) {
-                        Text("1:30", color = Color.White)
+                        Text("1:30")
                     }
                     OutlinedButton(onClick = { viewModel.setTime(3, 0); viewModel.resetTimer() }) {
-                        Text("3:00", color = Color.White)
+                        Text("3:00")
                     }
                     OutlinedButton(onClick = { viewModel.setTime(5, 0); viewModel.resetTimer() }) {
-                        Text("5:00", color = Color.White)
+                        Text("5:00")
                     }
                 }
             }

@@ -81,19 +81,19 @@ fun RmScreen(
                 TopAppBar(
                     title = { Text(stringResource(state.screenTitle),
                         style = MaterialTheme.typography.titleLarge.copy(
-                            color = Color.White
+                            color = MaterialTheme.colorScheme.onBackground
                         )
                     )
                             },
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = Color.Transparent,
-                        titleContentColor = Color.White,
-                        navigationIconContentColor = Color.White,
-                        actionIconContentColor = Color.White
+                        titleContentColor = MaterialTheme.colorScheme.onBackground,
+                        navigationIconContentColor = MaterialTheme.colorScheme.onBackground,
+                        actionIconContentColor = MaterialTheme.colorScheme.onBackground
                     ),
                     navigationIcon = {
                         IconButton(onClick = { navController.popBackStack() }) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver", tint = Color.White)
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver", tint = MaterialTheme.colorScheme.onBackground)
                         }
                     }
                 )
@@ -111,19 +111,19 @@ fun RmScreen(
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     elevation = CardDefaults.cardElevation(4.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.1f))
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f))
                 ) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         OutlinedTextField(
                             value = state.weightInput,
                             onValueChange = { rmCalculationViewModel.onEven(RmCalculationScreenEvent.OnWeightChange(it)) },
-                            label = { Text("Peso levantado (kg)", color = Color.LightGray) },
+                            label = { Text("Peso levantado (kg)") },
                             modifier = Modifier.fillMaxWidth()
                         )
                         OutlinedTextField(
                             value = state.repsInput,
                             onValueChange = { rmCalculationViewModel.onEven(RmCalculationScreenEvent.OnRepsChange(it)) },
-                            label = { Text("Repeticiones realizadas", color = Color.LightGray) },
+                            label = { Text("Repeticiones realizadas") },
                             modifier = Modifier.fillMaxWidth()
                         )
                         Button(
@@ -152,14 +152,14 @@ fun RmScreen(
                 if (state.hasCalculated) {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.1f))
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f))
                     ) {
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("Estimación de 1RM", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = Color.White)
+                            Text("Estimación de 1RM", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                             Spacer(modifier = Modifier.height(8.dp))
-                            Text("Fórmula Brzycki: ${state.oneRmResult.brzycki} kg", color = Color.White)
-                            Text("Fórmula Epley: ${state.oneRmResult.epley} kg", color = Color.White)
-                            Text("Fórmula O'Conner: ${state.oneRmResult.oConner} kg", color = Color.White)
+                            Text("Fórmula Brzycki: ${state.oneRmResult.brzycki} kg", color = MaterialTheme.colorScheme.onSurface)
+                            Text("Fórmula Epley: ${state.oneRmResult.epley} kg", color = MaterialTheme.colorScheme.onSurface)
+                            Text("Fórmula O'Conner: ${state.oneRmResult.oConner} kg", color = MaterialTheme.colorScheme.onSurface)
                             Spacer(modifier = Modifier.height(8.dp))
                             Text("1RM Promedio Estimado: ${state.oneRmResult.average} kg", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                         }
@@ -173,7 +173,7 @@ fun RmScreen(
                         Text(
                             text = "Zonas de Entrenamiento Sugeridas",
                             style = MaterialTheme.typography.headlineSmall,
-                            color = Color.White,
+                            color = MaterialTheme.colorScheme.onBackground,
                             modifier = Modifier.padding(top = 8.dp)
                         )
                         state.intensityZones.forEach { (objective, zones) ->
@@ -184,7 +184,7 @@ fun RmScreen(
                     Text(
                         text = stringResource(state.header, state.oneRmResult.average),
                         style = MaterialTheme.typography.headlineSmall,
-                        color = Color.White,
+                        color = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.padding(top = 8.dp)
                     )
                     WarmUpProtocolTable(

@@ -39,10 +39,10 @@ fun MealHistoryScreen(
             containerColor = Color.Transparent,
             topBar = {
                 TopAppBar(
-                    title = { Text("Historial de Comidas", color = Color.White) },
+                    title = { Text("Historial de Comidas", color = MaterialTheme.colorScheme.onBackground) },
                     navigationIcon = {
                         IconButton(onClick = { navController.popBackStack() }) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver", tint = Color.White)
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver", tint = MaterialTheme.colorScheme.onBackground)
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
@@ -63,7 +63,7 @@ fun MealHistoryScreen(
                 Text(
                     text = "Comidas de hoy",
                     style = MaterialTheme.typography.titleLarge,
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.onBackground,
                     fontWeight = FontWeight.Bold
                 )
 
@@ -71,7 +71,7 @@ fun MealHistoryScreen(
 
                 if (uiState.meals.isEmpty()) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text("No has registrado comidas hoy", color = Color.LightGray)
+                        Text("No has registrado comidas hoy", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 } else {
                     LazyColumn(
@@ -93,14 +93,14 @@ fun MealHistoryScreen(
 fun DailySummaryCard(state: com.example.gymprogress.ui.viewModel.MealHistoryUiState) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.1f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
                 text = "Total del día",
                 style = MaterialTheme.typography.titleMedium,
-                color = Color.White.copy(alpha = 0.7f)
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
                 text = "${state.totalCalories.toInt()} kcal",
@@ -127,7 +127,7 @@ fun DailySummaryCard(state: com.example.gymprogress.ui.viewModel.MealHistoryUiSt
 fun MealItemCard(meal: MealEntity, onDelete: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.05f))
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f))
     ) {
         Row(
             modifier = Modifier
@@ -137,15 +137,15 @@ fun MealItemCard(meal: MealEntity, onDelete: () -> Unit) {
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(text = meal.name, style = MaterialTheme.typography.titleMedium, color = Color.White)
+                Text(text = meal.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                 Text(
                     text = "${meal.calories.toInt()} kcal | P: ${meal.protein.toInt()}g | C: ${meal.carbs.toInt()}g | G: ${meal.fats.toInt()}g",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color.LightGray
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             IconButton(onClick = onDelete) {
-                Icon(Icons.Default.Delete, contentDescription = "Eliminar", tint = Color.Gray)
+                Icon(Icons.Default.Delete, contentDescription = "Eliminar", tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

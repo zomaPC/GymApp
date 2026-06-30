@@ -80,15 +80,15 @@ fun UnitConverterScreen(navController: NavController) {
             containerColor = Color.Transparent,
             topBar = {
                 TopAppBar(
-                    title = { Text("Conversor de Unidades", color = Color.White) },
+                    title = { Text("Conversor de Unidades", color = MaterialTheme.colorScheme.onBackground) },
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = Color.Transparent,
-                        titleContentColor = Color.White,
-                        navigationIconContentColor = Color.White
+                        titleContentColor = MaterialTheme.colorScheme.onBackground,
+                        navigationIconContentColor = MaterialTheme.colorScheme.onBackground
                     ),
                     navigationIcon = {
                         IconButton(onClick = { navController.popBackStack() }) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver", tint = Color.White)
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver", tint = MaterialTheme.colorScheme.onBackground)
                         }
                     }
                 )
@@ -106,19 +106,19 @@ fun UnitConverterScreen(navController: NavController) {
                     text = "Conversión de Pesos",
                     style = MaterialTheme.typography.headlineSmall,
                     textAlign = TextAlign.Center,
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.onBackground,
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
 
                 OutlinedTextField(
                     value = sourceValue,
                     onValueChange = { sourceValue = it },
-                    label = { Text(sourceUnit.displayName, color = Color.LightGray) },
+                    label = { Text(sourceUnit.displayName) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
-                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = Color.White),
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
                     suffix = {
                         Text(
                             sourceUnit.name,
@@ -129,7 +129,7 @@ fun UnitConverterScreen(navController: NavController) {
                     trailingIcon = {
                         if (sourceValue.isNotEmpty()) {
                             IconButton(onClick = { sourceValue = "" }) {
-                                Icon(Icons.Default.Clear, contentDescription = "Limpiar", tint = Color.White)
+                                Icon(Icons.Default.Clear, contentDescription = "Limpiar")
                             }
                         }
                     }
@@ -158,22 +158,22 @@ fun UnitConverterScreen(navController: NavController) {
                     value = targetValue,
                     onValueChange = {},
                     readOnly = true,
-                    label = { Text(if (sourceUnit == WeightUnit.KG) WeightUnit.LBS.displayName else WeightUnit.KG.displayName, color = Color.LightGray) },
+                    label = { Text(if (sourceUnit == WeightUnit.KG) WeightUnit.LBS.displayName else WeightUnit.KG.displayName) },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
-                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = Color.White),
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
                     suffix = {
                         Text(
                             if (sourceUnit == WeightUnit.KG) WeightUnit.LBS.name else WeightUnit.KG.name,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     },
                     colors = OutlinedTextFieldDefaults.colors(
-                        disabledTextColor = Color.White,
+                        disabledTextColor = MaterialTheme.colorScheme.onSurface,
                         disabledBorderColor = MaterialTheme.colorScheme.outline,
-                        disabledLabelColor = Color.LightGray,
-                        disabledSuffixColor = Color.White
+                        disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        disabledSuffixColor = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 )
 

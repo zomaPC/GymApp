@@ -138,7 +138,7 @@ fun DashboardScreen(
                                 "Mi Progreso",
                                 style = MaterialTheme.typography.headlineSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = Color.White // Texto en blanco para resaltar sobre el fondo oscuro
+                                color = MaterialTheme.colorScheme.onBackground
                             )
                         },
                         navigationIcon = {
@@ -148,15 +148,15 @@ fun DashboardScreen(
                                 Icon(
                                     imageVector = Icons.Default.Menu,
                                     contentDescription = "Menu",
-                                    tint = Color.White
+                                    tint = MaterialTheme.colorScheme.onBackground
                                 )
                             }
                         },
                         colors = TopAppBarDefaults.topAppBarColors(
                             containerColor = Color.Transparent, // TopAppBar transparente
-                            titleContentColor = Color.White,
-                            navigationIconContentColor = Color.White,
-                            actionIconContentColor = Color.White
+                            titleContentColor = MaterialTheme.colorScheme.onBackground,
+                            navigationIconContentColor = MaterialTheme.colorScheme.onBackground,
+                            actionIconContentColor = MaterialTheme.colorScheme.onBackground
                         ),
                         actions = {
                             IconButton(
@@ -169,7 +169,7 @@ fun DashboardScreen(
                                     modifier = Modifier
                                         .size(40.dp)
                                         .clip(CircleShape)
-                                        .border(2.dp, Color.White, CircleShape),
+                                        .border(2.dp, MaterialTheme.colorScheme.primary, CircleShape),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     if (showImage) {
@@ -178,14 +178,14 @@ fun DashboardScreen(
                                                 .data(imageUriString).crossfade(true).build(),
                                             contentDescription = "Perfil",
                                             modifier = Modifier.fillMaxSize()
-                                                .border(1.dp, Color.White, CircleShape),
+                                                .border(1.dp, MaterialTheme.colorScheme.onBackground, CircleShape),
                                             contentScale = ContentScale.Crop
                                         )
                                     } else {
                                         Icon(
                                             Icons.Filled.AccountCircle,
                                             contentDescription = "Perfil",
-                                            tint = Color.White,
+                                            tint = MaterialTheme.colorScheme.primary,
                                             modifier = Modifier.fillMaxSize()
                                         )
                                     }
@@ -231,12 +231,12 @@ fun DashboardScreen(
                                 Text(
                                     text = "Últimas sesiones",
                                     style = MaterialTheme.typography.titleLarge.copy(
-                                        color = Color.White,
+                                        color = MaterialTheme.colorScheme.onBackground,
                                         fontWeight = FontWeight.Bold
                                     )
                                 )
                                 TextButton(onClick = { navController.navigate(Screen.History.route) }) {
-                                    Text("Ver todo", color = MediumBlue)
+                                    Text("Ver todo", color = MaterialTheme.colorScheme.primary)
                                 }
                             }
                         }
@@ -263,7 +263,7 @@ fun DashboardScreen(
                             ) {
                                 Text(
                                     "No hay sesiones recientes",
-                                    style = MaterialTheme.typography.bodyLarge.copy(color = Color.LightGray)
+                                    style = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 )
                             }
                         }

@@ -32,13 +32,15 @@ fun DetailedSessionCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     showExercisePhotos: Boolean = true,
-    showExerciseDetails:  Boolean = true
+    showExerciseDetails: Boolean = true
 ) {
     Card(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-        elevation = CardDefaults.cardElevation(4.dp)
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f)
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -50,72 +52,59 @@ fun DetailedSessionCard(
                     text = "${session.dayOfWeek} - ${session.sessionTitle ?: "Sesión"}",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.primary
                 )
                 Text(
                     text = session.date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f) // Un poco más tenue
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+            
             if (session.sessionNotes != null) {
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = "Notas: ${session.sessionNotes}",
                     style = MaterialTheme.typography.bodyMedium,
                     fontStyle = FontStyle.Italic,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 3
                 )
             }
-            // ---- SECCIÓN  DETALLES DE EJERCICIOS ----
+
             if (showExerciseDetails) {
                 Spacer(modifier = Modifier.height(12.dp))
 
                 if (session.exercises.isEmpty()) {
                     Text(
-                        "No hay ejercicios registrados en esta sesión.",
+                        text = "No hay ejercicios registrados.",
                         style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(top = 8.dp)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 } else {
-                    Text( // Título para la sección de ejercicios
+                    Text(
                         text = "Ejercicios:",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.padding(bottom = 4.dp)
+                        color = MaterialTheme.colorScheme.primary
                     )
                     session.exercises.forEach { exercise ->
-
                         ExerciseItemView(
                             exercise = exercise,
                             showPhoto = showExercisePhotos
                         )
-                        Divider(modifier = Modifier.padding(vertical = 8.dp))
+                        androidx.compose.material3.HorizontalDivider(
+                            modifier = Modifier.padding(vertical = 8.dp),
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)
+                        )
                     }
                 }
 
-            Spacer(modifier = Modifier.height(8.dp))
-
-            if (session.exercises.isEmpty()) {
-                Text("No hay ejercicios en esta sesión.")
-            } else {
-                session.exercises.forEach { exercise ->
-                    ExerciseItemView(
-                        exercise = exercise,
-                        showPhoto = showExercisePhotos
-                        )
-                    Divider(modifier = Modifier.padding(vertical = 8.dp))
-                }
-            }
-
-
-                // Mostrar volumen total de la sesión (solo si se muestran detalles de ejercicios)
                 Spacer(modifier = Modifier.height(10.dp))
                 Text(
-                    "Volumen total de la sesión: ${session.totalSessionVolume} kg",
+                    text = "Volumen total: ${session.totalSessionVolume} kg",
                     style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Medium,
+                    fontWeight = FontWeight.Bold,
                     modifier = Modifier.align(Alignment.End),
                     color = MaterialTheme.colorScheme.primary
                 )
