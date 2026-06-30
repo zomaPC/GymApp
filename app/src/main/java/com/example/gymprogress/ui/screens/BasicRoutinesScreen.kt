@@ -18,6 +18,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.example.gymprogress.ui.components.AnimatedGeminiBackground
+import androidx.compose.ui.graphics.Color
 
 data class RoutineDay(
     val dayName: String,
@@ -38,35 +40,45 @@ fun BasicRoutinesScreen(
 ) {
     val routines = remember { getBasicRoutines() }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Rutinas Básicas") },
-                navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
+    Box(modifier = Modifier.fillMaxSize()) {
+        AnimatedGeminiBackground()
+
+        Scaffold(
+            containerColor = Color.Transparent,
+            topBar = {
+                TopAppBar(
+                    title = { Text("Rutinas Básicas", color = Color.White) },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                        titleContentColor = Color.White,
+                        navigationIconContentColor = Color.White
+                    ),
+                    navigationIcon = {
+                        IconButton(onClick = { navController.popBackStack() }) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver", tint = Color.White)
+                        }
                     }
-                }
-            )
-        }
-    ) { paddingValues ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            item {
-                Text(
-                    text = "Selecciona una estructura para ver el detalle",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+        ) { paddingValues ->
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                item {
+                    Text(
+                        text = "Selecciona una estructura para ver el detalle",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = Color.LightGray
+                    )
+                }
 
-            items(routines) { routine ->
-                RoutineCard(routine = routine)
+                items(routines) { routine ->
+                    RoutineCard(routine = routine)
+                }
             }
         }
     }
@@ -83,7 +95,7 @@ fun RoutineCard(routine: Routine) {
         shape = MaterialTheme.shapes.large,
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
+            containerColor = Color.White.copy(alpha = 0.1f)
         )
     ) {
         Column(
@@ -112,17 +124,19 @@ fun RoutineCard(routine: Routine) {
                 }
                 Icon(
                     imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                    contentDescription = if (expanded) "Colapsar" else "Expandir"
+                    contentDescription = if (expanded) "Colapsar" else "Expandir",
+                    tint = Color.White
                 )
             }
 
             if (expanded) {
                 Spacer(modifier = Modifier.height(8.dp))
-                HorizontalDivider()
+                HorizontalDivider(color = Color.White.copy(alpha = 0.2f))
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = routine.description,
                     style = MaterialTheme.typography.bodyMedium,
+                    color = Color.White,
                     modifier = Modifier.padding(bottom = 12.dp)
                 )
 
@@ -140,12 +154,13 @@ fun RoutineCard(routine: Routine) {
                                     imageVector = Icons.Default.FitnessCenter,
                                     contentDescription = null,
                                     modifier = Modifier.size(12.dp),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    tint = Color.LightGray
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
                                     text = exercise,
-                                    style = MaterialTheme.typography.bodySmall
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = Color.LightGray
                                 )
                             }
                         }

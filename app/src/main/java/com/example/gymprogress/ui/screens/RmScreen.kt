@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -45,8 +46,10 @@ import com.example.gymprogress.R.raw.weightlifting
 import com.example.gymprogress.ui.components.BilboMethodCard
 import com.example.gymprogress.ui.components.IntensityTable
 import com.example.gymprogress.ui.components.WarmUpProtocolTable
+import com.example.gymprogress.ui.components.AnimatedGeminiBackground
 import com.example.gymprogress.ui.viewModel.rmcalculation.RmCalculationScreenEvent
 import com.example.gymprogress.ui.viewModel.rmcalculation.RmCalculationViewModel
+import androidx.compose.ui.graphics.Color
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -68,124 +71,131 @@ fun RmScreen(
         isPlaying = true
     )
 
-    Scaffold(
-        modifier = modifier,
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(state.screenTitle),
-                    style = MaterialTheme.typography.titleLarge.copy(
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-                )
-                        },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onBackground,
-                    actionIconContentColor = MaterialTheme.colorScheme.onBackground
-                ),
-                navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
-                    }
-                }
-            )
-        }
-    ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .padding(paddingValues)
-                .padding(horizontal = 16.dp)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Spacer(modifier = Modifier.height(0.dp))
+    Box(modifier = Modifier.fillMaxSize()) {
+        AnimatedGeminiBackground()
 
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                elevation = CardDefaults.cardElevation(4.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-            ) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    OutlinedTextField(
-                        value = state.weightInput,
-                        onValueChange = { rmCalculationViewModel.onEven(RmCalculationScreenEvent.OnWeightChange(it)) },
-                        label = { Text("Peso levantado (kg)") },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    OutlinedTextField(
-                        value = state.repsInput,
-                        onValueChange = { rmCalculationViewModel.onEven(RmCalculationScreenEvent.OnRepsChange(it)) },
-                        label = { Text("Repeticiones realizadas") },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Button(
-                        onClick = { 
-                            keyboardController?.hide() // Ocultamos el teclado
-                            rmCalculationViewModel.onEven(RmCalculationScreenEvent.OnCalculateClick) 
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("Calcular 1RM y Rutinas")
-                    }
-                    // Centramos la animación
-                    Box(
-                        modifier = Modifier.fillMaxWidth(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        LottieAnimation(
-                            composition = weightliftingComposition,
-                            progress = { weightlifting },
-                            modifier = Modifier.size(200.dp)
+        Scaffold(
+            modifier = modifier,
+            containerColor = Color.Transparent,
+            topBar = {
+                TopAppBar(
+                    title = { Text(stringResource(state.screenTitle),
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            color = Color.White
                         )
+                    )
+                            },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                        titleContentColor = Color.White,
+                        navigationIconContentColor = Color.White,
+                        actionIconContentColor = Color.White
+                    ),
+                    navigationIcon = {
+                        IconButton(onClick = { navController.popBackStack() }) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver", tint = Color.White)
+                        }
                     }
-                }
+                )
             }
+        ) { paddingValues ->
+            Column(
+                modifier = Modifier
+                    .padding(paddingValues)
+                    .padding(horizontal = 16.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Spacer(modifier = Modifier.height(0.dp))
 
-            if (state.hasCalculated) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                    elevation = CardDefaults.cardElevation(4.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.1f))
                 ) {
-                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Estimación de 1RM", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text("Fórmula Brzycki: ${state.oneRmResult.brzycki} kg")
-                        Text("Fórmula Epley: ${state.oneRmResult.epley} kg")
-                        Text("Fórmula O'Conner: ${state.oneRmResult.oConner} kg")
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text("1RM Promedio Estimado: ${state.oneRmResult.average} kg", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        OutlinedTextField(
+                            value = state.weightInput,
+                            onValueChange = { rmCalculationViewModel.onEven(RmCalculationScreenEvent.OnWeightChange(it)) },
+                            label = { Text("Peso levantado (kg)", color = Color.LightGray) },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        OutlinedTextField(
+                            value = state.repsInput,
+                            onValueChange = { rmCalculationViewModel.onEven(RmCalculationScreenEvent.OnRepsChange(it)) },
+                            label = { Text("Repeticiones realizadas", color = Color.LightGray) },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Button(
+                            onClick = { 
+                                keyboardController?.hide() // Ocultamos el teclado
+                                rmCalculationViewModel.onEven(RmCalculationScreenEvent.OnCalculateClick) 
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("Calcular 1RM y Rutinas")
+                        }
+                        // Centramos la animación
+                        Box(
+                            modifier = Modifier.fillMaxWidth(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            LottieAnimation(
+                                composition = weightliftingComposition,
+                                progress = { weightlifting },
+                                modifier = Modifier.size(200.dp)
+                            )
+                        }
                     }
                 }
 
-                state.bilboRoutine?.let {
-                    BilboMethodCard(routine = it)
-                }
+                if (state.hasCalculated) {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.1f))
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("Estimación de 1RM", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = Color.White)
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text("Fórmula Brzycki: ${state.oneRmResult.brzycki} kg", color = Color.White)
+                            Text("Fórmula Epley: ${state.oneRmResult.epley} kg", color = Color.White)
+                            Text("Fórmula O'Conner: ${state.oneRmResult.oConner} kg", color = Color.White)
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text("1RM Promedio Estimado: ${state.oneRmResult.average} kg", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                        }
+                    }
 
-                if (state.intensityZones.isNotEmpty()) {
+                    state.bilboRoutine?.let {
+                        BilboMethodCard(routine = it)
+                    }
+
+                    if (state.intensityZones.isNotEmpty()) {
+                        Text(
+                            text = "Zonas de Entrenamiento Sugeridas",
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = Color.White,
+                            modifier = Modifier.padding(top = 8.dp)
+                        )
+                        state.intensityZones.forEach { (objective, zones) ->
+                            IntensityTable(objective = objective, zones = zones)
+                        }
+                    }
+
                     Text(
-                        text = "Zonas de Entrenamiento Sugeridas",
+                        text = stringResource(state.header, state.oneRmResult.average),
                         style = MaterialTheme.typography.headlineSmall,
+                        color = Color.White,
                         modifier = Modifier.padding(top = 8.dp)
                     )
-                    state.intensityZones.forEach { (objective, zones) ->
-                        IntensityTable(objective = objective, zones = zones)
-                    }
+                    WarmUpProtocolTable(
+                        warmUpSets = state.tableRows,
+                        headers = context.resources.getStringArray(state.tableHeaders).toList(),
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
 
-                Text(
-                    text = stringResource(state.header, state.oneRmResult.average),
-                    style = MaterialTheme.typography.headlineSmall,
-                    modifier = Modifier.padding(top = 8.dp)
-                )
-                WarmUpProtocolTable(
-                    warmUpSets = state.tableRows,
-                    headers = context.resources.getStringArray(state.tableHeaders).toList(),
-                    modifier = Modifier.fillMaxWidth()
-                )
+                Spacer(modifier = Modifier.height(16.dp))
             }
-
-            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 }

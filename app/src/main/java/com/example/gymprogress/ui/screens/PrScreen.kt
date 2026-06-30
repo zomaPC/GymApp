@@ -37,6 +37,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.example.gymprogress.navigation.Screen
 import com.example.gymprogress.ui.components.SessionHistoryCard
+import com.example.gymprogress.ui.components.AnimatedGeminiBackground
 import com.example.gymprogress.ui.events.PrScreenEvent
 import com.example.gymprogress.ui.viewModel.PrViewModel
 
@@ -49,72 +50,76 @@ fun PrScreen(
 ) {
     val uiState = viewModel.uiState.collectAsState()
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Récords Personales") },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onBackground
-                ),
-                navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Volver")
+    Box(modifier = Modifier.fillMaxSize()) {
+        AnimatedGeminiBackground()
+
+        Scaffold(
+            containerColor = Color.Transparent,
+            topBar = {
+                TopAppBar(
+                    title = { Text("Récords Personales", color = Color.White) },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                        titleContentColor = Color.White,
+                        navigationIconContentColor = Color.White
+                    ),
+                    navigationIcon = {
+                        IconButton(onClick = { navController.popBackStack() }) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, "Volver", tint = Color.White)
+                        }
                     }
-                }
-            )
-        }
-    ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .background(MaterialTheme.colorScheme.background)
-                .padding(16.dp)
-        ) {
-            when {
-                uiState.value.isLoading -> {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator()
+                )
+            }
+        ) { paddingValues ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+                    .padding(16.dp)
+            ) {
+                when {
+                    uiState.value.isLoading -> {
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator(color = Color.White)
+                        }
                     }
-                }
-                uiState.value.errorMessage != null -> {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(
-                            text = uiState.value.errorMessage ?: "Error desconocido",
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    }
-                }
-                uiState.value.sessions.isEmpty() -> {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(
-                            text = "No hay sesiones para mostrar.",
-                            style = MaterialTheme.typography.bodyMedium.copy(color = Color.Gray)
-                        )
-                    }
-                }
-                else -> {
-                    LazyColumn(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp)),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        items(
-                            uiState.value.sessions,
-                            key = { session -> session.id }
-                        ) { session ->
-                            SessionHistoryCard(
-                                session = session,
-                                onClick = {
-                                    navController.navigate(Screen.PrDetailScreen.createRoute(session.id))
-                                },
-                                onDelete = {
-                                    viewModel.onEvent(PrScreenEvent.DeleteSession(session.id))
-                                }
+                    uiState.value.errorMessage != null -> {
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Text(
+                                text = uiState.value.errorMessage ?: "Error desconocido",
+                                color = MaterialTheme.colorScheme.error
                             )
+                        }
+                    }
+                    uiState.value.sessions.isEmpty() -> {
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Text(
+                                text = "No hay sesiones para mostrar.",
+                                style = MaterialTheme.typography.bodyMedium.copy(color = Color.LightGray)
+                            )
+                        }
+                    }
+                    else -> {
+                        LazyColumn(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp)),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            items(
+                                uiState.value.sessions,
+                                key = { session -> session.id }
+                            ) { session ->
+                                SessionHistoryCard(
+                                    session = session,
+                                    onClick = {
+                                        navController.navigate(Screen.PrDetailScreen.createRoute(session.id))
+                                    },
+                                    onDelete = {
+                                        viewModel.onEvent(PrScreenEvent.DeleteSession(session.id))
+                                    }
+                                )
+                            }
                         }
                     }
                 }

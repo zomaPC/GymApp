@@ -16,6 +16,9 @@ import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.graphics.Color
+import com.example.gymprogress.ui.components.AnimatedGeminiBackground
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -69,108 +72,119 @@ fun UnitConverterScreen(navController: NavController) {
         }
     }
 
-    // El Scaffold siempre debe ser el elemento principal de la UI
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Conversor de Unidades") },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                ),
-                navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
-                    }
-                }
-            )
-        }
-    ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text(
-                text = "Conversión de Pesos",
-                style = MaterialTheme.typography.headlineSmall,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
+    Box(modifier = Modifier.fillMaxSize()) {
+        AnimatedGeminiBackground()
 
-            OutlinedTextField(
-                value = sourceValue,
-                onValueChange = { sourceValue = it },
-                label = { Text(sourceUnit.displayName) },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                suffix = {
-                    Text(
-                        sourceUnit.name,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                },
-                trailingIcon = {
-                    if (sourceValue.isNotEmpty()) {
-                        IconButton(onClick = { sourceValue = "" }) {
-                            Icon(Icons.Default.Clear, contentDescription = "Limpiar")
+        // El Scaffold siempre debe ser el elemento principal de la UI
+        Scaffold(
+            containerColor = Color.Transparent,
+            topBar = {
+                TopAppBar(
+                    title = { Text("Conversor de Unidades", color = Color.White) },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                        titleContentColor = Color.White,
+                        navigationIconContentColor = Color.White
+                    ),
+                    navigationIcon = {
+                        IconButton(onClick = { navController.popBackStack() }) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver", tint = Color.White)
                         }
                     }
-                }
-            )
-
-            var isRotated by remember { mutableStateOf(false) }
-            val rotationAngle by animateFloatAsState(targetValue = if (isRotated) 180f else 0f)
-            FilledIconButton(
-                onClick = {
-                    isRotated = !isRotated
-                    val tempValue = sourceValue
-                    sourceValue = targetValue
-                    targetValue = tempValue
-                    sourceUnit = if (sourceUnit == WeightUnit.KG) WeightUnit.LBS else WeightUnit.KG
-                },
-                modifier = Modifier.size(48.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.SwapVert,
-                    contentDescription = "Intercambiar Unidades",
-                    modifier = Modifier.rotate(rotationAngle)
                 )
             }
-
-            OutlinedTextField(
-                value = targetValue,
-                onValueChange = {},
-                readOnly = true,
-                label = { Text(if (sourceUnit == WeightUnit.KG) WeightUnit.LBS.displayName else WeightUnit.KG.displayName) },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                suffix = {
-                    Text(
-                        if (sourceUnit == WeightUnit.KG) WeightUnit.LBS.name else WeightUnit.KG.name,
-                        fontWeight = FontWeight.Bold
-                    )
-                },
-                colors = OutlinedTextFieldDefaults.colors(
-                    disabledTextColor = MaterialTheme.colorScheme.onSurface,
-                    disabledBorderColor = MaterialTheme.colorScheme.outline,
-                    disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    disabledSuffixColor = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            )
-
-            LottieAnimation(
-                composition = robotComposition,
-                progress = { robotProgress },
+        ) { paddingValues ->
+            Column(
                 modifier = Modifier
-                    .size(200.dp)
-                    .clickable { showRobotDialog = true }
-            )
+                    .fillMaxSize()
+                    .padding(paddingValues)
+                    .padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = "Conversión de Pesos",
+                    style = MaterialTheme.typography.headlineSmall,
+                    textAlign = TextAlign.Center,
+                    color = Color.White,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+
+                OutlinedTextField(
+                    value = sourceValue,
+                    onValueChange = { sourceValue = it },
+                    label = { Text(sourceUnit.displayName, color = Color.LightGray) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = Color.White),
+                    suffix = {
+                        Text(
+                            sourceUnit.name,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    },
+                    trailingIcon = {
+                        if (sourceValue.isNotEmpty()) {
+                            IconButton(onClick = { sourceValue = "" }) {
+                                Icon(Icons.Default.Clear, contentDescription = "Limpiar", tint = Color.White)
+                            }
+                        }
+                    }
+                )
+
+                var isRotated by remember { mutableStateOf(false) }
+                val rotationAngle by animateFloatAsState(targetValue = if (isRotated) 180f else 0f)
+                FilledIconButton(
+                    onClick = {
+                        isRotated = !isRotated
+                        val tempValue = sourceValue
+                        sourceValue = targetValue
+                        targetValue = tempValue
+                        sourceUnit = if (sourceUnit == WeightUnit.KG) WeightUnit.LBS else WeightUnit.KG
+                    },
+                    modifier = Modifier.size(48.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.SwapVert,
+                        contentDescription = "Intercambiar Unidades",
+                        modifier = Modifier.rotate(rotationAngle)
+                    )
+                }
+
+                OutlinedTextField(
+                    value = targetValue,
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text(if (sourceUnit == WeightUnit.KG) WeightUnit.LBS.displayName else WeightUnit.KG.displayName, color = Color.LightGray) },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = Color.White),
+                    suffix = {
+                        Text(
+                            if (sourceUnit == WeightUnit.KG) WeightUnit.LBS.name else WeightUnit.KG.name,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                    },
+                    colors = OutlinedTextFieldDefaults.colors(
+                        disabledTextColor = Color.White,
+                        disabledBorderColor = MaterialTheme.colorScheme.outline,
+                        disabledLabelColor = Color.LightGray,
+                        disabledSuffixColor = Color.White
+                    )
+                )
+
+                LottieAnimation(
+                    composition = robotComposition,
+                    progress = { robotProgress },
+                    modifier = Modifier
+                        .size(200.dp)
+                        .clickable { showRobotDialog = true }
+                )
+            }
         }
     }
 

@@ -25,7 +25,9 @@ import com.airbnb.lottie.compose.animateLottieCompositionAsState
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.example.gymprogress.ui.viewmodels.StepsViewModel
 import com.example.gymprogress.R.raw.heart
+import com.example.gymprogress.ui.components.AnimatedGeminiBackground
 import kotlinx.coroutines.launch
+import androidx.compose.ui.graphics.Color
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -75,81 +77,87 @@ fun StepsScreen(
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Contador de Pasos") },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onBackground,
-                    actionIconContentColor = MaterialTheme.colorScheme.onBackground
-                )
-            )
-        },
-        snackbarHost = { SnackbarHost(snackbarHostState) }
-    ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            if (!sensorAvailable) {
-                Text(
-                    text = "Sensor de pasos no disponible o permiso de reconocimiento de actividad denegado.",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.error
-                )
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
-                    ContextCompat.checkSelfPermission(
-                        context,
-                        Manifest.permission.ACTIVITY_RECOGNITION
-                    ) != PackageManager.PERMISSION_GRANTED
-                ) {
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Button(onClick = { permissionLauncher.launch(Manifest.permission.ACTIVITY_RECOGNITION) }) {
-                        Text("Otorgar Permiso")
-                    }
-                }
-            } else {
-                // Animación Lottie
-                LottieAnimation(
-                    composition = heartComposition,
-                    progress = { heartProgress },
-                    modifier = Modifier.size(200.dp)
-                )
-                Spacer(modifier = Modifier.height(24.dp))
+    Box(modifier = Modifier.fillMaxSize()) {
+        // Fondo animado estilo Gemini
+        AnimatedGeminiBackground()
 
-                Text(
-                    text = "Pasos en esta sesión:",
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.onBackground
+        Scaffold(
+            containerColor = Color.Transparent, // Fondo transparente para ver la animación
+            topBar = {
+                TopAppBar(
+                    title = { Text("Contador de Pasos", color = Color.White) },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                        titleContentColor = Color.White,
+                        navigationIconContentColor = Color.White,
+                        actionIconContentColor = Color.White
+                    )
                 )
-                Spacer(modifier = Modifier.height(16.dp))
-                Text(
-                    text = "$currentSessionSteps",
-                    fontSize = 72.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Spacer(modifier = Modifier.height(32.dp))
-                Button(onClick = {
-                    viewModel.startStepCountingSession()
-                    scope.launch {
-                        snackbarHostState.showSnackbar("Conteo reiniciado")
+            },
+            snackbarHost = { SnackbarHost(snackbarHostState) }
+        ) { paddingValues ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+                    .padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                if (!sensorAvailable) {
+                    Text(
+                        text = "Sensor de pasos no disponible o permiso de reconocimiento de actividad denegado.",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+                        ContextCompat.checkSelfPermission(
+                            context,
+                            Manifest.permission.ACTIVITY_RECOGNITION
+                        ) != PackageManager.PERMISSION_GRANTED
+                    ) {
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Button(onClick = { permissionLauncher.launch(Manifest.permission.ACTIVITY_RECOGNITION) }) {
+                            Text("Otorgar Permiso")
+                        }
                     }
-                }) {
-                    Text("Reiniciar Conteo")
+                } else {
+                    // Animación Lottie
+                    LottieAnimation(
+                        composition = heartComposition,
+                        progress = { heartProgress },
+                        modifier = Modifier.size(200.dp)
+                    )
+                    Spacer(modifier = Modifier.height(24.dp))
+
+                    Text(
+                        text = "Pasos en esta sesión:",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = Color.White // Texto en blanco
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        text = "$currentSessionSteps",
+                        fontSize = 72.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(modifier = Modifier.height(32.dp))
+                    Button(onClick = {
+                        viewModel.startStepCountingSession()
+                        scope.launch {
+                            snackbarHostState.showSnackbar("Conteo reiniciado")
+                        }
+                    }) {
+                        Text("Reiniciar Conteo")
+                    }
+                    Spacer(modifier = Modifier.height(32.dp))
+                    Text(
+                        text = "El conteo se reinicia cada vez que entras a esta pantalla y solo cuenta mientras la app está abierta en esta sección.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.LightGray // Texto más suave
+                    )
                 }
-                Spacer(modifier = Modifier.height(32.dp))
-                Text(
-                    text = "El conteo se reinicia cada vez que entras a esta pantalla y solo cuenta mientras la app está abierta en esta sección.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
             }
         }
     }

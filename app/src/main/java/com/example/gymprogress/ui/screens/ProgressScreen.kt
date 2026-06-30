@@ -39,7 +39,9 @@ import com.airbnb.lottie.compose.rememberLottieComposition
 import com.example.gymprogress.R.raw.timeline
 import com.example.gymprogress.ui.components.StatCard
 import com.example.gymprogress.ui.components.VolumeComparisonBars
+import com.example.gymprogress.ui.components.AnimatedGeminiBackground
 import com.example.gymprogress.ui.viewModel.ProgressViewModel
+import androidx.compose.ui.graphics.Color
 
 
 
@@ -60,117 +62,122 @@ fun ProgressScreen(
      )
 
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Mi Progreso",
-                    style = MaterialTheme.typography.titleLarge.copy(
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-                    )
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onBackground,
-                    actionIconContentColor = MaterialTheme.colorScheme.onBackground
-                ),
+    Box(modifier = Modifier.fillMaxSize()) {
+        AnimatedGeminiBackground()
 
-                navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.Default.ArrowBack, "Volver")
+        Scaffold(
+            containerColor = Color.Transparent,
+            topBar = {
+                TopAppBar(
+                    title = { Text("Mi Progreso",
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            color = Color.White
+                        )
+                        )
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                        titleContentColor = Color.White,
+                        navigationIconContentColor = Color.White,
+                        actionIconContentColor = Color.White
+                    ),
+
+                    navigationIcon = {
+                        IconButton(onClick = { navController.popBackStack() }) {
+                            Icon(Icons.Default.ArrowBack, "Volver", tint = Color.White)
+                        }
                     }
-                }
-            )
-        }
-    ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .padding(16.dp)
-        ) {
-            if (uiState.isLoading) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
-                }
-            } else if (uiState.errorMessage != null) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("Error: ${uiState.errorMessage}", color = MaterialTheme.colorScheme.error)
-                }
-            } else if (uiState.weeklyVolumeData.isEmpty() && !uiState.isLoading) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("No hay datos de progreso para mostrar todavía.")
-                }
-            } else {
-                // Gráfico de progreso
-                Text("Volumen Semanal", style = MaterialTheme.typography.titleMedium)
-                Spacer(modifier = Modifier.height(8.dp))
-
-
-                val currentWeekVolume = uiState.weeklyVolumeData.lastOrNull()?.second ?: 0
-                val previousWeekVolume = uiState.weeklyVolumeData.dropLast(1).lastOrNull()?.second ?: 0
-
-
-                VolumeComparisonBars(
-                    currentVolume = currentWeekVolume,
-                    lastVolume = previousWeekVolume,
-                    modifier = Modifier.fillMaxWidth().height(120.dp)
                 )
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                // Estadísticas
-                val volumeChangePercentage = if (previousWeekVolume > 0) {
-                    ((currentWeekVolume.toDouble() - previousWeekVolume) / previousWeekVolume * 100)
-                } else if (currentWeekVolume > 0) {
-                    100.0
-                } else {
-                    0.0
-                }
-
-                Text("Estadísticas Clave", style = MaterialTheme.typography.titleMedium)
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    StatCard(
-                        title = "Volumen Últ. Semana",
-                        value = "$currentWeekVolume kg",
-                        change = String.format("%.1f%%", volumeChangePercentage),
-                        isPositive = volumeChangePercentage >= 0,
-                        modifier = Modifier.weight(1f)
-                    )
-                    StatCard(
-                        title = "Semanas Registradas",
-                        value = "${uiState.weeklyVolumeData.size}",
-                        change = "",
-                        isPositive = true,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                // Detalle por semana
-                Text("Historial Semanal (Volumen)", style = MaterialTheme.typography.titleMedium)
-                Spacer(modifier = Modifier.height(8.dp))
-
-                if (uiState.weeklyVolumeData.isNotEmpty()) {
-                    uiState.weeklyVolumeData.reversed()
-                    LazyColumn(modifier = Modifier.weight(1f)) {
-
+            }
+        ) { paddingValues ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+                    .padding(16.dp)
+            ) {
+                if (uiState.isLoading) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(color = Color.White)
+                    }
+                } else if (uiState.errorMessage != null) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text("Error: ${uiState.errorMessage}", color = MaterialTheme.colorScheme.error)
+                    }
+                } else if (uiState.weeklyVolumeData.isEmpty() && !uiState.isLoading) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text("No hay datos de progreso para mostrar todavía.", color = Color.White)
                     }
                 } else {
-                    Text("No hay historial semanal disponible.")
+                    // Gráfico de progreso
+                    Text("Volumen Semanal", style = MaterialTheme.typography.titleMedium, color = Color.White)
+                    Spacer(modifier = Modifier.height(8.dp))
+
+
+                    val currentWeekVolume = uiState.weeklyVolumeData.lastOrNull()?.second ?: 0
+                    val previousWeekVolume = uiState.weeklyVolumeData.dropLast(1).lastOrNull()?.second ?: 0
+
+
+                    VolumeComparisonBars(
+                        currentVolume = currentWeekVolume,
+                        lastVolume = previousWeekVolume,
+                        modifier = Modifier.fillMaxWidth().height(120.dp)
+                    )
+
+                    Spacer(modifier = Modifier.height(24.dp))
+
+                    // Estadísticas
+                    val volumeChangePercentage = if (previousWeekVolume > 0) {
+                        ((currentWeekVolume.toDouble() - previousWeekVolume) / previousWeekVolume * 100)
+                    } else if (currentWeekVolume > 0) {
+                        100.0
+                    } else {
+                        0.0
+                    }
+
+                    Text("Estadísticas Clave", style = MaterialTheme.typography.titleMedium, color = Color.White)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        StatCard(
+                            title = "Volumen Últ. Semana",
+                            value = "$currentWeekVolume kg",
+                            change = String.format("%.1f%%", volumeChangePercentage),
+                            isPositive = volumeChangePercentage >= 0,
+                            modifier = Modifier.weight(1f)
+                        )
+                        StatCard(
+                            title = "Semanas Registradas",
+                            value = "${uiState.weeklyVolumeData.size}",
+                            change = "",
+                            isPositive = true,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(24.dp))
+
+                    // Detalle por semana
+                    Text("Historial Semanal (Volumen)", style = MaterialTheme.typography.titleMedium, color = Color.White)
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    if (uiState.weeklyVolumeData.isNotEmpty()) {
+                        uiState.weeklyVolumeData.reversed()
+                        LazyColumn(modifier = Modifier.weight(1f)) {
+
+                        }
+                    } else {
+                        Text("No hay historial semanal disponible.", color = Color.LightGray)
+                    }
                 }
+                LottieAnimation(
+                    composition = timeLineComposition,
+                    progress = timeAnimation,
+                    modifier = Modifier.fillMaxWidth().height(200.dp)
+                )
             }
-            LottieAnimation(
-                composition = timeLineComposition,
-                progress = timeAnimation,
-                modifier = Modifier.fillMaxWidth().height(200.dp)
-            )
         }
     }
 }

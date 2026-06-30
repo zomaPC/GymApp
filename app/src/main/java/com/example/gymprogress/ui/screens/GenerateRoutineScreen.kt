@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import com.example.gymprogress.ui.components.AnimatedGeminiBackground
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
@@ -68,274 +69,317 @@ fun GenerateRoutineScreen(
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.AutoAwesome,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(8.dp)
-                        )
-                        Text("Coach IA", fontWeight = FontWeight.Bold)
-                    }
-                },
-                navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
+    Box(modifier = Modifier.fillMaxSize()) {
+        AnimatedGeminiBackground()
+
+        Scaffold(
+            containerColor = Color.Transparent,
+            topBar = {
+                TopAppBar(
+                    title = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.Default.AutoAwesome,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(8.dp)
+                            )
+                            Text("Coach IA", fontWeight = FontWeight.Bold, color = Color.White)
+                        }
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = { navController.popBackStack() }) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver", tint = Color.White)
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                        titleContentColor = Color.White
+                    )
                 )
-            )
-        }
-    ) { paddingValues ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-        ) {
-            Column(
+            }
+        ) { paddingValues ->
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .verticalScroll(scrollState)
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(20.dp)
+                    .padding(paddingValues)
             ) {
-                // ==========================================
-                // ESTADO 1: FORMULARIO (Antes de generar)
-                // ==========================================
-                if (uiState.routineText.isEmpty()) {
-                    Text(
-                        text = "Diseña tu plan de entrenamiento perfecto impulsado por Inteligencia Artificial.",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(bottom = 8.dp)
-                    )
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(scrollState)
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(20.dp)
+                ) {
+                    // ==========================================
+                    // ESTADO 1: FORMULARIO (Antes de generar)
+                    // ==========================================
+                    if (uiState.routineText.isEmpty()) {
+                        Text(
+                            text = "Diseña tu plan de entrenamiento perfecto impulsado por Inteligencia Artificial.",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = Color.LightGray,
+                            modifier = Modifier.padding(bottom = 8.dp)
+                        )
 
-                    // Sección 1: Tipo de Rutina
-                    Text(
-                        "1. Elige tu estilo",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
+                        // Sección 1: Tipo de Rutina
+                        Text(
+                            "1. Elige tu estilo",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
 
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        routineOptions.forEach { option ->
-                            RoutineTypeCard(
-                                title = option.title,
-                                description = option.description,
-                                isSelected = selectedRoutineType == option.title,
-                                onClick = { selectedRoutineType = option.title }
-                            )
-                        }
-                    }
-
-                    // Sección 2: Frecuencia
-                    Text(
-                        "2. Días por semana: $selectedDays",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-
-                    Card(
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f)
-                        ),
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            val currentOption = routineOptions.find { it.title == selectedRoutineType }!!
-
-                            Slider(
-                                value = selectedDays.toFloat(),
-                                onValueChange = { selectedDays = it.toInt() },
-                                valueRange = currentOption.validDaysRange.first.toFloat()..currentOption.validDaysRange.last.toFloat(),
-                                steps = (currentOption.validDaysRange.last - currentOption.validDaysRange.first) - 1,
-                                colors = SliderDefaults.colors(
-                                    thumbColor = MaterialTheme.colorScheme.primary,
-                                    activeTrackColor = MaterialTheme.colorScheme.primary,
-                                    inactiveTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            routineOptions.forEach { option ->
+                                RoutineTypeCard(
+                                    title = option.title,
+                                    description = option.description,
+                                    isSelected = selectedRoutineType == option.title,
+                                    onClick = { selectedRoutineType = option.title }
                                 )
-                            )
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Text("${currentOption.validDaysRange.first} días", style = MaterialTheme.typography.bodySmall)
-                                Text("${currentOption.validDaysRange.last} días", style = MaterialTheme.typography.bodySmall)
                             }
                         }
-                    }
 
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    // Botón de Generar Rutina
-                    Button(
-                        onClick = { viewModel.generateRoutine(selectedRoutineType, selectedDays) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(56.dp),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary
-                        ),
-                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp)
-                    ) {
-                        Icon(Icons.Default.FitnessCenter, contentDescription = null)
-                        Spacer(modifier = Modifier.width(8.dp))
+                        // Sección 2: Frecuencia
                         Text(
-                            "Generar Rutina",
+                            "2. Días por semana: $selectedDays",
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
                         )
+
+                        Card(
+                            colors = CardDefaults.cardColors(
+                                containerColor = Color.White.copy(alpha = 0.1f)
+                            ),
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(modifier = Modifier.padding(16.dp)) {
+                                val currentOption = routineOptions.find { it.title == selectedRoutineType }!!
+
+                                Slider(
+                                    value = selectedDays.toFloat(),
+                                    onValueChange = { selectedDays = it.toInt() },
+                                    valueRange = currentOption.validDaysRange.first.toFloat()..currentOption.validDaysRange.last.toFloat(),
+                                    steps = (currentOption.validDaysRange.last - currentOption.validDaysRange.first) - 1,
+                                    colors = SliderDefaults.colors(
+                                        thumbColor = MaterialTheme.colorScheme.primary,
+                                        activeTrackColor = MaterialTheme.colorScheme.primary,
+                                        inactiveTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
+                                    )
+                                )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Text("${currentOption.validDaysRange.first} días", style = MaterialTheme.typography.bodySmall, color = Color.White)
+                                    Text("${currentOption.validDaysRange.last} días", style = MaterialTheme.typography.bodySmall, color = Color.White)
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        // Botón de Generar Rutina
+                        Button(
+                            onClick = { viewModel.generateRoutine(selectedRoutineType, selectedDays) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(56.dp),
+                            shape = RoundedCornerShape(16.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary
+                            ),
+                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp)
+                        ) {
+                            Icon(Icons.Default.FitnessCenter, contentDescription = null)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                "Generar Rutina",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                    // ==========================================
+                    // ESTADO 2: RESULTADOS (Después de generar)
+                    // ==========================================
+                    else {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.1f)),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+                            shape = RoundedCornerShape(16.dp)
+                        ) {
+                            Column(modifier = Modifier.padding(16.dp)) {
+                                // Cabecera de la tarjeta
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        "Tu Plan Personalizado",
+                                        style = MaterialTheme.typography.titleLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                    Row {
+                                        IconButton(onClick = {
+                                            clipboardManager.setText(AnnotatedString(uiState.routineText))
+                                        }) {
+                                            Icon(
+                                                Icons.Default.ContentCopy,
+                                                contentDescription = "Copiar",
+                                                tint = Color.White
+                                            )
+                                        }
+                                        IconButton(onClick = {
+                                            val htmlContent = RoutineHtmlFormatter.generateHtml(
+                                                routineText = uiState.routineText,
+                                                routineType = selectedRoutineType,
+                                                days = selectedDays
+                                            )
+                                            PdfPrinter.printHtml(
+                                                context = context,
+                                                htmlContent = htmlContent,
+                                                jobName = "Rutina_IA"
+                                            )
+                                        }) {
+                                            Icon(
+                                                Icons.Default.Print,
+                                                contentDescription = "Imprimir",
+                                                tint = Color.White
+                                            )
+                                        }
+                                    }
+                                }
+
+                                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.2f))
+
+                                SelectionContainer {
+                                    Text(
+                                        text = uiState.routineText,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        lineHeight = 24.sp,
+                                        color = Color.White
+                                    )
+                                }
+
+                                Spacer(modifier = Modifier.height(24.dp))
+
+                                // Disclaimer Fijo
+                                Card(
+                                    colors = CardDefaults.cardColors(
+                                        containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f)
+                                    ),
+                                    shape = RoundedCornerShape(8.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(12.dp),
+                                        verticalAlignment = Alignment.Top
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Info,
+                                            contentDescription = null,
+                                            tint = Color.White,
+                                            modifier = Modifier.size(20.dp).padding(top = 2.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(8.dp))
+                                        Text(
+                                            text = "Recuerda revisar esta rutina con un profesional de acuerdo a tus objetivos y limitaciones físicas.",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = Color.White
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        // --- BOTÓN NUEVO: ENTRENAR ---
+                        // Este es el botón que faltaba aquí
+                        Button(
+                            onClick = {
+                                // Navegamos a Nueva Sesión enviando el texto de la IA como notas
+                                val route = Screen.NewSession.createRoute(initialNotes = uiState.routineText)
+                                navController.navigate(route) {
+                                    popUpTo(Screen.Dashboard.route)
+                                }
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(56.dp),
+                            shape = RoundedCornerShape(16.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary
+                            )
+                        ) {
+                            Icon(Icons.Default.FitnessCenter, contentDescription = null)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("Entrenar con esta rutina", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        }
+
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        // Botón para regenerar o volver
+                        Button(
+                            onClick = { viewModel.clearResult() },
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color.White.copy(alpha = 0.1f),
+                                contentColor = Color.White
+                            )
+                        ) {
+                            Icon(Icons.Default.Refresh, contentDescription = null)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("Crear otra rutina")
+                        }
                     }
                 }
-                // ==========================================
-                // ESTADO 2: RESULTADOS (Después de generar)
-                // ==========================================
-                else {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-                        shape = RoundedCornerShape(16.dp)
+
+                // Overlay de Carga
+                if (uiState.isLoading) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(Color.Black.copy(alpha = 0.8f)),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            // Cabecera de la tarjeta
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
+                        Card(
+                            shape = RoundedCornerShape(16.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(24.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
                             ) {
-                                Text(
-                                    "Tu Plan Personalizado",
-                                    style = MaterialTheme.typography.titleLarge,
-                                    fontWeight = FontWeight.Bold,
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(48.dp),
                                     color = MaterialTheme.colorScheme.primary
                                 )
-                                Row {
-                                    IconButton(onClick = {
-                                        clipboardManager.setText(AnnotatedString(uiState.routineText))
-                                    }) {
-                                        Icon(
-                                            Icons.Default.ContentCopy,
-                                            contentDescription = "Copiar",
-                                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                    IconButton(onClick = {
-                                        val htmlContent = RoutineHtmlFormatter.generateHtml(
-                                            routineText = uiState.routineText,
-                                            routineType = selectedRoutineType,
-                                            days = selectedDays
-                                        )
-                                        PdfPrinter.printHtml(
-                                            context = context,
-                                            htmlContent = htmlContent,
-                                            jobName = "Rutina_IA"
-                                        )
-                                    }) {
-                                        Icon(
-                                            Icons.Default.Print,
-                                            contentDescription = "Imprimir",
-                                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                }
-                            }
-
-                            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-
-                            SelectionContainer {
+                                Spacer(modifier = Modifier.height(16.dp))
                                 Text(
-                                    text = uiState.routineText,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    lineHeight = 24.sp,
-                                    color = MaterialTheme.colorScheme.onSurface
+                                    "Diseñando tu plan...",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Text(
+                                    "Analizando volumen y frecuencia",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-
-                            Spacer(modifier = Modifier.height(24.dp))
-
-                            // Disclaimer Fijo
-                            Card(
-                                colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f)
-                                ),
-                                shape = RoundedCornerShape(8.dp),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(12.dp),
-                                    verticalAlignment = Alignment.Top
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Info,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(20.dp).padding(top = 2.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text(
-                                        text = "Recuerda revisar esta rutina con un profesional de acuerdo a tus objetivos y limitaciones físicas.",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
                         }
-                    }
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    // --- BOTÓN NUEVO: ENTRENAR ---
-                    // Este es el botón que faltaba aquí
-                    Button(
-                        onClick = {
-                            // Navegamos a Nueva Sesión enviando el texto de la IA como notas
-                            val route = Screen.NewSession.createRoute(initialNotes = uiState.routineText)
-                            navController.navigate(route) {
-                                popUpTo(Screen.Dashboard.route)
-                            }
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(56.dp),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary
-                        )
-                    ) {
-                        Icon(Icons.Default.FitnessCenter, contentDescription = null)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("Entrenar con esta rutina", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    }
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    // Botón para regenerar o volver
-                    Button(
-                        onClick = { viewModel.clearResult() },
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                        )
-                    ) {
-                        Icon(Icons.Default.Refresh, contentDescription = null)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("Crear otra rutina")
                     }
                 }
             }
+        }
+    }
 
             // Overlay de Carga
             if (uiState.isLoading) {
@@ -369,12 +413,11 @@ fun GenerateRoutineScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                    }
                 }
             }
         }
     }
-}
+
 
 // Clases auxiliares para la UI
 data class RoutineOption(val title: String, val description: String, val validDaysRange: IntRange)

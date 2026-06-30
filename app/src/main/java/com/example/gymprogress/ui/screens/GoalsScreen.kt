@@ -22,11 +22,14 @@ import androidx.navigation.NavController
 import com.example.gymprogress.navigation.Screen
 import com.example.gymprogress.ui.components.GoalsScreenContent
 import com.example.gymprogress.ui.viewModel.GoalViewModel
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import com.example.gymprogress.ui.components.DeleteConfirmationDialog
+import com.example.gymprogress.ui.components.AnimatedGeminiBackground
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -40,50 +43,55 @@ fun GoalsScreen(
     var showDeleteConfirmationDialog by remember { mutableStateOf(false) }
     val uiState by viewModel.goalsUiState.collectAsStateWithLifecycle()
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(text = "Mis Metas") },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onBackground,
-                    actionIconContentColor = MaterialTheme.colorScheme.onBackground
-                ),
-                navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Atrás",
-                            tint = Color.White
-                        )
+    Box(modifier = Modifier.fillMaxSize()) {
+        AnimatedGeminiBackground()
+
+        Scaffold(
+            containerColor = Color.Transparent,
+            topBar = {
+                TopAppBar(
+                    title = { Text(text = "Mis Metas", color = Color.White) },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                        titleContentColor = Color.White,
+                        navigationIconContentColor = Color.White,
+                        actionIconContentColor = Color.White
+                    ),
+                    navigationIcon = {
+                        IconButton(onClick = { navController.popBackStack() }) {
+                            Icon(
+                                Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = "Atrás",
+                                tint = Color.White
+                            )
+                        }
                     }
+                )
+            },
+            floatingActionButton = {
+                FloatingActionButton(
+                    onClick = {
+                        navController.navigate(Screen.AddEditGoalScreen.createRoute(null))
+                    },
+                    containerColor = MaterialTheme.colorScheme.tertiary,
+                    contentColor = MaterialTheme.colorScheme.onTertiary
+                ) {
+                    Icon(Icons.Filled.Add, contentDescription = "Agregar Meta")
+                }
+            }
+        ) { innerPadding ->
+            GoalsScreenContent(
+                modifier = Modifier.padding(innerPadding),
+                uiState = uiState,
+                onGoalClick = { goalId ->
+                    navController.navigate(Screen.AddEditGoalScreen.createRoute(goalId))
+                },
+                onDeleteGoalClicked = { id ->
+                    goalIdToDelete = id
+                    showDeleteConfirmationDialog = true
                 }
             )
-        },
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = {
-                    navController.navigate(Screen.AddEditGoalScreen.createRoute(null))
-                },
-                containerColor = MaterialTheme.colorScheme.tertiary,
-                contentColor = MaterialTheme.colorScheme.onTertiary
-            ) {
-                Icon(Icons.Filled.Add, contentDescription = "Agregar Meta")
-            }
         }
-    ) { innerPadding ->
-        GoalsScreenContent(
-            modifier = Modifier.padding(innerPadding),
-            uiState = uiState,
-            onGoalClick = { goalId ->
-                navController.navigate(Screen.AddEditGoalScreen.createRoute(goalId))
-            },
-            onDeleteGoalClicked = { id ->
-                goalIdToDelete = id
-                showDeleteConfirmationDialog = true
-            }
-        )
     }
     if (showDeleteConfirmationDialog && goalIdToDelete != null) {
         DeleteConfirmationDialog(

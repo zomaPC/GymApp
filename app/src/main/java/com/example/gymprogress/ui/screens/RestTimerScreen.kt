@@ -20,6 +20,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import com.example.gymprogress.ui.components.AnimatedGeminiBackground
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -36,107 +38,112 @@ fun RestTimerScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Temporizador de Descanso",
-                    style = MaterialTheme.typography.titleLarge.copy(
-                        color = MaterialTheme.colorScheme.onBackground
+    Box(modifier = Modifier.fillMaxSize()) {
+        AnimatedGeminiBackground()
+
+        Scaffold(
+            containerColor = Color.Transparent,
+            topBar = {
+                TopAppBar(
+                    title = { Text("Temporizador de Descanso",
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            color = Color.White
+                        )
                     )
-                )
-                        },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onBackground,
-                    actionIconContentColor = MaterialTheme.colorScheme.onBackground
-                ),
-                navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
+                            },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                        titleContentColor = Color.White,
+                        navigationIconContentColor = Color.White,
+                        actionIconContentColor = Color.White
+                    ),
+                    navigationIcon = {
+                        IconButton(onClick = { navController.popBackStack() }) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver", tint = Color.White)
+                        }
                     }
-                }
-            )
-        }
-    ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            // Círculo de Progreso
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(250.dp)) {
-                CircularProgressIndicator(
-                    progress = { uiState.progress },
-                    modifier = Modifier.fillMaxSize(),
-                    strokeWidth = 12.dp,
-                    strokeCap = StrokeCap.Round,
-                    color = MaterialTheme.colorScheme.primary,
-                    trackColor = MaterialTheme.colorScheme.surfaceVariant
-                )
-                Text(
-                    text = uiState.timeDisplay,
-                    fontSize = 64.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
                 )
             }
-
-            Spacer(modifier = Modifier.height(48.dp))
-
-            // Botones de Control
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
+        ) { paddingValues ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+                    .padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
             ) {
-                // Botón de Reiniciar
-                IconButton(onClick = { viewModel.resetTimer() }, modifier = Modifier.size(64.dp)) {
-                    Icon(Icons.Default.Replay, contentDescription = "Reiniciar", modifier = Modifier.fillMaxSize(0.7f))
-                }
-
-                Spacer(modifier = Modifier.width(16.dp))
-
-                // Botón principal (Play/Pause)
-                FilledIconButton(
-                    onClick = {
-                        if (uiState.isRunning) viewModel.pauseTimer() else viewModel.startTimer()
-                    },
-                    modifier = Modifier.size(80.dp)
-                ) {
-                    Icon(
-                        imageVector = if (uiState.isRunning) Icons.Default.Pause else Icons.Default.PlayArrow,
-                        contentDescription = if (uiState.isRunning) "Pausar" else "Iniciar",
-                        modifier = Modifier.fillMaxSize(0.8f)
+                // Círculo de Progreso
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.size(250.dp)) {
+                    CircularProgressIndicator(
+                        progress = { uiState.progress },
+                        modifier = Modifier.fillMaxSize(),
+                        strokeWidth = 12.dp,
+                        strokeCap = StrokeCap.Round,
+                        color = MaterialTheme.colorScheme.primary,
+                        trackColor = Color.White.copy(alpha = 0.1f)
+                    )
+                    Text(
+                        text = uiState.timeDisplay,
+                        fontSize = 64.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
                     )
                 }
 
-                Spacer(modifier = Modifier.width(16.dp))
+                Spacer(modifier = Modifier.height(48.dp))
 
-                // Espacio vacío para simetría
-                Spacer(modifier = Modifier.size(64.dp))
-            }
+                // Botones de Control
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    // Botón de Reiniciar
+                    IconButton(onClick = { viewModel.resetTimer() }, modifier = Modifier.size(64.dp)) {
+                        Icon(Icons.Default.Replay, contentDescription = "Reiniciar", modifier = Modifier.fillMaxSize(0.7f), tint = Color.White)
+                    }
 
-            Spacer(modifier = Modifier.height(32.dp))
+                    Spacer(modifier = Modifier.width(16.dp))
 
-            // Tiempos predefinidos
-            Text("Tiempos rápidos", style = MaterialTheme.typography.titleMedium)
-            Spacer(modifier = Modifier.height(16.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedButton(onClick = { viewModel.setTime(0, 30); viewModel.resetTimer() }) {
-                    Text("0:30")
+                    // Botón principal (Play/Pause)
+                    FilledIconButton(
+                        onClick = {
+                            if (uiState.isRunning) viewModel.pauseTimer() else viewModel.startTimer()
+                        },
+                        modifier = Modifier.size(80.dp)
+                    ) {
+                        Icon(
+                            imageVector = if (uiState.isRunning) Icons.Default.Pause else Icons.Default.PlayArrow,
+                            contentDescription = if (uiState.isRunning) "Pausar" else "Iniciar",
+                            modifier = Modifier.fillMaxSize(0.8f)
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.width(16.dp))
+
+                    // Espacio vacío para simetría
+                    Spacer(modifier = Modifier.size(64.dp))
                 }
-                OutlinedButton(onClick = { viewModel.setTime(1, 30); viewModel.resetTimer() }) {
-                    Text("1:30")
-                }
-                OutlinedButton(onClick = { viewModel.setTime(3, 0); viewModel.resetTimer() }) {
-                    Text("3:00")
-                }
-                OutlinedButton(onClick = { viewModel.setTime(5, 0); viewModel.resetTimer() }) {
-                    Text("5:00")
+
+                Spacer(modifier = Modifier.height(32.dp))
+
+                // Tiempos predefinidos
+                Text("Tiempos rápidos", style = MaterialTheme.typography.titleMedium, color = Color.White)
+                Spacer(modifier = Modifier.height(16.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlinedButton(onClick = { viewModel.setTime(0, 30); viewModel.resetTimer() }) {
+                        Text("0:30", color = Color.White)
+                    }
+                    OutlinedButton(onClick = { viewModel.setTime(1, 30); viewModel.resetTimer() }) {
+                        Text("1:30", color = Color.White)
+                    }
+                    OutlinedButton(onClick = { viewModel.setTime(3, 0); viewModel.resetTimer() }) {
+                        Text("3:00", color = Color.White)
+                    }
+                    OutlinedButton(onClick = { viewModel.setTime(5, 0); viewModel.resetTimer() }) {
+                        Text("5:00", color = Color.White)
+                    }
                 }
             }
         }
