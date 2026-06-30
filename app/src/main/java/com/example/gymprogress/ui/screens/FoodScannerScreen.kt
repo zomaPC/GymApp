@@ -197,10 +197,21 @@ fun FoodScannerScreen(
                             style = MaterialTheme.typography.bodyLarge
                         )
                         Text(
-                            text = "Calorías aprox: ${uiState.calories}",
-                            style = MaterialTheme.typography.headlineMedium,
+                            text = "Calorías: ${uiState.calories} kcal",
+                            style = MaterialTheme.typography.headlineSmall,
                             color = MaterialTheme.colorScheme.primary
                         )
+                        
+                        Spacer(modifier = Modifier.height(8.dp))
+                        
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceEvenly
+                        ) {
+                            MacroItem("Prot", uiState.protein ?: "0", Color(0xFFE57373))
+                            MacroItem("Carb", uiState.carbs ?: "0", Color(0xFF81C784))
+                            MacroItem("Grasa", uiState.fats ?: "0", Color(0xFFFFB74D))
+                        }
                         
                         Spacer(modifier = Modifier.height(24.dp))
                         
@@ -260,4 +271,12 @@ fun Bitmap.rotateBitmap(rotationDegrees: Int): Bitmap {
         postRotate(rotationDegrees.toFloat())
     }
     return Bitmap.createBitmap(this, 0, 0, width, height, matrix, true)
+}
+
+@Composable
+fun MacroItem(label: String, value: String, color: Color) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(text = label, style = MaterialTheme.typography.labelMedium, color = Color.Gray)
+        Text(text = "${value}g", style = MaterialTheme.typography.titleMedium, color = color)
+    }
 }

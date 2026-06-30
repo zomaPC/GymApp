@@ -48,14 +48,17 @@ class FoodScannerViewModel @Inject constructor(
                     Analiza cuidadosamente esta imagen de comida:
                     1. Identifica el nombre del plato principal y sus acompañamientos.
                     2. Estima el tamaño de la porción.
-                    3. Calcula las calorías totales aproximadas basándote en los ingredientes visibles.
+                    3. Calcula las calorías totales, proteínas, carbohidratos y grasas aproximadas (en gramos) basándote en los ingredientes visibles.
                     
-                    Si el objeto en la imagen no es comida, responde con 'No identificado' y '0' calorías.
+                    Si el objeto en la imagen no es comida, responde con 'No identificado' y '0' en todos los valores nutricionales.
                     
                     Responde ÚNICAMENTE con el siguiente formato JSON:
                     {
                         "foodName": "Nombre detallado del plato",
-                        "calories": "valor numérico"
+                        "calories": "valor",
+                        "protein": "valor en gramos",
+                        "carbs": "valor en gramos",
+                        "fats": "valor en gramos"
                     }
                 """.trimIndent()
 
@@ -72,12 +75,18 @@ class FoodScannerViewModel @Inject constructor(
 
                 val foodName = extractValue(responseText, "foodName")
                 val calories = extractValue(responseText, "calories")
+                val protein = extractValue(responseText, "protein")
+                val carbs = extractValue(responseText, "carbs")
+                val fats = extractValue(responseText, "fats")
 
                 _uiState.update {
                     it.copy(
                         isLoading = false,
                         foodName = foodName ?: "No identificado",
-                        calories = calories ?: "0"
+                        calories = calories ?: "0",
+                        protein = protein ?: "0",
+                        carbs = carbs ?: "0",
+                        fats = fats ?: "0"
                     )
                 }
             } catch (e: Exception) {
@@ -106,6 +115,9 @@ data class FoodScannerUiState(
     val isLoading: Boolean = false,
     val foodName: String? = null,
     val calories: String? = null,
+    val protein: String? = null,
+    val carbs: String? = null,
+    val fats: String? = null,
     val error: String? = null
 )
 private fun scaleBitmapDown(bitmap: Bitmap, maxDimension: Int): Bitmap {
