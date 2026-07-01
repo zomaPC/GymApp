@@ -58,30 +58,44 @@ fun StepsScreen(
     )
 
     val permissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { isGranted: Boolean ->
-        if (isGranted) {
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        val activityGranted = permissions[Manifest.permission.ACTIVITY_RECOGNITION] ?: false
+        val notificationGranted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            permissions[Manifest.permission.POST_NOTIFICATIONS] ?: false
+        } else {
+            true
+        }
+
+        if (activityGranted && notificationGranted) {
             viewModel.startStepCountingSession()
         }
         permissionRequested = true
     }
 
     DisposableEffect(Unit) {
+        val permissionsToRequest = mutableListOf<String>()
+        
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
-            ContextCompat.checkSelfPermission(
-                context,
-                Manifest.permission.ACTIVITY_RECOGNITION
-            ) != PackageManager.PERMISSION_GRANTED
+            ContextCompat.checkSelfPermission(context, Manifest.permission.ACTIVITY_RECOGNITION) != PackageManager.PERMISSION_GRANTED
         ) {
+            permissionsToRequest.add(Manifest.permission.ACTIVITY_RECOGNITION)
+        }
+        
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            permissionsToRequest.add(Manifest.permission.POST_NOTIFICATIONS)
+        }
+
+        if (permissionsToRequest.isNotEmpty()) {
             if (!permissionRequested) {
-                permissionLauncher.launch(Manifest.permission.ACTIVITY_RECOGNITION)
+                permissionLauncher.launch(permissionsToRequest.toTypedArray())
             }
         } else {
             viewModel.startStepCountingSession()
         }
-        onDispose {
-            viewModel.stopStepCountingSession()
-        }
+        onDispose { }
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -125,16 +139,22 @@ fun StepsScreen(
                             color = MaterialTheme.colorScheme.error
                         )
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
-                            ContextCompat.checkSelfPermission(
-                                context,
-                                Manifest.permission.ACTIVITY_RECOGNITION
-                            ) != PackageManager.PERMISSION_GRANTED
-                        ) {
-                            Spacer(modifier = Modifier.height(16.dp))
-                            Button(onClick = { permissionLauncher.launch(Manifest.permission.ACTIVITY_RECOGNITION) }) {
-                                Text("Otorgar Permiso")
+                        ContextCompat.checkSelfPermission(
+                            context,
+                            Manifest.permission.ACTIVITY_RECOGNITION
+                        ) != PackageManager.PERMISSION_GRANTED
+                    ) {
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Button(onClick = { 
+                            val perms = mutableListOf(Manifest.permission.ACTIVITY_RECOGNITION)
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                perms.add(Manifest.permission.POST_NOTIFICATIONS)
                             }
+                            permissionLauncher.launch(perms.toTypedArray()) 
+                        }) {
+                            Text("Otorgar Permiso")
                         }
+                    }
                     } else {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             LottieAnimation(
@@ -185,12 +205,41 @@ fun StepsScreen(
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                            Text(
-                                text = "${uiState.todaySteps}",
-                                fontSize = 48.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = MaterialTheme.colorScheme.primary
-                            )
+                            
+                            val progress = (uiState.todaySteps.toFloat() / uiState.dailyGoal.toFloat()).coerceIn(0f, 1f)
+                            val isGoalReached = uiState.todaySteps >= uiState.dailyGoal
+                            
+                            Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 16.dp)) {
+                                CircularProgressIndicator(
+                                    progress = { progress },
+                                    modifier = Modifier.size(140.dp),
+                                    strokeWidth = 10.dp,
+                                    color = if (isGoalReached) Color(0xFF4CAF50) else MaterialTheme.colorScheme.primary,
+                                    trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)
+                                )
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text(
+                                        text = "${uiState.todaySteps}",
+                                        fontSize = 32.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = if (isGoalReached) Color(0xFF4CAF50) else MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Text(
+                                        text = "/ ${uiState.dailyGoal}",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+
+                            if (isGoalReached) {
+                                Text(
+                                    text = "¡Meta cumplida! 🏆",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = Color(0xFF4CAF50),
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
                             
                             Spacer(modifier = Modifier.height(16.dp))
                             

@@ -2,17 +2,15 @@ package com.example.gymprogress.ui.viewmodels
 
 import android.app.Application
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
-import android.hardware.Sensor
-import android.hardware.SensorEvent
-import android.hardware.SensorEventListener
-import android.hardware.SensorManager
 import android.os.Build
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.gymprogress.data.entities.DailyStepsEntity
 import com.example.gymprogress.domain.repository.StepsRepository
+import com.example.gymprogress.services.StepCounterService
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -25,6 +23,7 @@ data class StepsUiState(
     val sensorAvailable: Boolean = true,
     val stepsHistory: List<DailyStepsEntity> = emptyList(),
     val todaySteps: Int = 0,
+    val dailyGoal: Int = 10000,
     val isLoading: Boolean = false
 )
 
@@ -32,33 +31,25 @@ data class StepsUiState(
 class StepsViewModel @Inject constructor(
     application: Application,
     private val stepsRepository: StepsRepository
-) : AndroidViewModel(application), SensorEventListener {
-
-    private val sensorManager: SensorManager =
-        application.getSystemService(Context.SENSOR_SERVICE) as SensorManager
-    private var stepCounterSensor: Sensor? = null
+) : AndroidViewModel(application) {
 
     private val _uiState = MutableStateFlow(StepsUiState())
     val uiState: StateFlow<StepsUiState> = _uiState.asStateFlow()
 
-    private var initialStepsInSession = -1L
-    private var isCounting = false
-
     init {
+        checkSensorAvailability()
+        loadStepsHistory()
+        observeSessionSteps()
+    }
+
+    private fun checkSensorAvailability() {
         val hasPermission = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ||
                 ContextCompat.checkSelfPermission(
-                    application,
+                    getApplication(),
                     android.Manifest.permission.ACTIVITY_RECOGNITION
                 ) == PackageManager.PERMISSION_GRANTED
 
-        if (hasPermission) {
-            stepCounterSensor = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
-            _uiState.update { it.copy(sensorAvailable = stepCounterSensor != null) }
-        } else {
-            _uiState.update { it.copy(sensorAvailable = false) }
-        }
-
-        loadStepsHistory()
+        _uiState.update { it.copy(sensorAvailable = hasPermission) }
     }
 
     private fun loadStepsHistory() {
@@ -76,36 +67,31 @@ class StepsViewModel @Inject constructor(
         }
     }
 
-    fun startStepCountingSession() {
-        if (stepCounterSensor == null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
-            ContextCompat.checkSelfPermission(
-                getApplication(),
-                android.Manifest.permission.ACTIVITY_RECOGNITION
-            ) == PackageManager.PERMISSION_GRANTED) {
-            stepCounterSensor = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
-            _uiState.update { it.copy(sensorAvailable = stepCounterSensor != null) }
-        }
-
-        if (stepCounterSensor != null && !isCounting) {
-            _uiState.update { it.copy(currentSessionSteps = 0) }
-            initialStepsInSession = -1L
-
-            val registered = sensorManager.registerListener(this, stepCounterSensor, SensorManager.SENSOR_DELAY_UI)
-
-            if (registered) {
-                isCounting = true
-            } else {
-                _uiState.update { it.copy(sensorAvailable = false) }
+    private fun observeSessionSteps() {
+        viewModelScope.launch {
+            stepsRepository.currentSessionSteps.collect { steps ->
+                _uiState.update { it.copy(currentSessionSteps = steps) }
             }
         }
     }
 
-    fun stopStepCountingSession() {
-        if (isCounting) {
-            sensorManager.unregisterListener(this)
-            isCounting = false
-            initialStepsInSession = -1L
+    fun startStepCountingSession() {
+        val application = getApplication<Application>()
+        val intent = Intent(application, StepCounterService::class.java)
+        
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            application.startForegroundService(intent)
+        } else {
+            application.startService(intent)
         }
+    }
+
+    fun stopStepCountingSession() {
+        val application = getApplication<Application>()
+        val intent = Intent(application, StepCounterService::class.java).apply {
+            action = "STOP_SERVICE"
+        }
+        application.startService(intent)
     }
 
     fun saveManualSteps(steps: Int) {
@@ -117,6 +103,11 @@ class StepsViewModel @Inject constructor(
                 steps = currentSteps + steps
             )
             stepsRepository.insertOrUpdateSteps(newRecord)
+            
+            // Si guardamos los pasos de la sesión, detenemos el servicio para reiniciar el conteo
+            if (steps == _uiState.value.currentSessionSteps && steps > 0) {
+                stopStepCountingSession()
+            }
         }
     }
     
@@ -124,29 +115,5 @@ class StepsViewModel @Inject constructor(
         viewModelScope.launch {
             stepsRepository.deleteSteps(record)
         }
-    }
-
-    override fun onSensorChanged(event: SensorEvent?) {
-        if (event?.sensor?.type == Sensor.TYPE_STEP_COUNTER) {
-            val totalStepsSinceBoot = event.values[0].toLong()
-
-            if (initialStepsInSession == -1L) {
-                initialStepsInSession = totalStepsSinceBoot
-            }
-
-            val stepsThisSession = (totalStepsSinceBoot - initialStepsInSession).toInt()
-
-            if (_uiState.value.currentSessionSteps != stepsThisSession) {
-                _uiState.update { it.copy(currentSessionSteps = stepsThisSession) }
-                // Opcional: Podrías guardar automáticamente aquí cada 100 pasos por ejemplo
-            }
-        }
-    }
-
-    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) { }
-
-    override fun onCleared() {
-        stopStepCountingSession()
-        super.onCleared()
     }
 }
