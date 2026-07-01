@@ -43,6 +43,7 @@ class NewSessionViewModel @Inject constructor(
 
     init {
         println("NewSessionViewModel INIT")
+
         var sourceSessionId = savedStateHandle.get<String>("sourceSessionId")
         println("ID recibido en ViewModel: $sourceSessionId")
         if (sourceSessionId != null && sourceSessionId.contains("=")) {
@@ -134,6 +135,7 @@ class NewSessionViewModel @Inject constructor(
             is NewSessionEvent.OnDaySelected -> updateSelectedDay(event.day)
             is NewSessionEvent.OnExerciseNameChanged -> updateExerciseName(event.name)
             is NewSessionEvent.OnAddExercise -> addExercise()
+            is NewSessionEvent.OnAddExerciseWithName -> addExerciseDirectly(event.name)
             is NewSessionEvent.OnRemoveExercise -> removeExercise(event.exerciseId)
             is NewSessionEvent.OnAddSetToExercise -> addSetToExercise(event.exerciseId)
             is NewSessionEvent.OnUpdateSetInExercise -> updateSetInExercise(
@@ -249,6 +251,19 @@ class NewSessionViewModel @Inject constructor(
 
     private fun updateExerciseName(name: String) {
         _uiState.update { it.copy(newExerciseName = name) }
+    }
+
+    private fun addExerciseDirectly(name: String) {
+        if (name.isNotBlank()) {
+            val newExercise = Exercise(
+                id = UUID.randomUUID().toString(),
+                name = name,
+                sets = emptyList(),
+                notes = null,
+                equipmentPhoto = null
+            )
+            _uiState.update { it.copy(exercises = it.exercises + newExercise) }
+        }
     }
 
     private fun addExercise() {

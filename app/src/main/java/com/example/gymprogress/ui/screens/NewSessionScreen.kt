@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
@@ -41,6 +42,7 @@ import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.animateLottieCompositionAsState
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.example.gymprogress.R
+import com.example.gymprogress.navigation.Screen
 import com.example.gymprogress.ui.components.DaySelector
 import com.example.gymprogress.ui.components.ModernExerciseCard
 import com.example.gymprogress.ui.components.SessionHeader
@@ -63,6 +65,19 @@ fun NewSessionScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val keyboardController = LocalSoftwareKeyboardController.current
     var showAiRoutineDialog by remember { mutableStateOf(false) }
+
+    // Capturar el ejercicio seleccionado desde la pantalla de catálogo
+    val selectedExercise = navController.currentBackStackEntry
+        ?.savedStateHandle
+        ?.getLiveData<String>("selected_exercise_name")
+        ?.observeAsState()
+
+    LaunchedEffect(selectedExercise?.value) {
+        selectedExercise?.value?.let { name ->
+            viewModel.onEvent(NewSessionEvent.OnAddExerciseWithName(name))
+            navController.currentBackStackEntry?.savedStateHandle?.remove<String>("selected_exercise_name")
+        }
+    }
 
     // Animación Lottie
     val sessionComposition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.session))
@@ -347,82 +362,39 @@ fun NewSessionScreen(
                         }
 
                         item {
-                            Box(
+                            Card(
                                 modifier = Modifier
+                                    .fillMaxWidth()
                                     .padding(horizontal = 16.dp)
                                     .padding(bottom = 8.dp)
+                                    .clickable { navController.navigate(Screen.ExerciseSelectorScreen.route) },
+                                shape = RoundedCornerShape(24.dp),
+                                colors = CardDefaults.cardColors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                                )
                             ) {
-                                ExposedDropdownMenuBox(
-                                    expanded = exerciseDropdownExpanded && filteredExercises.isNotEmpty(),
-                                    onExpandedChange = { exerciseDropdownExpanded = !exerciseDropdownExpanded },
+                                Row(
+                                    modifier = Modifier
+                                        .padding(16.dp)
+                                        .fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    OutlinedTextField(
-                                        value = uiState.newExerciseName,
-                                        onValueChange = {
-                                            viewModel.onEvent(NewSessionEvent.OnExerciseNameChanged(it))
-                                            exerciseDropdownExpanded = true
-                                        },
-                                        placeholder = { Text("Buscar o añadir ejercicio") },
-                                        leadingIcon = {
-                                            Icon(
-                                                Icons.Default.Search,
-                                                contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.primary
-                                            )
-                                        },
-                                        trailingIcon = {
-                                            IconButton(
-                                                onClick = {
-                                                    if (uiState.newExerciseName.isNotBlank()) {
-                                                        viewModel.onEvent(NewSessionEvent.OnAddExercise)
-                                                        keyboardController?.hide()
-                                                    }
-                                                }
-                                            ) {
-                                                Icon(
-                                                    Icons.Default.Add,
-                                                    contentDescription = null,
-                                                    tint = MaterialTheme.colorScheme.primary
-                                                )
-                                            }
-                                        },
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .menuAnchor(),
-                                        shape = RoundedCornerShape(24.dp),
-                                        colors = OutlinedTextFieldDefaults.colors(
-                                            unfocusedBorderColor = Color.Transparent,
-                                            focusedBorderColor = MaterialTheme.colorScheme.primary,
-                                            unfocusedContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f),
-                                            focusedContainerColor = MaterialTheme.colorScheme.surface
-                                        ),
-                                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                                        keyboardActions = KeyboardActions(
-                                            onDone = {
-                                                if(uiState.newExerciseName.isNotBlank()) {
-                                                    viewModel.onEvent(NewSessionEvent.OnAddExercise)
-                                                }
-                                                keyboardController?.hide()
-                                            }
-                                        )
+                                    Icon(
+                                        Icons.Default.Search,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary
                                     )
-
-                                    ExposedDropdownMenu(
-                                        expanded = exerciseDropdownExpanded && filteredExercises.isNotEmpty(),
-                                        onDismissRequest = { exerciseDropdownExpanded = false }
-                                    ) {
-                                        filteredExercises.forEach { exerciseName ->
-                                            DropdownMenuItem(
-                                                text = { Text(exerciseName) },
-                                                onClick = {
-                                                    viewModel.onEvent(NewSessionEvent.OnExerciseNameChanged(exerciseName))
-                                                    viewModel.onEvent(NewSessionEvent.OnAddExercise)
-                                                    exerciseDropdownExpanded = false
-                                                    keyboardController?.hide()
-                                                }
-                                            )
-                                        }
-                                    }
+                                    Spacer(modifier = Modifier.width(12.dp))
+                                    Text(
+                                        text = "Buscar o añadir ejercicio...",
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Spacer(modifier = Modifier.weight(1f))
+                                    Icon(
+                                        Icons.Default.Add,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary
+                                    )
                                 }
                             }
                         }

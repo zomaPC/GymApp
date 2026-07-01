@@ -20,6 +20,7 @@ import com.example.gymprogress.ui.screens.ExerciseDetailScreen
 import com.example.gymprogress.ui.screens.ExportScreen
 import com.example.gymprogress.ui.screens.FoodScannerScreen
 import com.example.gymprogress.ui.screens.MealHistoryScreen
+import com.example.gymprogress.ui.screens.ExerciseSelectorScreen
 import com.example.gymprogress.ui.screens.GoalsScreen
 import com.example.gymprogress.ui.screens.HistoryScreen
 import com.example.gymprogress.ui.screens.NewSessionScreen
@@ -158,6 +159,17 @@ fun Navigation() {
             }
             composable(route = Screen.MealHistoryScreen.route) {
                 MealHistoryScreen(navController = navController)
+            }
+            composable(route = Screen.ExerciseSelectorScreen.route) {
+                ExerciseSelectorScreen(
+                    navController = navController,
+                    onExerciseSelected = { name ->
+                        navController.previousBackStackEntry
+                            ?.savedStateHandle
+                            ?.set("selected_exercise_name", name)
+                        navController.popBackStack()
+                    }
+                )
             }
             composable(route = Screen.BasicRoutinesScreen.route) {
                 BasicRoutinesScreen(navController = navController)

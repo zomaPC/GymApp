@@ -37,4 +37,10 @@ abstract class RepositoryModule {
     abstract fun bindStepsRepository(
         stepsRepositoryImpl: com.example.gymprogress.domain.repository.StepsRepositoryImpl
     ): com.example.gymprogress.domain.repository.StepsRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindExerciseCatalogRepository(
+        exerciseCatalogRepositoryImpl: com.example.gymprogress.data.repository.ExerciseCatalogRepositoryImpl
+    ): com.example.gymprogress.domain.repository.ExerciseCatalogRepository
 }

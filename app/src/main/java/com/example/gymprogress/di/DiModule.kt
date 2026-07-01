@@ -11,6 +11,8 @@ import com.example.gymprogress.data.dao.SessionDao
 import com.example.gymprogress.data.repository.ExerciseRepository
 import com.example.gymprogress.data.repository.ExerciseRepositoryImpl
 import com.example.gymprogress.domain.repository.UserPreferencesRepository
+import com.squareup.moshi.Moshi
+import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -90,5 +92,13 @@ object DatabaseModule {
     @Singleton
     fun provideExerciseRepository(exerciseDao: ExerciseDao): ExerciseRepository {
         return ExerciseRepositoryImpl(exerciseDao)
+    }
+
+    @Provides
+    @Singleton
+    fun provideMoshi(): Moshi {
+        return Moshi.Builder()
+            .add(KotlinJsonAdapterFactory())
+            .build()
     }
 }

@@ -9,6 +9,7 @@ sealed class NewSessionEvent {
     data class OnSessionImageSelected(val uri: String) : NewSessionEvent()
     data class OnExerciseNameChanged(val name: String) : NewSessionEvent()
     object OnAddExercise : NewSessionEvent()
+    data class OnAddExerciseWithName(val name: String) : NewSessionEvent() // Nuevo evento
     data class OnRemoveExercise(val exerciseId: String) : NewSessionEvent()
 
     data class OnAddSetToExercise(val exerciseId: String): NewSessionEvent()
