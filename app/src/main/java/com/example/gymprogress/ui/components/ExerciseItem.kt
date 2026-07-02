@@ -5,23 +5,14 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AddAPhoto
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -31,6 +22,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -51,6 +43,7 @@ fun ExerciseItem(
     onRemoveSet: (Int) -> Unit,
     onRemoveExercise: () -> Unit,
     onPhotoAdded: (Uri) -> Unit,
+    onSearchClick: () -> Unit = {}
 ) {
     val imagePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent(),
@@ -60,26 +53,52 @@ fun ExerciseItem(
     )
 
     Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 8.dp), // Un poco de espacio entre ejercicios
-            // 1. Aplicamos la forma 'large' que definimos antes
-            shape = MaterialTheme.shapes.large,
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-            )
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp),
+        shape = RoundedCornerShape(20.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f)
+        ),
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp, 
+            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)
+        )
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(
-                    value = exercise.name,
-                    onValueChange = onExerciseNameChange,
-                    label = { Text("Nombre del Ejercicio") },
-                    modifier = Modifier.weight(1f),
-                    singleLine = true,
-                    shape = MaterialTheme.shapes.medium
-                )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                // Envolvemos en un Box para capturar el click de forma fiable
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable { onSearchClick() }
+                ) {
+                    OutlinedTextField(
+                        value = exercise.name,
+                        onValueChange = { },
+                        label = { Text("Nombre del Ejercicio") },
+                        modifier = Modifier.fillMaxWidth(),
+                        readOnly = true, // Solo lectura para forzar el catálogo
+                        enabled = true,  // Mantenemos habilitado para que los colores sean correctos
+                        singleLine = true,
+                        shape = MaterialTheme.shapes.medium,
+                        trailingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.Search,
+                                contentDescription = "Buscar en Catálogo",
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    )
+                    
+                    // Capa invisible para asegurar que el click llegue al selector
+                    Box(modifier = Modifier.matchParentSize().clickable { onSearchClick() })
+                }
+
                 Spacer(modifier = Modifier.width(8.dp))
 
                 IconButton(onClick = onRemoveExercise) {
