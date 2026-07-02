@@ -6,22 +6,30 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.airbnb.lottie.compose.*
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.example.gymprogress.R
 import com.example.gymprogress.ui.components.AnimatedGeminiBackground
 import com.example.gymprogress.ui.viewModel.ExerciseSelectorViewModel
 
@@ -150,16 +158,82 @@ fun ExerciseSelectorScreen(
                         ExerciseCatalogCard(
                             name = exercise.name,
                             category = exercise.category,
-                            onClick = { onExerciseSelected(exercise.name) }
+                            onClick = { onExerciseSelected(exercise.name) },
+                            onInfoClick = { viewModel.getTechniqueGuide(exercise.name) }
                         )
                     }
                 }
         }
     }
+
+    // Modal de Guía de Técnica
+    if (uiState.techniqueGuide != null || uiState.isGuideLoading) {
+        val uriHandler = LocalUriHandler.current
+        
+        AlertDialog(
+            onDismissRequest = { viewModel.dismissGuide() },
+            title = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.AutoAwesome, null, tint = MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Guía de Técnica IA")
+                }
+            },
+            text = {
+                if (uiState.isGuideLoading) {
+                    Box(Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator()
+                    }
+                } else {
+                    val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.networkerror))
+                    val progress by animateLottieCompositionAsState(composition = composition, iterations = LottieConstants.IterateForever)
+
+                    Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                        if (uiState.isNetworkError) {
+                            LottieAnimation(
+                                composition = composition,
+                                progress = { progress },
+                                modifier = Modifier.size(150.dp).align(Alignment.CenterHorizontally)
+                            )
+                        }
+                        
+                        Text(
+                            text = uiState.techniqueGuide ?: "",
+                            style = MaterialTheme.typography.bodyMedium,
+                            lineHeight = 20.sp
+                        )
+                        
+                        if (!uiState.isNetworkError) {
+                            Spacer(Modifier.height(16.dp))
+                            TextButton(
+                                onClick = { 
+                                    val searchQuery = uiState.query.ifBlank { "técnica de ejercicio" }
+                                    uriHandler.openUri("https://www.youtube.com/results?search_query=tecnica+${searchQuery}")
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text("Ver demostración en YouTube 📺")
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { viewModel.dismissGuide() }) {
+                    Text("Entendido")
+                }
+            }
+        )
+    }
 }
 
 @Composable
-fun ExerciseCatalogCard(name: String, category: String, onClick: () -> Unit) {
+fun ExerciseCatalogCard(
+    name: String, 
+    category: String, 
+    onClick: () -> Unit,
+    onInfoClick: () -> Unit
+) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -178,9 +252,16 @@ fun ExerciseCatalogCard(name: String, category: String, onClick: () -> Unit) {
                 modifier = Modifier.size(24.dp)
             )
             Spacer(modifier = Modifier.width(16.dp))
-            Column {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(text = name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                 Text(text = category, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            IconButton(onClick = onInfoClick) {
+                Icon(
+                    imageVector = Icons.Default.Info,
+                    contentDescription = "Ver técnica",
+                    tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
+                )
             }
         }
     }

@@ -62,10 +62,12 @@ class RoutineViewModel @Inject constructor() : ViewModel() {
                 }
             } catch (e: Exception) {
                 e.printStackTrace()
+                val isNetwork = e is java.io.IOException || e.message?.contains("Unable to resolve host") == true
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        routineText = "Error al conectar: ${e.message}. Verifica tu conexión."
+                        routineText = if (isNetwork) "Sin conexión a internet." else "Error al conectar: ${e.message}",
+                        isNetworkError = isNetwork
                     )
                 }
             }
@@ -73,11 +75,12 @@ class RoutineViewModel @Inject constructor() : ViewModel() {
     }
 
     fun clearResult() {
-        _uiState.update { it.copy(routineText = "") }
+        _uiState.update { it.copy(routineText = "", isNetworkError = false) }
     }
 }
 
 data class RoutineUiState(
     val isLoading: Boolean = false,
-    val routineText: String = ""
+    val routineText: String = "",
+    val isNetworkError: Boolean = false
 )

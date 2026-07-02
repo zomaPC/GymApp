@@ -22,6 +22,8 @@ import androidx.compose.material.icons.filled.Print
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import com.airbnb.lottie.compose.*
+import com.example.gymprogress.R
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -377,6 +379,32 @@ fun GenerateRoutineScreen(
                         }
                     }
                 }
+            }
+
+            // Error de Red
+            if (uiState.isNetworkError) {
+                val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.networkerror))
+                val progress by animateLottieCompositionAsState(composition = composition, iterations = LottieConstants.IterateForever)
+
+                AlertDialog(
+                    onDismissRequest = { viewModel.clearResult() },
+                    title = { Text("Error de Conexión") },
+                    text = {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            LottieAnimation(
+                                composition = composition,
+                                progress = { progress },
+                                modifier = Modifier.size(150.dp)
+                            )
+                            Text("No se pudo conectar con el Coach IA. Revisa tu internet.")
+                        }
+                    },
+                    confirmButton = {
+                        Button(onClick = { viewModel.clearResult() }) {
+                            Text("Reintentar")
+                        }
+                    }
+                )
             }
         }
     }

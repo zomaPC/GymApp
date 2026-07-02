@@ -20,6 +20,30 @@ class UserPreferencesRepository(private val context: Context) {
     private object PreferencesKeys {
         val USER_NAME = stringPreferencesKey("user_name")
         val PROFILE_IMAGE_URI = stringPreferencesKey("profile_image_uri")
+        val HAS_SEEN_ONBOARDING = androidx.datastore.preferences.core.booleanPreferencesKey("has_seen_onboarding")
+        val HAS_SEEN_SESSION_GUIDE = androidx.datastore.preferences.core.booleanPreferencesKey("has_seen_session_guide")
+    }
+
+    val hasSeenOnboardingFlow: Flow<Boolean> = context.dataStore.data
+        .map { preferences ->
+            preferences[PreferencesKeys.HAS_SEEN_ONBOARDING] ?: false
+        }
+
+    val hasSeenSessionGuideFlow: Flow<Boolean> = context.dataStore.data
+        .map { preferences ->
+            preferences[PreferencesKeys.HAS_SEEN_SESSION_GUIDE] ?: false
+        }
+
+    suspend fun setOnboardingSeen(seen: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.HAS_SEEN_ONBOARDING] = seen
+        }
+    }
+
+    suspend fun setSessionGuideSeen(seen: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.HAS_SEEN_SESSION_GUIDE] = seen
+        }
     }
 
     val userNameFlow: Flow<String> = context.dataStore.data

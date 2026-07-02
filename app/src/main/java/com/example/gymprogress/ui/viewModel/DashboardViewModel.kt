@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.gymprogress.domain.model.Session
 import com.example.gymprogress.domain.repository.SessionRepository
 import com.example.gymprogress.domain.repository.ProfileRepository
+import com.example.gymprogress.domain.repository.UserPreferencesRepository
 import com.example.gymprogress.ui.modelsUi.DetailedSessionViewData
 import com.example.gymprogress.ui.modelsUi.ExerciseViewData
 import com.example.gymprogress.ui.modelsUi.SetViewData
@@ -29,16 +30,16 @@ import javax.inject.Inject
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
     private val sessionRepository: SessionRepository,
-
-    private val profileRepository: ProfileRepository
+    private val profileRepository: ProfileRepository,
+    private val userPreferencesRepository: UserPreferencesRepository
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(DashboardUiState())
     val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
 
     init {
         observeProfileData()
-
         observeRecentSessions()
+        observeOnboarding()
         loadWeeklyProgressData()
     }
 
@@ -84,6 +85,29 @@ class DashboardViewModel @Inject constructor(
                         )
                     }
                 }
+        }
+    }
+
+    private fun observeOnboarding() {
+        viewModelScope.launch {
+            userPreferencesRepository.hasSeenOnboardingFlow.collect { hasSeen ->
+                if (!hasSeen) {
+                    _uiState.update { it.copy(showOnboarding = true) }
+                } else {
+                    // Si ya lo vio pero quieres que aparezca si no hay sesiones hoy:
+                    sessionRepository.getRecentSessions(1).collect { sessions ->
+                        val today = LocalDate.now().toString()
+                        val hasSessionToday = sessions.any { it.date == today }
+                        _uiState.update { it.copy(showOnboarding = !hasSessionToday) }
+                    }
+                }
+            }
+        }
+    }
+
+    fun dismissOnboarding() {
+        viewModelScope.launch {
+            userPreferencesRepository.setOnboardingSeen(true)
         }
     }
 

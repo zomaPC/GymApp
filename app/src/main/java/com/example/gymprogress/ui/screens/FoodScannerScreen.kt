@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Camera
+import androidx.compose.material.icons.filled.Error
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -285,10 +286,30 @@ fun FoodScannerScreen(
                 
                 // Error
                 if (uiState.error != null) {
-                     AlertDialog(
+                    val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.networkerror))
+                    val progress by animateLottieCompositionAsState(composition = composition, iterations = LottieConstants.IterateForever)
+
+                    AlertDialog(
                         onDismissRequest = { viewModel.resetState() },
-                        title = { Text("Error") },
-                        text = { Text(uiState.error ?: "Error desconocido") },
+                        title = { 
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.Error, null, tint = MaterialTheme.colorScheme.error)
+                                Spacer(Modifier.width(8.dp))
+                                Text("Error") 
+                            }
+                        },
+                        text = {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                if (uiState.isNetworkError) {
+                                    LottieAnimation(
+                                        composition = composition,
+                                        progress = { progress },
+                                        modifier = Modifier.size(150.dp)
+                                    )
+                                }
+                                Text(uiState.error ?: "Error desconocido")
+                            }
+                        },
                         confirmButton = {
                             TextButton(onClick = { viewModel.resetState() }) {
                                 Text("OK")

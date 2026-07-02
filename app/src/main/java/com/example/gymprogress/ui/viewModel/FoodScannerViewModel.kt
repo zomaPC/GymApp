@@ -97,12 +97,20 @@ class FoodScannerViewModel @Inject constructor(
                 }
             } catch (e: Exception) {
                 e.printStackTrace()
-                val errorMessage = if (e.message?.contains("MissingFieldException") == true) {
-                    "Error de configuración en la API de Gemini. Verifica que tu API Key sea válida y que el modelo gemini-2.5-flash esté habilitado en Google AI Studio."
-                } else {
-                    e.localizedMessage ?: "Error desconocido al analizar la imagen"
+                val isNetwork = e is java.io.IOException || e.message?.contains("Unable to resolve host") == true
+                
+                val errorMessage = when {
+                    isNetwork -> "Sin conexión a internet. Verifica tu red."
+                    e.message?.contains("MissingFieldException") == true -> 
+                        "Error de configuración en la API de Gemini. Verifica tu API Key y el modelo."
+                    else -> e.localizedMessage ?: "Error desconocido al analizar la imagen"
                 }
-                _uiState.update { it.copy(isLoading = false, error = errorMessage) }
+                
+                _uiState.update { it.copy(
+                    isLoading = false, 
+                    error = errorMessage,
+                    isNetworkError = isNetwork
+                ) }
             }
         }
     }
@@ -143,7 +151,8 @@ data class FoodScannerUiState(
     val protein: String? = null,
     val carbs: String? = null,
     val fats: String? = null,
-    val error: String? = null
+    val error: String? = null,
+    val isNetworkError: Boolean = false
 )
 private fun scaleBitmapDown(bitmap: Bitmap, maxDimension: Int): Bitmap {
     val originalWidth = bitmap.width

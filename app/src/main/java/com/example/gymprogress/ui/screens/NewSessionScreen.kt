@@ -513,4 +513,11 @@ fun NewSessionScreen(
             }
         )
     }
+
+    // Guía Paso a Paso para la Primera Sesión
+    if (uiState.showStepByStepGuide) {
+        com.example.gymprogress.ui.components.NewSessionStepGuide(
+            onFinish = { viewModel.dismissStepByStepGuide() }
+        )
+    }
 }

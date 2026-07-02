@@ -12,16 +12,14 @@ import com.example.gymprogress.domain.model.ExerciseSet
 import com.example.gymprogress.domain.model.Session
 import com.example.gymprogress.domain.repository.GoalRepository
 import com.example.gymprogress.domain.repository.SessionRepository
+import com.example.gymprogress.domain.repository.UserPreferencesRepository
 import com.example.gymprogress.ui.events.NewSessionEvent
 import com.example.gymprogress.ui.state.NewSessionUiState
 import com.example.gymprogress.ui.utils.FileUtils
 import com.example.gymprogress.ui.utils.NotificationHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.ZoneId
@@ -34,6 +32,7 @@ import javax.inject.Inject
 class NewSessionViewModel @Inject constructor(
     private val sessionRepository: SessionRepository,
     private val goalRepository: GoalRepository,
+    private val userPreferencesRepository: UserPreferencesRepository,
     savedStateHandle: SavedStateHandle,
     @ApplicationContext private val applicationContext: Context
 ) : ViewModel() {
@@ -44,6 +43,8 @@ class NewSessionViewModel @Inject constructor(
     init {
         println("NewSessionViewModel INIT")
 
+        observeGuidePreference()
+        
         var sourceSessionId = savedStateHandle.get<String>("sourceSessionId")
         println("ID recibido en ViewModel: $sourceSessionId")
         if (sourceSessionId != null && sourceSessionId.contains("=")) {
@@ -63,22 +64,31 @@ class NewSessionViewModel @Inject constructor(
         }
     }
 
+    private fun observeGuidePreference() {
+        viewModelScope.launch {
+            userPreferencesRepository.hasSeenSessionGuideFlow.collect { hasSeen ->
+                _uiState.update { it.copy(showStepByStepGuide = !hasSeen) }
+            }
+        }
+    }
+
+    fun dismissStepByStepGuide() {
+        viewModelScope.launch {
+            userPreferencesRepository.setSessionGuideSeen(true)
+            _uiState.update { it.copy(showStepByStepGuide = false) }
+        }
+    }
+
     private fun parseAiRoutine(aiText: String) {
-        // Lógica simple para extraer ejercicios: buscar líneas que parecen ejercicios (ej: "1. Press Banca")
-        // O simplemente buscar nombres conocidos. 
-        // Para ser más robustos, buscamos patrones comunes en las respuestas de Gemini
-        
         val exercisesFound = mutableListOf<Exercise>()
         val lines = aiText.lines()
         
         lines.forEach { line ->
-            // Buscamos líneas que empiecen por número o guion y tengan texto
             val exercisePattern = Regex("""^(?:\d+\.|\*|-)\s*(.+)""")
             val match = exercisePattern.find(line.trim())
             
             if (match != null) {
                 val exerciseName = match.groupValues[1].trim()
-                // Evitamos meter líneas de texto genéricas, solo si tienen sentido
                 if (exerciseName.length in 3..40 && !exerciseName.contains("calentamiento", ignoreCase = true)) {
                     exercisesFound.add(
                         Exercise(
@@ -177,7 +187,6 @@ class NewSessionViewModel @Inject constructor(
             val activeGoals = goalRepository.getActiveGoalsByExerciseName(exerciseName).firstOrNull()
 
             activeGoals?.forEach { goal ->
-                // Solo si el nuevo peso es mayor que el progreso actual
                 if (newWeight > goal.currentValue) {
                     val goalAchieved = newWeight >= goal.targetValue
 
@@ -187,7 +196,6 @@ class NewSessionViewModel @Inject constructor(
                         goal.achievedDate
                     }
 
-                    // Lanzar notificación si se acaba de cumplir la meta
                     if (goalAchieved && !goal.isAchieved) {
                         NotificationHelper.showGoalAchievedNotification(
                             applicationContext,
@@ -314,7 +322,6 @@ class NewSessionViewModel @Inject constructor(
                 if (exercise.id == exerciseId) {
                     val newSets = exercise.sets.toMutableList().apply { this[setIndex] = updatedSet }
 
-                    // Actualizar progreso de metas
                     _uiState.value.exercises.find { it.id == exerciseId }?.let {
                         updateStrengthGoalProgress(it.name, updatedSet.weight)
                     }
@@ -357,7 +364,6 @@ class NewSessionViewModel @Inject constructor(
                 return@launch
             }
 
-            // Asegurar que todas las series tengan el sessionId correcto
             val exercisesWithCorrectSessionId = currentState.exercises.map { exercise ->
                 exercise.copy(
                     sets = exercise.sets.map { set ->
@@ -381,7 +387,6 @@ class NewSessionViewModel @Inject constructor(
                     it.copy(
                         isLoading = false,
                         saveSuccess = true,
-                        // IMPORTANTE: Limpiamos los ejercicios para que no reaparezcan si el usuario vuelve a entrar rápido
                         exercises = emptyList()
                     )
                 }

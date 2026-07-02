@@ -13,5 +13,6 @@ data class NewSessionUiState(
     val exercises: List<Exercise> = emptyList(),
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
-    val saveSuccess: Boolean = false
+    val saveSuccess: Boolean = false,
+    val showStepByStepGuide: Boolean = false
 )

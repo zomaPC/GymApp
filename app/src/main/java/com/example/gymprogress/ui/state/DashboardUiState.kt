@@ -9,7 +9,8 @@ data class DashboardUiState(
     val recentSessions: List<DetailedSessionViewData> = emptyList(),
     val errorMessage: String? = null,
     val isLoading: Boolean = false,
-    val profileImageUri : String? = null
+    val profileImageUri : String? = null,
+    val showOnboarding: Boolean = false
 ) {
     val progressPercentage: Float
         get() {

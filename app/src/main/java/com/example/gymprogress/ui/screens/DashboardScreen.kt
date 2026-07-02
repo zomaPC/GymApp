@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -291,6 +292,19 @@ fun DashboardScreen(
                             }
                         }
                     }
+                }
+
+                // Globito de Onboarding (Guía)
+                if (uiState.showOnboarding) {
+                    com.example.gymprogress.ui.components.OnboardingTooltip(
+                        text = "¡Empieza aquí! Crea tu sesión del día.",
+                        onDismiss = { viewModel.dismissOnboarding() },
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(bottom = 16.dp)
+                            .fillMaxWidth(0.5f) // Centrado aproximadamente sobre el botón "Sesión"
+                            .offset(x = (-30).dp) // Ajuste manual para que coincida con el 2do icono (Sesión)
+                    )
                 }
             }
         }
